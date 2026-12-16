@@ -1,13 +1,13 @@
 export const skills = [
   { key: 'java', label: 'Java', weight: 30 },
-  { key: 'sql', label: 'データベース操作（SQL）', weight: 20 },
-  { key: 'html', label: 'HTML / CSS', weight: 10 },
+  { key: 'sql', label: 'データベース操作（SQL）', weight: 10 },
+  { key: 'html', label: 'HTML / CSS', weight: 14 },
   { key: 'spring', label: 'Spring', weight: 24 },
-  { key: 'other', label: 'Spring以外のJavaフレームワーク', weight: 6 },
-  { key: 'git', label: 'Git', weight: 10 },
+  { key: 'other', label: 'Spring以外のJavaフレームワーク', weight: 18 },
+  { key: 'git', label: 'Git', weight: 4 },
 ];
 
-const priority = [...skills].sort((a, b) => b.weight - a.weight);
+export const priority = [...skills].sort((a, b) => b.weight - a.weight);
 
 export function score(answer) {
   let total = 0;

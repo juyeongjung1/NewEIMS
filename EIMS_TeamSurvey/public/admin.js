@@ -1,13 +1,14 @@
 import { $, api, careers, levels, dateTime } from './common.js';
-import { skills, makeTeams } from './scoring.mjs';
+import { skills, priority, makeTeams } from './scoring.mjs';
 
 let key = '';
 let survey;
 let timer;
 const size = $('#size');
+const demo = new URLSearchParams(location.search).has('demo');
 for (let i = 2; i <= 10; i++) size.add(new Option(i + '人', i));
 size.value = '4';
-$('#weights').textContent = skills.map(s => s.label + ' ' + s.weight + '点').join('、') + '（計100点）';
+$('#weights').textContent = priority.map(s => s.label + ' ' + s.weight + '点').join('、') + '（計100点）';
 
 function element(tag, value) {
   const el = document.createElement(tag);
@@ -15,9 +16,9 @@ function element(tag, value) {
   return el;
 }
 
-function renderTeams() {
-  const teams = makeTeams(survey.answers, Number(size.value));
-  $('#count').textContent = '回答 ' + survey.answers.length + '人　／　' + teams.length + 'チーム';
+function renderTeams(answers) {
+  const teams = makeTeams(answers, Number(size.value));
+  $('#count').textContent = (demo ? '架空の受講者 ' : '回答 ') + answers.length + '人　／　' + teams.length + 'チーム';
   const list = $('#teams');
   list.replaceChildren();
   if (!teams.length) list.textContent = '回答が届いたら「最新の回答を取得」を押してください。';
@@ -78,7 +79,7 @@ async function update(action, params = {}) {
     $('#active').hidden = false;
     $('#deadline').textContent = '演習終了日時　' + dateTime(survey.endsAt);
     $('#invitation').value = location.origin + '/#' + survey.id;
-    renderTeams();
+    renderTeams(survey.answers);
     timer = setInterval(expire, 1000);
   } catch (err) {
     if (err.status === 401) {
@@ -114,7 +115,6 @@ $('#clear').onclick = () => {
   }
 };
 $('#refresh').onclick = () => update('dashboard');
-size.onchange = renderTeams;
 $('#copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('#invitation').value);
@@ -129,3 +129,16 @@ $('#logout').onclick = () => location.reload();
 document.addEventListener('visibilitychange', expire);
 window.addEventListener('pagehide', () => { key = ''; hideResults(); });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+
+if (demo) {
+  document.body.classList.add('demo');
+  $('h1').textContent = 'チーム編成デモ';
+  document.title = 'チーム編成デモ | Java総合演習 EIMS';
+  $('#login').hidden = $('#reception').hidden = $('#results-heading').hidden = $('#end').hidden = true;
+  const { demoAnswers } = await import('./demo.mjs');
+  $('#active').hidden = false;
+  size.onchange = () => renderTeams(demoAnswers);
+  renderTeams(demoAnswers);
+} else {
+  size.onchange = () => renderTeams(survey.answers);
+}

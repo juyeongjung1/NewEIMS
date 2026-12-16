@@ -38,7 +38,7 @@
       <button class="primary">受付を開始する</button>
     </form>
     <div id="active" hidden>
-      <section class="panel">
+      <section class="panel" id="reception">
         <h2>回答受付中</h2>
         <p id="deadline"></p>
         <div class="row">
@@ -48,7 +48,7 @@
         <p class="note">このリンクは今回の受講者にのみ共有してください。講師用キーは共有しないでください。</p>
       </section>
       <section class="panel">
-        <div class="row">
+        <div class="row" id="results-heading">
           <h2>チーム編成結果</h2>
           <button class="secondary" id="refresh">最新の回答を取得</button>
         </div>
@@ -63,12 +63,13 @@
         </details>
         <div id="teams"></div>
       </section>
-      <section class="panel">
+      <section class="panel" id="end">
         <h2>演習の終了</h2>
         <p>受付を終了し、回答・点数・編成結果をすべて破棄します。この操作は取り消せません。</p>
         <button class="secondary" id="clear">演習を終了して全データを破棄</button>
       </section>
     </div>
+    <p id="demo-link"><a href="admin.html?demo">架空の24名でチーム編成を試す →</a></p>
     <p role="status" id="notice"></p>
   </main>
 </body>

@@ -29,6 +29,25 @@ summary { cursor: pointer; }
 .team summary span { font-size: 14px; color: var(--muted); }
 .team summary b { color: var(--dark); }
 .team dl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 15px 0 5px; background: #f7f8fa; font-size: 14px; padding: 16px; }
+#demo-link { text-align: center; margin-top: 20px; }
+#demo-link a { color: var(--dark); font-weight: 600; }
+#active:not([hidden]) + #demo-link { display: none; }
+.demo main, .demo .wrap { width: min(1180px, 92%); }
+.demo .heading { padding: 22px 0 18px; }
+.demo .panel + .panel, .demo .row + .row { margin-top: 0; }
+.demo .panel { padding: clamp(16px, 2vw, 26px); }
+.demo #guide { margin: 10px 0 16px; }
+.demo #teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; align-items: start; }
+.demo .team { margin: 0; }
+.demo .team details { padding: 6px 14px; }
+.demo .team summary { grid-template-columns: 12px auto 1fr auto; gap: 0 8px; }
+.demo .team summary strong { grid-column: 2 / 4; }
+.demo .team summary b { grid-area: 1 / 4; }
+.demo .team summary span { grid-column: 2 / 3; font-size: 13px; }
+.demo .team summary span + span { grid-column: 3 / -1; }
+.demo .team summary span + span::before { content: "／"; margin-right: 8px; color: #aaa; }
+.demo .team dl { grid-template-columns: 1fr; padding: 12px; gap: 2px; }
+.demo .team dd { margin-bottom: 6px; }
 @media (max-width: 740px) {
   .heading { padding: 24px 0; }
   h1 { font-size: 26px; }
