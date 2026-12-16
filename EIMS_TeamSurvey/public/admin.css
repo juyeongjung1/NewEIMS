@@ -1,0 +1,42 @@
+main { padding-bottom: 44px; }
+.heading, .row, .team h3 { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.heading { padding: 36px 0 25px; }
+h1 { margin: 4px 0 0; font-size: 34px; }
+h2 { margin-bottom: 18px; }
+.row h2 { margin: 0; }
+form.panel { max-width: 600px; margin: auto; }
+form label { display: block; font-weight: 600; margin-top: 20px; }
+form input { display: block; margin-top: 6px; width: 100%; min-width: 0; max-width: 100%; }
+form button, #clear { margin-top: 22px; }
+[role=alert], #notice { margin: 0 0 18px; }
+#notice { text-align: center; color: #25664b; margin-top: 18px; }
+#clear { color: #b93010; border-color: #e4aa9a; }
+.note { color: var(--muted); font-size: 14px; margin-top: 12px; }
+.panel + .panel { margin-top: 24px; }
+.row + .row, #deadline + .row { margin-top: 16px; }
+.row button { flex-shrink: 0; }
+select { width: auto; margin-left: 5px; min-height: 42px; padding: 7px 12px; }
+#guide { margin: 18px 0; color: var(--muted); font-size: 14px; }
+summary { cursor: pointer; }
+#guide p { margin-top: 7px; }
+.team { border-radius: 10px; border: 1px solid var(--line); overflow: hidden; margin-top: 20px; }
+.team h3 { background: var(--tint); color: var(--dark); padding: 11px 18px; }
+.team h3 span { font-size: 14px; }
+.team details { border-top: 1px solid var(--line); padding: 14px 18px; }
+.team summary { display: grid; align-items: center; gap: 5px 12px; grid-template-columns: 14px 1fr 1fr 1.25fr auto; overflow-wrap: anywhere; }
+.team summary::before { content: "›"; font-size: 22px; color: var(--muted); }
+.team details[open] summary::before { transform: rotate(90deg); }
+.team summary span { font-size: 14px; color: var(--muted); }
+.team summary b { color: var(--dark); }
+.team dl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 15px 0 5px; background: #f7f8fa; font-size: 14px; padding: 16px; }
+@media (max-width: 740px) {
+  .heading { padding: 24px 0; }
+  h1 { font-size: 26px; }
+  .row { flex-direction: column; align-items: stretch; }
+  .team summary { grid-template-columns: 14px 1fr auto; gap: 2px 5px; }
+  .team summary b { grid-column: 3; grid-row: 1; }
+  .team summary span { grid-column: 2/-1; }
+  .team details { padding: 10px; }
+  .team dl { grid-template-columns: 1fr; padding: 10px; }
+  .team dd { margin-bottom: 6px; }
+}

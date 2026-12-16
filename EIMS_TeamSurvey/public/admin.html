@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>チーム編成・講師用画面 | Java総合演習 EIMS</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img class="brand" src="logo.png" alt="TRAINOCATE">
+      <a class="link" href="/">アンケートへ戻る</a>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <p class="eyebrow">Java総合演習 <span></span> EIMS</p>
+        <h1>チーム編成</h1>
+      </div>
+      <button class="link" id="logout" hidden>ログアウト</button>
+    </div>
+    <p role="alert" id="error"></p>
+    <form id="login" class="panel" autocomplete="off">
+      <h2>講師用ログイン</h2>
+      <label>講師用キー<input type="password" id="key" autocomplete="off" required></label>
+      <button class="primary">ログイン</button>
+    </form>
+    <form class="panel" id="start" hidden>
+      <h2>回答の受付を開始</h2>
+      <p>現在、受付を停止しています。演習の終了日時を設定すると、受講者専用の回答リンクが発行されます。</p>
+      <label>演習終了日時（日本時間）<input type="datetime-local" required id="ends"></label>
+      <p class="note">終了日時以降は回答・閲覧ができなくなります。演習が終わったら「演習を終了して全データを破棄」を実行してください。未処理の場合も、期限後のアクセス時または毎日の定期処理で削除します。</p>
+      <button class="primary">受付を開始する</button>
+    </form>
+    <div id="active" hidden>
+      <section class="panel">
+        <h2>回答受付中</h2>
+        <p id="deadline"></p>
+        <div class="row">
+          <input type="text" readonly id="invitation" aria-label="受講者専用リンク">
+          <button class="primary" id="copy">回答リンクをコピー</button>
+        </div>
+        <p class="note">このリンクは今回の受講者にのみ共有してください。講師用キーは共有しないでください。</p>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <h2>チーム編成結果</h2>
+          <button class="secondary" id="refresh">最新の回答を取得</button>
+        </div>
+        <div class="row">
+          <strong id="count" aria-live="polite"></strong>
+          <label>1チームの目安 <select id="size"></select></label>
+        </div>
+        <details id="guide">
+          <summary>採点とチーム分けの基準</summary>
+          <p id="weights"></p>
+          <p>①は満点、②は半点、③は0点です。IT経験年数や自由記述は採点に含めません。合計点が近い順にまとめ、同点のときは配点の高いスキルから経験レベルを比較します。人数差は最大1人です。</p>
+        </details>
+        <div id="teams"></div>
+      </section>
+      <section class="panel">
+        <h2>演習の終了</h2>
+        <p>受付を終了し、回答・点数・編成結果をすべて破棄します。この操作は取り消せません。</p>
+        <button class="secondary" id="clear">演習を終了して全データを破棄</button>
+      </section>
+    </div>
+    <p role="status" id="notice"></p>
+  </main>
+</body>
+</html>

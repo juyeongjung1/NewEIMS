@@ -1,0 +1,131 @@
+import { $, api, careers, levels, dateTime } from './common.js';
+import { skills, makeTeams } from './scoring.mjs';
+
+let key = '';
+let survey;
+let timer;
+const size = $('#size');
+for (let i = 2; i <= 10; i++) size.add(new Option(i + '人', i));
+size.value = '4';
+$('#weights').textContent = skills.map(s => s.label + ' ' + s.weight + '点').join('、') + '（計100点）';
+
+function element(tag, value) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  return el;
+}
+
+function renderTeams() {
+  const teams = makeTeams(survey.answers, Number(size.value));
+  $('#count').textContent = '回答 ' + survey.answers.length + '人　／　' + teams.length + 'チーム';
+  const list = $('#teams');
+  list.replaceChildren();
+  if (!teams.length) list.textContent = '回答が届いたら「最新の回答を取得」を押してください。';
+  teams.forEach((members, index) => {
+    const team = document.createElement('section');
+    team.className = 'team';
+    const heading = element('h3', 'チーム ' + (index + 1));
+    const average = members.reduce((sum, a) => sum + a.score, 0) / members.length;
+    heading.append(element('span', members.length + '人　平均 ' + average.toFixed(1) + '点'));
+    team.append(heading);
+    for (const member of members) {
+      const row = document.createElement('details');
+      const label = document.createElement('summary');
+      label.append(element('strong', member.name), element('span', member.department),
+        element('span', member.main), element('b', member.score + '点'));
+      const dl = document.createElement('dl');
+      dl.append(element('dt', 'IT経験年数'), element('dd', careers[member.career]));
+      for (const skill of skills) {
+        dl.append(element('dt', skill.label), element('dd', levels[member.levels[skill.key] - 1]));
+      }
+      row.append(label, dl);
+      team.append(row);
+    }
+    list.append(team);
+  });
+}
+
+function hideResults() {
+  clearInterval(timer);
+  survey = null;
+  $('#teams').replaceChildren();
+  $('#count').textContent = $('#deadline').textContent = $('#invitation').value = '';
+  $('#active').hidden = true;
+}
+
+function expire() {
+  if (survey && Date.now() >= survey.endsAt) {
+    hideResults();
+    update('dashboard');
+  }
+}
+
+async function update(action, params = {}) {
+  $('#error').textContent = $('#notice').textContent = '';
+  const buttons = document.querySelectorAll('button:not(#logout)');
+  buttons.forEach(button => button.disabled = true);
+  try {
+    const result = await api({ action, ...params }, key);
+    hideResults();
+    survey = result.survey;
+    $('#login').hidden = true;
+    $('#logout').hidden = false;
+    $('#start').hidden = Boolean(survey);
+    if (!survey) {
+      if (action === 'clear') $('#notice').textContent = '演習を終了し、全データを破棄しました。';
+      return;
+    }
+    $('#active').hidden = false;
+    $('#deadline').textContent = '演習終了日時　' + dateTime(survey.endsAt);
+    $('#invitation').value = location.origin + '/#' + survey.id;
+    renderTeams();
+    timer = setInterval(expire, 1000);
+  } catch (err) {
+    if (err.status === 401) {
+      hideResults();
+      key = '';
+      $('#login').hidden = false;
+      $('#logout').hidden = $('#start').hidden = true;
+    }
+    if (err.status === 410) {
+      hideResults();
+      $('#start').hidden = false;
+    }
+    $('#error').textContent = err.message;
+    $('#error').scrollIntoView({ block: 'center' });
+  } finally {
+    buttons.forEach(button => button.disabled = false);
+  }
+}
+
+$('#login').onsubmit = event => {
+  event.preventDefault();
+  key = $('#key').value.trim();
+  $('#key').value = '';
+  update('dashboard');
+};
+$('#start').onsubmit = event => {
+  event.preventDefault();
+  update('start', { endsAt: Date.parse($('#ends').value + '+09:00') });
+};
+$('#clear').onclick = () => {
+  if (confirm('全員の回答と編成結果を完全に破棄します。元に戻せません。演習を終了しますか？')) {
+    update('clear', { id: survey.id });
+  }
+};
+$('#refresh').onclick = () => update('dashboard');
+size.onchange = renderTeams;
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('#invitation').value);
+    $('#copy').textContent = 'コピーしました';
+    setTimeout(() => $('#copy').textContent = '回答リンクをコピー', 2000);
+  } catch {
+    $('#invitation').select();
+    $('#copy').textContent = '選択中のリンクをコピーしてください';
+  }
+};
+$('#logout').onclick = () => location.reload();
+document.addEventListener('visibilitychange', expire);
+window.addEventListener('pagehide', () => { key = ''; hideResults(); });
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });

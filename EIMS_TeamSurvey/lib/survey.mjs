@@ -1,0 +1,93 @@
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { setTimeout as pause } from 'node:timers/promises';
+import { skills } from '../public/scoring.mjs';
+
+const json = (body, status = 200) => Response.json(body, {
+  status, headers: { 'Cache-Control': 'private, no-store' }
+});
+const error = (message, status = 400) => json({ message }, status);
+const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+
+function authorized(request, adminHash) {
+  const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
+  if (!token || !adminHash?.match(/^[a-f0-9]{64}$/i)) return false;
+  return timingSafeEqual(createHash('sha256').update(token).digest(), Buffer.from(adminHash, 'hex'));
+}
+
+function validate({ requestId, consent, answer }) {
+  if (consent !== true || typeof requestId !== 'string' || !uuid.test(requestId)) return;
+  const { name, department, main, career, levels } = answer ?? {};
+  if (![name, department, main].every(value =>
+    typeof value === 'string' && value.trim() && value.length <= 80 && !/[\u0000-\u001f]/.test(value)
+  )) return;
+  if (![0, 1, 2, 3, 4].includes(career)) return;
+  const clean = {};
+  for (const { key } of skills) {
+    if (![1, 2, 3].includes(levels?.[key])) return;
+    clean[key] = levels[key];
+  }
+  return { requestId, name: name.trim(), department: department.trim(), main: main.trim(), career, levels: clean };
+}
+
+// 保存中に別の受講者が更新した場合は、最新の回答を読み直してから追記する。
+async function processAction(body, store) {
+  const { action, id, endsAt } = body;
+  const answer = action === 'submit' && validate(body);
+  if (action === 'submit' && !answer) return error('回答と同意欄をご確認ください。');
+  for (let attempt = 0; attempt < 10; attempt++) {
+    if (attempt) await pause(40 + Math.random() * 100 * attempt);
+    let { survey, version } = await store.read();
+    if (survey && survey.endsAt <= Date.now()) {
+      if (!await store.write(null, version)) continue;
+      survey = null;
+      version = null;
+    }
+    if (action === 'cleanup') return json({ ok: true });
+    if (action === 'dashboard') return json({ survey });
+    if (action === 'start') {
+      if (survey) return error('すでに受付中です。画面を更新してください。', 409);
+      const remaining = endsAt - Date.now();
+      if (!Number.isSafeInteger(endsAt) || remaining <= 0 || remaining > 730 * 86400000) {
+        return error('演習終了日時を現在より後、730日以内に設定してください。');
+      }
+      const next = { id: randomUUID(), endsAt, answers: [] };
+      if (await store.write(next, null)) return json({ survey: next });
+      continue;
+    }
+    if (!survey || survey.id !== id) return error('このアンケートの受付は終了しました。', 410);
+    if (action === 'status') return json({ endsAt: survey.endsAt });
+    if (action === 'clear') {
+      if (await store.write(null, version)) return json({ survey: null });
+      continue;
+    }
+    if (survey.answers.some(row => row.requestId === answer.requestId)) return json({ ok: true });
+    survey.answers.push(answer);
+    if (await store.write(survey, version)) return json({ ok: true });
+  }
+  return error('送信が集中しています。少し待ってから再度お試しください。', 409);
+}
+
+export async function handle(request, store, adminHash) {
+  try {
+    if (request.method === 'GET') {
+      if (!process.env.CRON_SECRET || request.headers.get('authorization') !== 'Bearer ' + process.env.CRON_SECRET) {
+        return error('認証が必要です。', 401);
+      }
+      return await processAction({ action: 'cleanup' }, store);
+    }
+    if (request.method !== 'POST') return error('POSTで送信してください。', 405);
+    if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return error('形式が正しくありません。', 415);
+    const raw = await request.text();
+    if (raw.length > 4096) return error('入力が長すぎます。', 413);
+    let body;
+    try { body = JSON.parse(raw); } catch { return error('形式が正しくありません。'); }
+    if (['dashboard', 'start', 'clear'].includes(body?.action)) {
+      if (!authorized(request, adminHash)) return error('講師用キーをご確認ください。', 401);
+    } else if (!['status', 'submit'].includes(body?.action)) {
+      return error('操作が正しくありません。');
+    }
+    return await processAction(body, store);
+  } catch {
+    return error('保存先に接続できません。時間をおいて再度お試しください。', 503);
+  }
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>スキルアンケート | Java総合演習 EIMS | トレノケート</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="survey.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img class="brand" src="logo.png" alt="TRAINOCATE">
+      <button class="link" id="policy" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14v3"/></svg>
+        個人情報の取り扱い
+      </button>
+    </div>
+  </header>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Java総合演習 <span></span> EIMS</p>
+        <h1>スキルアンケート</h1>
+        <p class="lead">チーム編成のため、現在のスキルやご経験をお聞かせください。</p>
+        <p class="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2.2"/></svg>所要時間 約2〜3分</p>
+      </div>
+      <img src="hero.svg" alt="" width="460" height="230">
+    </div>
+  </div>
+  <main>
+    <noscript>アンケートに回答するにはJavaScriptを有効にしてください。</noscript>
+    <ol class="steps" aria-label="回答の手順">
+      <li aria-current="step"><span>1</span>基本情報</li>
+      <li><span>2</span>スキル経験</li>
+      <li><span>3</span>内容確認</li>
+    </ol>
+    <form class="panel" id="survey" autocomplete="off" method="post" hidden novalidate>
+      <p id="preview" hidden>プレビュー用です。架空の情報でお試しください。</p>
+      <section>
+        <h2 tabindex="-1">基本情報</h2>
+        <div class="fields">
+          <label><span class="label">お名前</span><input name="name" type="text" placeholder="例）山田 太郎" maxlength="80" required></label>
+          <label><span class="label">所属部署</span><input name="department" type="text" placeholder="例）システム開発部" maxlength="80" required></label>
+          <fieldset class="wide">
+            <legend class="label">IT経験年数</legend>
+            <div id="careers" class="choices"></div>
+          </fieldset>
+          <label class="wide"><span class="label">一番詳しい分野（メインスキル）</span>
+            <input name="main" type="text" placeholder="例）Java開発、DB設計、未経験 など" maxlength="80" required>
+          </label>
+        </div>
+      </section>
+      <section hidden>
+        <h2 tabindex="-1">スキル経験</h2>
+        <p>各スキルについて、現在のご自身に最も近いものを選んでください。</p>
+        <dl class="guide">
+          <dt>① 自力で書ける</dt><dd>実務で使った経験があり、仕組みを理解していて自力で書ける。</dd>
+          <dt>② 調べながら書ける</dt><dd>実務や類似技術の経験、または学習経験があり、調べながら書ける。</dd>
+          <dt>③ 理解に時間がかかる</dt><dd>関連する知識がなく、理解するまでに時間がかかる。</dd>
+        </dl>
+        <div id="skills"></div>
+      </section>
+      <section hidden>
+        <h2 tabindex="-1">回答内容の確認</h2>
+        <dl id="summary"></dl>
+        <p id="deadline"></p>
+        <div id="consent">
+          <label><input type="checkbox" name="consent" required>個人情報の取り扱いに同意します</label>
+        </div>
+      </section>
+      <div id="privacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.8 5.5V11c0 5.6 4.9 9.5 8.2 11 3.3-1.5 8.2-5.4 8.2-11V5.5Z"/><path d="m8.5 11.8 2.4 2.5 4.7-5"/></svg>
+        <div>
+          <h3>個人情報の取り扱いについて</h3>
+          <p>本研修の運営担当者は、皆様の背景知識を把握し、Java総合演習（EIMS）のチームを円滑に編成するためにのみ、ご回答を使用します。人事評価・成績評価を含め、その他の目的には一切使用しません。</p>
+          <p><strong>本演習の終了後、個人情報・回答内容・算出した点数・チーム編成結果を含むすべてのアンケートデータを破棄することを保証します。</strong></p>
+        </div>
+      </div>
+      <p role="alert" id="error"></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="back" hidden>戻る</button>
+        <button class="primary" id="next" disabled><span>次へ進む</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </form>
+    <div id="finish" class="panel" tabindex="-1" hidden>
+      <h2></h2><p></p>
+    </div>
+  </main>
+  <footer><span>Java総合演習　EIMS</span><a href="admin.html">講師用画面</a></footer>
+  <dialog aria-label="個人情報の取り扱いについて">
+    <form method="dialog"><button class="secondary">閉じる</button></form>
+  </dialog>
+</body>
+</html>
