@@ -34,7 +34,7 @@
       <h2>回答の受付を開始</h2>
       <p>現在、受付を停止しています。演習の終了日時を設定すると、受講者専用の回答リンクが発行されます。</p>
       <label>演習終了日時（日本時間）<input type="datetime-local" required id="ends"></label>
-      <p class="note">終了日時以降は回答・閲覧ができなくなります。演習が終わったら「演習を終了して全データを破棄」を実行してください。未処理の場合も、期限後のアクセス時または毎日の定期処理で削除します。</p>
+      <p class="note">終了日時以降は回答・閲覧ができなくなります。演習が終わったら「演習を終了して全データを破棄」を実行してください。未処理の場合も、期限後の回答や集計の操作時に削除します。</p>
       <button class="primary">受付を開始する</button>
     </form>
     <div id="active" hidden>
@@ -59,7 +59,8 @@
         <details id="guide">
           <summary>採点とチーム分けの基準</summary>
           <p id="weights"></p>
-          <p>①は満点、②は半点、③は0点です。IT経験年数や自由記述は採点に含めません。合計点が近い順にまとめ、同点のときは配点の高いスキルから経験レベルを比較します。人数差は最大1人です。</p>
+          <p>①は満点、②は半点、③は0点です。IT経験年数や自由記述は採点に含めません。同点のときは配点の高いスキルから経験レベルを比較します。</p>
+          <p>チーム1には上位の方を集めます。チーム2以降は高得点と低得点の方を組み合わせ、各チームの平均点が近くなるように編成します。人数差は最大1人です。</p>
         </details>
         <div id="teams"></div>
       </section>
@@ -69,7 +70,7 @@
         <button class="secondary" id="clear">演習を終了して全データを破棄</button>
       </section>
     </div>
-    <p id="demo-link"><a href="admin.html?demo">架空の24名でチーム編成を試す →</a></p>
+    <p id="demo-link"><a href="admin.html?demo">架空の24名でチーム編成を試す</a></p>
     <p role="status" id="notice"></p>
   </main>
 </body>

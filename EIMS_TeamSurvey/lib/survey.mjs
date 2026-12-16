@@ -1,5 +1,3 @@
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
-import { setTimeout as pause } from 'node:timers/promises';
 import { skills } from '../public/scoring.mjs';
 
 const json = (body, status = 200) => Response.json(body, {
@@ -8,10 +6,15 @@ const json = (body, status = 200) => Response.json(body, {
 const error = (message, status = 400) => json({ message }, status);
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 
-function authorized(request, adminHash) {
+async function authorized(request, adminHash) {
   const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
   if (!token || !adminHash?.match(/^[a-f0-9]{64}$/i)) return false;
-  return timingSafeEqual(createHash('sha256').update(token).digest(), Buffer.from(adminHash, 'hex'));
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
+  let diff = 0;
+  for (let i = 0; i < hash.length; i++) {
+    diff |= hash[i] ^ parseInt(adminHash.slice(i * 2, i * 2 + 2), 16);
+  }
+  return diff === 0;
 }
 
 function validate({ requestId, consent, answer }) {
@@ -35,7 +38,7 @@ async function processAction(body, store) {
   const answer = action === 'submit' && validate(body);
   if (action === 'submit' && !answer) return error('回答と同意欄をご確認ください。');
   for (let attempt = 0; attempt < 10; attempt++) {
-    if (attempt) await pause(40 + Math.random() * 100 * attempt);
+    if (attempt) await new Promise(resolve => setTimeout(resolve, 40 + Math.random() * 100 * attempt));
     let { survey, version } = await store.read();
     if (survey && survey.endsAt <= Date.now()) {
       if (!await store.write(null, version)) continue;
@@ -50,7 +53,7 @@ async function processAction(body, store) {
       if (!Number.isSafeInteger(endsAt) || remaining <= 0 || remaining > 730 * 86400000) {
         return error('演習終了日時を現在より後、730日以内に設定してください。');
       }
-      const next = { id: randomUUID(), endsAt, answers: [] };
+      const next = { id: crypto.randomUUID(), endsAt, answers: [] };
       if (await store.write(next, null)) return json({ survey: next });
       continue;
     }
@@ -70,7 +73,8 @@ async function processAction(body, store) {
 export async function handle(request, store, adminHash) {
   try {
     if (request.method === 'GET') {
-      if (!process.env.CRON_SECRET || request.headers.get('authorization') !== 'Bearer ' + process.env.CRON_SECRET) {
+      const secret = globalThis.process?.env?.CRON_SECRET;
+      if (!secret || request.headers.get('authorization') !== 'Bearer ' + secret) {
         return error('認証が必要です。', 401);
       }
       return await processAction({ action: 'cleanup' }, store);
@@ -82,7 +86,7 @@ export async function handle(request, store, adminHash) {
     let body;
     try { body = JSON.parse(raw); } catch { return error('形式が正しくありません。'); }
     if (['dashboard', 'start', 'clear'].includes(body?.action)) {
-      if (!authorized(request, adminHash)) return error('講師用キーをご確認ください。', 401);
+      if (!await authorized(request, adminHash)) return error('講師用キーをご確認ください。', 401);
     } else if (!['status', 'submit'].includes(body?.action)) {
       return error('操作が正しくありません。');
     }

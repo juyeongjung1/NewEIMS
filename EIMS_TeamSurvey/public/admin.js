@@ -25,7 +25,7 @@ function renderTeams(answers) {
   teams.forEach((members, index) => {
     const team = document.createElement('section');
     team.className = 'team';
-    const heading = element('h3', 'チーム ' + (index + 1));
+    const heading = element('h3', index === 0 && teams.length > 1 ? 'チーム 1（上位）' : 'チーム ' + (index + 1));
     const average = members.reduce((sum, a) => sum + a.score, 0) / members.length;
     heading.append(element('span', members.length + '人　平均 ' + average.toFixed(1) + '点'));
     team.append(heading);

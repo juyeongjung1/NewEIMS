@@ -35,13 +35,42 @@ export function makeTeams(answers, size = 4) {
   });
 
   const count = Math.max(1, Math.round(ranked.length / size));
-  const base = Math.floor(ranked.length / count);
-  const extra = ranked.length % count;
-  let start = 0;
-  return Array.from({ length: count }, (_, i) => {
-    const end = start + base + (i < extra ? 1 : 0);
-    const team = ranked.slice(start, end);
-    start = end;
-    return team;
-  });
+  if (count === 1) return [ranked];
+  const perTeam = ranked.length / count;
+  const topSize = Math.max(Math.floor(perTeam), Math.min(size, Math.ceil(perTeam)));
+  const top = ranked.splice(0, topSize);
+  const total = team => team.reduce((sum, member) => sum + member.score, 0);
+  const target = total(ranked) / ranked.length;
+
+  // 上位チームを除き、最高点と最低点から順にペアを作る。
+  const mixed = ranked.splice(0, count - 1).map(member => [member]);
+  for (const team of mixed) {
+    if (ranked.length) team.push(ranked.pop());
+  }
+
+  // 中間層を上下に分け、各チームで目標平均に最も近づく2人を選ぶ。
+  while (ranked.length >= 2 * mixed.length) {
+    const upper = ranked.splice(0, mixed.length);
+    const lower = ranked.splice(-mixed.length);
+    for (const team of mixed) {
+      const needed = target * (team.length + 2) - total(team);
+      let best = Infinity, high, low;
+      for (const [i, a] of upper.entries()) {
+        for (const [j, b] of lower.entries()) {
+          const gap = Math.abs(a.score + b.score - needed);
+          if (gap < best) {
+            best = gap;
+            high = i;
+            low = j;
+          }
+        }
+      }
+      team.push(upper.splice(high, 1)[0], lower.splice(low, 1)[0]);
+    }
+  }
+  while (ranked.length) {
+    const order = [...mixed].sort((a, b) => total(a) - total(b));
+    ranked.splice(0, mixed.length).forEach((member, i) => order[i].push(member));
+  }
+  return [top, ...mixed];
 }

@@ -46,15 +46,31 @@ test('4人を目安に端数を均等配分し、全員を一度ずつ割り当�
   for (const [n, sizes] of [[0, []], [1, [1]], [5, [5]], [6, [3, 3]], [10, [4, 3, 3]], [17, [5, 4, 4, 4]]]) {
     const answers = Array.from({ length: n }, (_, i) => answer(String(i)));
     const teams = makeTeams(answers);
-    assert.deepEqual(teams.map(team => team.length), sizes);
-    assert.deepEqual(teams.flat().map(a => a.name), answers.map(a => a.name));
+    assert.deepEqual(teams.map(team => team.length).sort((a, b) => b - a), sizes);
+    assert.deepEqual(teams.flat().map(a => a.name).sort(), answers.map(a => a.name).sort());
   }
 });
 
-test('デモの24名を点数順に4人ずつ6チームに編成する', () => {
+test('デモは上位4名を固定し、残りは高得点と低得点を組み合わせて平均点を揃える', () => {
   const teams = makeTeams(demoAnswers);
   assert.deepEqual(teams.map(team => team.length), [4, 4, 4, 4, 4, 4]);
   assert.equal(new Set(teams.flat().map(a => a.name)).size, 24);
-  const scores = teams.flat().map(a => a.score);
-  assert.deepEqual(scores, demoAnswers.map(score).sort((a, b) => b - a));
+  const scores = teams.map(team => team.map(a => a.score));
+  assert.deepEqual(scores[0], [100, 86, 86, 86]);
+  assert.deepEqual(scores.slice(1).map(s => s.slice(0, 2)), [[84, 0], [81, 5], [70, 7], [67, 7], [60, 9]]);
+  const averages = scores.slice(1).map(s => s.reduce((sum, x) => sum + x, 0) / s.length);
+  assert.ok(Math.max(...averages) - Math.min(...averages) <= 1);
+});
+
+test('人数や目安を変えても上位チームを守り、重複・漏れや2人以上の差が生じない', () => {
+  for (let size = 2; size <= 10; size++) {
+    for (let n = 1; n <= demoAnswers.length; n++) {
+      const answers = demoAnswers.slice(0, n);
+      const teams = makeTeams(answers, size);
+      const sizes = teams.map(team => team.length);
+      assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+      assert.deepEqual(teams[0].map(a => a.score), answers.map(score).sort((a, b) => b - a).slice(0, sizes[0]));
+      assert.deepEqual(teams.flat().map(a => a.name).sort(), answers.map(a => a.name).sort());
+    }
+  }
 });

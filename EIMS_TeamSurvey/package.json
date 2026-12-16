@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node dev.mjs",
+    "build:sites": "node sites/build.mjs",
     "test": "node --test"
   },
   "dependencies": {
@@ -11,5 +12,8 @@
   },
   "overrides": {
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }
