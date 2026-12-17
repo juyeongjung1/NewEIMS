@@ -44,6 +44,10 @@
         <div class="row">
           <input type="text" readonly id="invitation" aria-label="受講者専用リンク">
           <button class="primary" id="copy">回答リンクをコピー</button>
+          <button class="secondary" id="qr-open" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v3M14 21h3M21 21h-1"/></svg>
+            QRコードを表示
+          </button>
         </div>
         <p class="note">このリンクは今回の受講者にのみ共有してください。講師用キーは共有しないでください。</p>
       </section>
@@ -73,5 +77,15 @@
     <p id="demo-link"><a href="admin.html?demo">架空の24名でチーム編成を試す</a></p>
     <p role="status" id="notice"></p>
   </main>
+  <dialog id="qr-dialog" aria-labelledby="qr-title">
+    <p class="eyebrow">Java総合演習 <span></span> EIMS</p>
+    <h2 id="qr-title">スキルアンケート</h2>
+    <p>スマートフォンのカメラで読み取ってください。</p>
+    <canvas aria-label="受講者専用の回答リンクのQRコード" role="img"></canvas>
+    <form method="dialog">
+      <button class="secondary">閉じる</button>
+      <a class="primary" id="qr-download" download="EIMS-アンケート.png">PNGで保存</a>
+    </form>
+  </dialog>
 </body>
 </html>

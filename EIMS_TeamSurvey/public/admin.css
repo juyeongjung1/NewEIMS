@@ -15,6 +15,17 @@ form button, #clear { margin-top: 22px; }
 .panel + .panel { margin-top: 24px; }
 .row + .row, #deadline + .row { margin-top: 16px; }
 .row button { flex-shrink: 0; }
+#invitation { min-width: 0; }
+#qr-open { gap: 8px; }
+#qr-dialog { text-align: center; width: 520px; }
+#qr-dialog::backdrop { background: #20242d; }
+#qr-dialog .eyebrow, #qr-title { justify-content: center; }
+#qr-dialog .eyebrow::before, #qr-title::before { display: none; }
+#qr-title { margin: 4px 0; }
+#qr-dialog canvas { display: block; width: min(100%, 60vh); margin: auto; image-rendering: pixelated; }
+#qr-dialog form { display: flex; justify-content: center; gap: 12px; }
+#qr-dialog button { margin: 0; }
+#qr-download:hover { text-decoration: none; color: white; }
 select { width: auto; margin-left: 5px; min-height: 42px; padding: 7px 12px; }
 #guide { margin: 18px 0; color: var(--muted); font-size: 14px; }
 summary { cursor: pointer; }
