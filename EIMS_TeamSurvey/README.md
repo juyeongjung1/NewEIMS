@@ -2,13 +2,13 @@
 
 受講者の経験をもとに上位チームと、平均点の近い混成チームを作るWebアプリです。教材のDBには接続しません。
 
-[チーム編成デモ](https://trainocate-eims.vercel.app/admin.html?demo)では、架空の24名を初期設定で4人ずつ6チームに分けます。講師用キーは不要です。実際の回答と同じ採点・編成処理を使い、デモ中は回答の取得・保存を行いません。
+[Vercel版](https://trainocate-eims.vercel.app/admin.html?demo)と[ChatGPT Sites版](https://trainocate-eims.juyeongjung.chatgpt.site/admin.html?demo)は、同じ24名のデモと採点・編成処理を使います。どちらのデモも講師用キーは不要で、実際の回答を取得・保存しません。回答の保存先、受付状況、受講者専用リンク、講師用キーはサイトごとに独立しています。
 
 ## ChatGPT Sitesの試用版
 
 アンケートの「24名のチーム編成を見る」からデモに進めます。上位4名がチーム1、残りの20名が平均点を揃えた5チームです。架空の24名はサンプルとして画面に読み込むため、試しに送信した回答とは混ざりません。
 
-講師用画面で受付を試す場合は、Sites専用の講師用キーを使用してください。試用版は所有者のみがアクセスでき、発行した回答リンクにもこの制限が適用されます。架空の情報だけで試し、終了時に全データの破棄を実行してください。未処理の場合、期限後に回答・集計APIが呼び出されたときに削除します。
+[アンケート画面](https://trainocate-eims.juyeongjung.chatgpt.site/)とデモは一般公開しています。[講師用画面](https://trainocate-eims.juyeongjung.chatgpt.site/admin.html)で受付を試す場合は、Sites専用の講師用キーを使用してください。架空の情報だけで試し、終了時に全データの破棄を実行してください。未処理の場合、期限後に回答・集計APIが呼び出されたときに削除します。
 
 このディレクトリで `npm ci` と `npm run build:sites` を実行すると、共通の画面・採点・回答処理を含む `dist/server/index.js` が生成されます。Sitesでは専用のD1データベースを `DB` として接続し、`drizzle` の初期定義を適用します。秘密変数 `ADMIN_HASH` と `DATA_KEY` はVercel版と別に生成します。
 
