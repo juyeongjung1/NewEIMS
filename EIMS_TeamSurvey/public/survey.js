@@ -33,7 +33,8 @@ $('#skills').innerHTML = skills.map(({ key, label }) => `
 function answer() {
   const fields = new FormData(form);
   return {
-    name: fields.get('name').trim(), department: fields.get('department').trim(),
+    name: fields.get('familyName').trim() + ' ' + fields.get('givenName').trim(),
+    department: fields.get('department').trim(),
     main: fields.get('main').trim(), career: Number(fields.get('career')),
     levels: Object.fromEntries(skills.map(({ key }) => [key, Number(fields.get(key))]))
   };
@@ -95,6 +96,10 @@ form.onsubmit = async event => {
   if (next.disabled) return;
   for (const field of sections[step].querySelectorAll('input')) {
     if (field.type === 'text') field.value = field.value.trim();
+    if (field.name === 'givenName') {
+      const length = form.elements.familyName.value.length + 1 + field.value.length;
+      field.setCustomValidity(length > 80 ? '姓と名を合わせて79文字以内で入力してください。' : '');
+    }
     if (!field.reportValidity()) return;
   }
   if (step < 2) return navigate(step + 1);

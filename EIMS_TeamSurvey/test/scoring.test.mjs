@@ -74,3 +74,37 @@ test('人数や目安を変えても上位チームを守り、重複・漏れ�
     }
   }
 });
+
+test('上位チームでは同姓の最高得点者を残し、他の姓から得点順に補う', () => {
+  const answers = [
+    answer('佐藤 太郎', { java: 1 }), answer(' 佐藤　 花子 ', { java: 1, spring: 1 }),
+    answer('鈴木 仁', { spring: 1 }), answer('伊藤 茜', { other: 1 }),
+    answer('田中 圭', { html: 1 }), answer('高橋 翼', { sql: 1 }),
+    answer('山本 隆'), answer('山田 葵'),
+  ];
+  assert.deepEqual(makeTeams(answers)[0].map(a => a.name.trim()), ['佐藤　 花子', '鈴木 仁', '伊藤 茜', '田中 圭']);
+});
+
+test('混成チームでは高得点者と低得点者の姓が同じでも別チームにする', () => {
+  const answers = [
+    '青木 甲', '伊藤 乙', '田中 丙', '山本 丁', '佐藤 太郎', '鈴木 仁',
+    '中野 陸', '小林 望', '加藤 夏', '三浦 凛', '鈴木　桜', '佐藤 花子',
+  ].map((name, i) => answer(name, { java: i < 4 ? 1 : i < 6 ? 2 : 3, git: i < 10 ? 1 : 3 }));
+  const teams = makeTeams(answers);
+  assert.equal(teams.length, 3);
+  for (const team of teams) assert.equal(new Set(team.map(a => a.name.split(/\s+/)[0])).size, team.length);
+  assert.deepEqual(teams.flat().map(a => a.name).sort(), answers.map(a => a.name).sort());
+});
+
+test('同姓同名も別回答として扱い、最多の姓の人数を下限にチーム数を決める', () => {
+  const answers = ['佐藤 太郎', '佐藤 太郎', ' 佐藤　次郎 ', '伊藤 仁', '伊藤 茜', '田中 圭', '高橋 翼', '山田 葵']
+    .map((name, requestId) => ({ ...answer(name), requestId }));
+  for (const [size, count] of [[4, 3], [2, 4]]) {
+    const teams = makeTeams(answers, size);
+    assert.equal(teams.length, count);
+    for (const team of teams) assert.equal(new Set(team.map(a => a.name.trim().split(/\s+/)[0])).size, team.length);
+    const sizes = teams.map(team => team.length);
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1);
+    assert.deepEqual(teams.flat().map(a => a.requestId).sort(), answers.map(a => a.requestId));
+  }
+});

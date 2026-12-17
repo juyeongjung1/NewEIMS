@@ -41,7 +41,10 @@
       <section>
         <h2 tabindex="-1">基本情報</h2>
         <div class="fields">
-          <label><span class="label">お名前</span><input name="name" type="text" placeholder="例）山田 太郎" maxlength="80" required></label>
+          <div class="name-fields">
+            <label><span class="label">姓（苗字）</span><input name="familyName" type="text" placeholder="例）山田" maxlength="78" pattern="\S+" title="姓の中に空白を入れずに入力してください。" required></label>
+            <label><span class="label">名</span><input name="givenName" type="text" placeholder="例）太郎" maxlength="78" required></label>
+          </div>
           <label><span class="label">所属部署</span><input name="department" type="text" placeholder="例）システム開発部" maxlength="80" required></label>
           <fieldset class="wide">
             <legend class="label">IT経験年数</legend>

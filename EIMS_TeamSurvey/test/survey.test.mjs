@@ -7,7 +7,7 @@ import { memoryStore } from '../lib/memory.mjs';
 const key = randomBytes(16).toString('hex');
 const adminHash = createHash('sha256').update(key).digest('hex');
 const answer = {
-  name: 'テスト受講者', department: '検証部', main: 'Java', career: 0,
+  name: 'テスト 受講者', department: '検証部', main: 'Java', career: 0,
   levels: { java: 1, sql: 2, html: 3, spring: 1, other: 2, git: 3 },
 };
 
@@ -52,7 +52,7 @@ test('同意なし、入力不備、別の演習宛ての回答は保存しな�
   const { survey: { id } } = await post({ action: 'start', endsAt: Date.now() + 3600000 }, 200, key);
   const submit = { action: 'submit', id, consent: true, requestId: randomUUID(), answer };
   await post({ ...submit, consent: false }, 400);
-  for (const invalid of [{ name: '  ' }, { career: 5 }, { levels: { ...answer.levels, java: 0 } }]) {
+  for (const invalid of [{ name: '  ' }, { name: '山田太郎' }, { name: '山田　' }, { career: 5 }, { levels: { ...answer.levels, java: 0 } }]) {
     await post({ ...submit, answer: { ...answer, ...invalid } }, 400);
   }
   await post({ ...submit, id: randomUUID() }, 410);

@@ -60,11 +60,12 @@
           <strong id="count" aria-live="polite"></strong>
           <label>1チームの目安 <select id="size"></select></label>
         </div>
+        <p id="surname-note" class="note" role="status" hidden>同じ姓の方を別々にするため、チーム数を増やしました。</p>
         <details id="guide">
           <summary>採点とチーム分けの基準</summary>
           <p id="weights"></p>
           <p>①は満点、②は半点、③は0点です。IT経験年数や自由記述は採点に含めません。同点のときは配点の高いスキルから経験レベルを比較します。</p>
-          <p>チーム1には上位の方を集めます。チーム2以降は高得点と低得点の方を組み合わせ、各チームの平均点が近くなるように編成します。人数差は最大1人です。</p>
+          <p>同じ姓の方は必ず別のチームに分けます。この条件を優先したうえで、チーム1には上位の方を集め、チーム2以降は平均点が近くなるように編成します。人数差は最大1人です。</p>
         </details>
         <div id="teams"></div>
       </section>

@@ -19,14 +19,45 @@ export function score(answer) {
   return total;
 }
 
+// 混成チーム内で同姓が重なったら、点数の近い人と入れ替える。
+function separateSurnames(teams) {
+  for (const team of teams) {
+    const names = new Set(team.map(a => a.surname));
+    while (names.size < team.length) {
+      const index = team.findIndex((a, i) => team.findIndex(b => b.surname === a.surname) < i);
+      const duplicate = team[index];
+      let best;
+      for (const other of teams) {
+        if (other.some(a => a.surname === duplicate.surname)) continue;
+        for (const [j, candidate] of other.entries()) {
+          // こちらに既にいる姓でも、相手側でも重複していれば全体の重複数は減る。
+          const repeats = names.has(candidate.surname);
+          if (repeats && !other.some((a, k) => k !== j && a.surname === candidate.surname)) continue;
+          const gap = Math.abs(candidate.score - duplicate.score);
+          if (!best || (best.repeats && !repeats) || (best.repeats === repeats && gap < best.gap)) {
+            best = { other, j, gap, repeats };
+          }
+        }
+      }
+      const { other, j } = best;
+      team[index] = other[j];
+      other[j] = duplicate;
+      names.add(team[index].surname);
+    }
+  }
+}
+
 export function makeTeams(answers, size = 4) {
   if (!Number.isInteger(size) || size < 2 || size > 10) {
     throw new RangeError('チーム人数は2〜10の整数で指定してください。');
   }
   if (!answers.length) return [];
 
-  const ranked = answers.map(answer => ({ ...answer, score: score(answer) }));
-  ranked.sort((a, b) => {
+  const ordered = answers.map(answer => ({
+    ...answer, score: score(answer),
+    surname: answer.name.trim().split(/\s+/)[0].normalize('NFKC').toLowerCase(),
+  }));
+  ordered.sort((a, b) => {
     if (a.score !== b.score) return b.score - a.score;
     for (const { key } of priority) {
       if (a.levels[key] !== b.levels[key]) return a.levels[key] - b.levels[key];
@@ -34,11 +65,24 @@ export function makeTeams(answers, size = 4) {
     return 0;
   });
 
-  const count = Math.max(1, Math.round(ranked.length / size));
-  if (count === 1) return [ranked];
-  const perTeam = ranked.length / count;
+  const frequencies = new Map();
+  for (const { surname } of ordered) frequencies.set(surname, (frequencies.get(surname) ?? 0) + 1);
+  const count = Math.max(Math.round(ordered.length / size), ...frequencies.values());
+  if (count === 1) return [ordered];
+  const perTeam = ordered.length / count;
   const topSize = Math.max(Math.floor(perTeam), Math.min(size, Math.ceil(perTeam)));
-  const top = ranked.splice(0, topSize);
+  // チーム数と同じ人数がいる姓は、上位チームにも必ず1人必要。
+  const selected = new Set();
+  for (const [name, n] of frequencies) if (n === count) selected.add(name);
+  for (const name of frequencies.keys()) {
+    if (selected.size === topSize) break;
+    selected.add(name);
+  }
+  const top = [], ranked = [];
+  for (const member of ordered) {
+    if (selected.delete(member.surname)) top.push(member);
+    else ranked.push(member);
+  }
   const total = team => team.reduce((sum, member) => sum + member.score, 0);
   const target = total(ranked) / ranked.length;
 
@@ -72,5 +116,6 @@ export function makeTeams(answers, size = 4) {
     const order = [...mixed].sort((a, b) => total(a) - total(b));
     ranked.splice(0, mixed.length).forEach((member, i) => order[i].push(member));
   }
+  separateSurnames(mixed);
   return [top, ...mixed];
 }

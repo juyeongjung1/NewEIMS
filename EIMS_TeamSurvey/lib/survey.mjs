@@ -23,6 +23,7 @@ function validate({ requestId, consent, answer }) {
   if (![name, department, main].every(value =>
     typeof value === 'string' && value.trim() && value.length <= 80 && !/[\u0000-\u001f]/.test(value)
   )) return;
+  if (!/\S\s+\S/.test(name)) return;
   if (![0, 1, 2, 3, 4].includes(career)) return;
   const clean = {};
   for (const { key } of skills) {

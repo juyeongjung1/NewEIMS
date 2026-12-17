@@ -20,6 +20,7 @@ function element(tag, value) {
 
 function renderTeams(answers) {
   const teams = makeTeams(answers, Number(size.value));
+  $('#surname-note').hidden = teams.length <= Math.max(1, Math.round(answers.length / Number(size.value)));
   $('#count').textContent = (demo ? '架空の受講者 ' : '回答 ') + answers.length + '人　／　' + teams.length + 'チーム';
   const list = $('#teams');
   list.replaceChildren();
