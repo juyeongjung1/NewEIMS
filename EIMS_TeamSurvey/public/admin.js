@@ -1,10 +1,12 @@
 import { $, api, careers, levels, dateTime } from './common.js';
 import { skills, priority, makeTeams } from './scoring.mjs';
+import { generate } from './leanqr.mjs';
 
 let key = '';
 let survey;
 let timer;
 const size = $('#size');
+const qrDialog = $('#qr-dialog');
 const demo = new URLSearchParams(location.search).has('demo');
 for (let i = 2; i <= 10; i++) size.add(new Option(i + '人', i));
 size.value = '4';
@@ -48,6 +50,7 @@ function renderTeams(answers) {
 
 function hideResults() {
   clearInterval(timer);
+  qrDialog.close();
   survey = null;
   $('#teams').replaceChildren();
   $('#count').textContent = $('#deadline').textContent = $('#invitation').value = '';
@@ -115,6 +118,23 @@ $('#clear').onclick = () => {
   }
 };
 $('#refresh').onclick = () => update('dashboard');
+$('#qr-open').onclick = () => {
+  expire();
+  if (!survey) return;
+  const bitmap = document.createElement('canvas');
+  generate($('#invitation').value).toCanvas(bitmap, { pad: 4, off: [255, 255, 255] });
+  const canvas = $('#qr-dialog canvas');
+  canvas.width = canvas.height = bitmap.width * 16;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  $('#qr-download').href = canvas.toDataURL('image/png');
+  qrDialog.showModal();
+};
+qrDialog.onclose = () => {
+  $('#qr-download').removeAttribute('href');
+  $('#qr-dialog canvas').width = 0;
+};
 $('#copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('#invitation').value);
