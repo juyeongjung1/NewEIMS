@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {group,context,visit,at,click,has,lacks,labels,cells,entry,numbers,initial,search,emptyResult,retired,
+import {group,context,visit,at,click,has,lacks,cells,entry,numbers,initial,search,emptyResult,retired,
   fill,checkDB,countDB} from './browser.mjs';
 
 export async function retirement(p,browser,base,query,record,dir,ops) {
@@ -67,7 +67,8 @@ export async function retirement(p,browser,base,query,record,dir,ops) {
   });
   await t(40,async()=>{
     await click(p,entry(p,no).locator('a'));at(p,'/detail/'+no);
-    assert.deepEqual(await labels(p,'main .badge'),['一般ユーザー']);
+    const role=p.getByRole('main').getByText(/^(管理者|一般ユーザー)$/);
+    assert(await role.isVisible());assert.equal((await role.innerText()).trim(),'一般ユーザー');
     assert.deepEqual(await cells(p),[String(no),'検証 花音','ケンショウ カノン','女性','企画部','退職']);
     return no+' 検証 花音、一般ユーザー、退職状態「退職」';
   });

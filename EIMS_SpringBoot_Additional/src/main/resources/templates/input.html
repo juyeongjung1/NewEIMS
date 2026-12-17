@@ -35,7 +35,8 @@
                     <div class="col-md-6">
                         <label class="form-label fw-bold">パスワード</label>
                         <input type="password" th:field="*{password}" class="form-control">
-                        <div th:errors="*{password}" class="text-danger mt-1"></div>
+                        <div th:if="${passwordBlank}" class="text-danger mt-1">パスワードは必須項目です</div>
+                        <div th:unless="${passwordBlank}" th:errors="*{password}" class="text-danger mt-1"></div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold">部署</label>

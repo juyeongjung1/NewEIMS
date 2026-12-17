@@ -119,6 +119,10 @@ public class EmployeeController {
     @PostMapping("/inputConfirm")
     public String confirmRegistration(@Valid EmployeeForm employeeForm, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
+            String password = employeeForm.getPassword();
+            if (password == null || password.isBlank()) {
+                model.addAttribute("passwordBlank", true);
+            }
             model.addAttribute("departments", departmentService.findAll());
             return "input";
         }
@@ -188,6 +192,10 @@ public class EmployeeController {
     @PostMapping("/changeConfirm")
     public String changeConfirm(@Valid EmployeeForm employeeForm, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
+            String password = employeeForm.getPassword();
+            if (password == null || password.isBlank()) {
+                model.addAttribute("passwordBlank", true);
+            }
             model.addAttribute("departments", departmentService.findAll());
             return "change";
         }

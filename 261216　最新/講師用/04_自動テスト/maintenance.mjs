@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {group,visit,at,click,has,lacks,field,labels,cells,entry,initial,numbers,deptOptions,
-  search,emptyResult,registered,edited,fill,retained,masked,checkDB,countDB} from './browser.mjs';
+  search,emptyResult,registered,edited,fill,retained,masked,checkDB,countDB,
+  passwordError,blankPasswords,lengthError} from './browser.mjs';
 
 async function openLinkInTab(source,dest,label) {
   const href = await source.getByRole('link',{name:label,exact:true}).getAttribute('href');
@@ -9,7 +10,7 @@ async function openLinkInTab(source,dest,label) {
 const empty = {lastName:'',firstName:'',lastKana:'',firstKana:'',password:'',gender:'',deptNo:''};
 const required = {lastName:'氏',firstName:'名',lastKana:'氏（カナ）',firstKana:'名（カナ）',password:'パスワード',gender:'性別',deptNo:'部署'};
 
-async function validation(p,test,edit,open) {
+async function validation(p,test,edit,open,query,no) {
   const data=edit?edited:registered;
   const offset=edit?1:0;
   const screen=edit?'社員情報変更':'社員情報登録';
@@ -22,6 +23,7 @@ async function validation(p,test,edit,open) {
   async function invalid(input, ...messages) {
     await confirm(input);
     await has(p,screen,...messages);
+    if(!input.password.trim() || messages.includes(lengthError)) await passwordError(p,input.password);
     await lacks(p,button);
     assert.equal(await field(p,'password').inputValue(),'');
     await deptOptions(p);
@@ -41,13 +43,17 @@ async function validation(p,test,edit,open) {
     await test(15+i-offset,()=>invalid({...data,[k]:c.repeat(n+1)},required[k]+'は'+n+'文字以内で入力してください'));
   }
   for(const [i,password] of ['abc','12345678901234567'].entries()) {
-    await test(19+i-offset,()=>invalid({...data,password},'パスワードは4文字以上16文字以内で入力してください'));
+    await test(19+i-offset,()=>invalid({...data,password},lengthError));
   }
   if(!edit) await test(21,async()=>{
     await invalid({...data,gender:''},'性別は必須項目です');
     assert.equal(await p.locator('input[name=gender]:checked').count(),0);
   });
-  await test(22-offset,()=>invalid({...data,deptNo:''},'部署は必須項目です'));
+  await test(22-offset,async()=>{
+    await invalid({...data,deptNo:''},'部署は必須項目です');
+    assert.equal(await field(p,'deptNo').inputValue(),'');
+    if(edit) await checkDB(query,no,registered);
+  });
   await test(23-offset,async()=>{
     const values={...data,firstName:''};
     await invalid(values,'名は必須項目です');await retained(p,values);
@@ -63,12 +69,16 @@ async function validation(p,test,edit,open) {
   for(const [i,password] of ['abcd','1234567890123456'].entries()) {
     await test(29+i,async()=>{await valid({...data,password});return password.length+'文字を受け付け、確認欄は伏せ字';});
   }
-  for(const [i,k] of ['lastName','firstName','lastKana','firstKana','password'].entries()) {
+  for(const [i,k] of ['lastName','firstName','lastKana','firstKana'].entries()) {
     await test(31+i,()=>invalid({...data,[k]:''},required[k]+'は必須項目です'));
   }
+  await test(35,async()=>{
+    for(const password of blankPasswords) await invalid({...data,password},'パスワードは必須項目です');
+    return '空欄・半角空白1個・全角空白4個とも「パスワードは必須項目です」の1件のみ';
+  });
   await test(36,async()=>{
     await confirm(data);await click(p,'修正する');await retained(p,data);await click(p,'確認画面へ');
-    await has(p,'パスワードは必須項目です');await lacks(p,button);
+    await passwordError(p,'');await lacks(p,button);
   });
   await test(37,async()=>{
     await invalid({...data,firstName:''},'名は必須項目です');
@@ -174,7 +184,7 @@ export async function maintenance(p,query,record,dir) {
     await edit();await fill(p,edited);await click(p,'確認画面へ');await click(p,'修正する');
     await has(p,String(number));await retained(p,edited);return '青木 直人、男性、開発部を保持。パスワード空欄';
   });
-  await validation(p,u,true,edit);
+  await validation(p,u,true,edit,query,number);
   await u(7,async()=>{
     await checkDB(query,number,registered);
     await edit();await fill(p,edited);await click(p,'確認画面へ');await click(p,'変更確定');

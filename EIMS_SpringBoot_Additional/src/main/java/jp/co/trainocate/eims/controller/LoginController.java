@@ -35,6 +35,10 @@ public class LoginController {
     public String login(@Valid @ModelAttribute LoginForm loginForm, BindingResult result, 
                         HttpSession session, Model model) {
         if (result.hasErrors()) {
+            String password = loginForm.getPassword();
+            if (password == null || password.isBlank()) {
+                model.addAttribute("passwordBlank", true);
+            }
             return "login";
         }
 

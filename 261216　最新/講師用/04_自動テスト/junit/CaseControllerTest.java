@@ -201,7 +201,10 @@ class CaseControllerTest {
             result.andExpect(model().attributeHasFieldErrors("employeeForm",fields[i]));
             if (tooLong) result.andExpect(model().attributeHasFieldErrorCode("employeeForm",fields[i],"Size"));
         }
-        if (!tooLong) result.andExpect(content().string(containsString("パスワードは必須項目です")));
+        String required = "パスワードは必須項目です";
+        String length = "パスワードは4文字以上16文字以内で入力してください";
+        result.andExpect(content().string(containsString(tooLong ? length : required)))
+            .andExpect(content().string(not(containsString(tooLong ? required : length))));
         verifyNoInteractions(employees);
     }
     @Test void tc013() throws Exception { invalid(false,false); }

@@ -25,7 +25,8 @@
             <div class="mb-4">
                 <label class="form-label fw-bold">パスワード</label>
                 <input type="password" th:field="*{password}" class="form-control" placeholder="password">
-                <div th:errors="*{password}" class="text-danger mt-1"></div>
+                <div th:if="${passwordBlank}" class="text-danger mt-1">パスワードを入力してください</div>
+                <div th:unless="${passwordBlank}" th:errors="*{password}" class="text-danger mt-1"></div>
             </div>
             <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">ログイン</button>
         </form>

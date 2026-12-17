@@ -75,11 +75,20 @@ export async function numbers(p,expected) {
   assert.deepEqual(ids.sort((x,y)=>x-y),[...expected].sort((x,y)=>x-y));
   return ids;
 }
-export async function deptOptions(p, requirePrompt=true) {
+export async function deptOptions(p) {
   const options=await field(p,'deptNo').locator('option').evaluateAll(items=>items.map(o=>[o.value,o.text.trim()]));
-  if (requirePrompt) assert.deepEqual(options.filter(([id])=>!id),[['','部署を選択してください']]);
-  assert.deepEqual(options.filter(([id])=>id).sort(),[['100','人事部'],['200','経理部'],
+  assert.deepEqual(options[0],['','部署を選択してください']);
+  assert.deepEqual(options.slice(1).sort(),[['100','人事部'],['200','経理部'],
     ['300','営業部'],['400','総務部'],['500','開発部'],['600','企画部']].sort());
+}
+export const blankPasswords=['',' ','　'.repeat(4)];
+export const lengthError='パスワードは4文字以上16文字以内で入力してください';
+export async function passwordError(p,password,required='パスワードは必須項目です') {
+  const text=await body(p);
+  const expected=password.trim()?lengthError:required;
+  const unwanted=password.trim()?required:lengthError;
+  assert.equal(text.split(expected).length-1,1,'1件だけ表示するメッセージ「'+expected+'」');
+  assert(!text.includes(unwanted),'余分な表示「'+unwanted+'」');
 }
 export async function search(p,key,value,fresh=true) {
   if(fresh) await visit(p,'/search');
@@ -117,12 +126,12 @@ export async function fill(p,values) {
     } else await field(p,name).fill(value);
   }
 }
-export async function retained(p,expected,requirePrompt=true) {
+export async function retained(p,expected) {
   for(const [k,v] of Object.entries({...expected,password:''})) {
     if(k==='gender') assert.equal(await p.locator('input[name=gender]:checked').getAttribute('value'),v);
     else assert.equal(await field(p,k).inputValue(),v,k+' の再表示が不一致');
   }
-  await deptOptions(p,requirePrompt);
+  await deptOptions(p);
 }
 export async function masked(p,...secrets) {
   const value=clean(await p.locator('tr').filter({hasText:'パスワード'}).locator('td').innerText());
@@ -152,27 +161,16 @@ export function group(sheet,page,record,dir) {
     let result;
     try {
       await page.bringToFront();
-      const note=await action();
+      const notes=new Set();
+      const note=await action(message=>notes.add(message));
       const observed=await page.locator('h1,h2,.alert,.text-danger:not(button):not(a),.mb-3.text-muted').allInnerTexts();
       const title=clean(observed.filter(Boolean).join(' / ')).slice(0,170);
       result={status:'OK', note:typeof note==='string' ? note : title, url:currentPath(page)};
-      if ((title.includes('パスワードは必須項目です') || title.includes('パスワードを入力してください'))
-          && title.includes('パスワードは4文字以上16文字以内')) {
-        result.review='パスワード空欄で必須・文字数の2種類のエラーが同時に表示されました。';
-        const png=await page.screenshot({fullPage:true,timeout:5000}).catch(()=>null);
+      if (notes.size) {
+        result.review=[...notes].join(' ');
+        const png=sheet===8 && id===19 ? fs.readFileSync(path.join(dir,'search-390.png'))
+          : await page.screenshot({fullPage:true,timeout:5000}).catch(()=>null);
         result.image=png?.toString('base64');
-      }
-      if (sheet===9 && [61,77].includes(id) && await field(page,'deptNo').locator('option[value=""]').count()===0) {
-        result.review='追加版の変更画面には部署を未選択へ戻す項目がありません。6部署の候補・選択値・DBの未更新を確認しました。';
-        const png=await page.screenshot({fullPage:true,timeout:5000}).catch(()=>null);
-        result.image=png?.toString('base64');
-      }
-      if (sheet===8 && id===19) {
-        const overflow=[...note.matchAll(/(\d+)→(\d+)/g)].filter(m=>Number(m[2])>Number(m[1]));
-        if(overflow.length) {
-          result.review='狭い幅で表が画面幅を超えます。重なりとリンクの検査は通過。折り返しの見やすさは画面例でご確認ください。';
-          result.image=fs.readFileSync(path.join(dir,'search-390.png')).toString('base64');
-        }
       }
     } catch(e) {
       const file='T'+String(sheet).padStart(4,'0')+'-'+(sheet<7?'TC':'AT')+String(id).padStart(3,'0')+'.png';

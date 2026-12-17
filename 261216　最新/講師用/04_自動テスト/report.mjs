@@ -52,13 +52,13 @@ dt{font-weight:700;color:#45637a}dd{margin:0;white-space:pre-wrap;overflow-wrap:
 @media print{.toolbar,button{display:none}body{background:white}header{background:white;color:#123}header small{color:#123}.case{break-inside:avoid}}
 </style></head><body><main>
 <header><small>Spring Boot 総合演習　／　講師用　　${stamp(started)} ～ ${stamp(finished)}（日本時間）</small>
-<h1>${passed?'全'+rows.length+'件の期待結果を確認しました':'テスト結果に未達成の項目があります'}</h1>
+<h1>${passed?'全'+rows.length+'件の自動テストに合格しました':'テスト結果に未達成の項目があります'}</h1>
 <div class="stats"><div class="${passed?'good':'bad'}">仕様書の合格数<strong>${ok} / ${rows.length}</strong></div><div>NG<strong>${ng} 件</strong></div><div>未実施<strong>${skip} 件</strong></div><div>OKのうち要確認<strong>${review.length} 件</strong></div></div>
 <p>共通画面 130件　／　コンポーネント 45件　／　追加画面 76件<br>解答に付属する既存JUnitは別集計で ${count(existing,'OK')} / ${existing.length} 件 OK</p></header>
 ${errors.map(e=>'<p class="notice">'+esc(e)+'</p>').join('')}${overview}
 <details class="box"><summary>実施条件と対象ファイル</summary><div>
 <p>解答ZIPを毎回展開し、共通機能と追加機能のそれぞれで一時MySQLを作成。初期社員20名・6部署で開始しました。重複する共通6シートは1回だけ集計します。</p>
-<p>ブラウザー操作はPlaywrightで実行。Bootstrapとアイコンは教材と同じ版をローカルから読み込みました。画面幅の検査は1400・768・390pxで行い、行の重なりや氏名リンクの操作を確認します。表示の好みは自動判定に含めていません。</p>
+<p>Playwrightで画面を操作し、表示内容・リンク先・入力結果を確認します。幅1400・768・390pxで氏名リンクを開きます。配置や寸法の差だけでNGにはしません。写真の大きさや文字の重なりは目視でも確認してください。Bootstrapとアイコンは教材と同じ版を手元から読み込みます。</p>
 <p>${esc(versions.java)}　／　MySQL ${esc(versions.mysql)}　／　Node.js ${esc(versions.node)}　／　ブラウザー ${esc(versions.browser)}</p>
 <p>対象のファイルとSHA-256</p>${hashes.map(([n,h])=>'<p>'+esc(n)+'<code>'+h+'</code></p>').join('')}</div></details>
 <details class="box"><summary>既存のJUnitテスト　${count(existing,'OK')} / ${existing.length} 件 OK</summary><div>
@@ -70,7 +70,7 @@ ${existing.map(e=>'<p>'+pill(e.status)+'　'+(e.kind==='basic'?'共通':'追加'
 <input id="keyword" placeholder="ID・テスト項目・メッセージを検索" aria-label="キーワード検索"><span id="shown"></span></div>
 <small>項目をクリックすると、Excelの行番号、入力値、期待結果、実際の確認記録が開きます。</small>
 ${blocks.join('')}
-<footer>要確認は期待結果を満たしたうえで、補足しておきたい表示を示します。判定の詳細は各ケースを開いてください。</footer>
+<footer>「要確認」は自動判定に合格した項目のうち、表示を目視で確認したいものです。受講者の実装を採点する場合は、テストが想定する画面構造や文言の違いにもご注意ください。</footer>
 <script>
 let filter='all';
 const input=document.querySelector('#keyword'),sel=document.querySelector('#section');
