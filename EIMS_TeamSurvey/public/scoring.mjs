@@ -47,6 +47,81 @@ function separateSurnames(teams) {
   }
 }
 
+export const knowsGit = member => member.levels.git <= 2;
+const total = team => team.reduce((sum, member) => sum + member.score, 0);
+
+// 同姓を分けた後、Git①②が2人以上いるチームから1人ずつ移す。
+function distributeGit(top, mixed) {
+  for (const team of [top, ...mixed]) {
+    if (team.some(knowsGit)) continue;
+    let best;
+    for (const donor of [...mixed, top]) {
+      if (donor === top && best) break; // 混成チーム同士で交換できるなら上位を維持
+      const candidates = donor.filter(knowsGit);
+      if (candidates.length < 2) continue;
+      for (const incoming of candidates) {
+        for (const outgoing of team) {
+          if (incoming.surname !== outgoing.surname &&
+              (team.some(a => a.surname === incoming.surname) || donor.some(a => a.surname === outgoing.surname))) continue;
+          const change = incoming.score - outgoing.score;
+          const cost = team === top ? -change : donor === top ? change : Math.abs(change);
+          if (!best || cost < best.cost) best = { donor, incoming, outgoing, cost };
+        }
+      }
+    }
+    const { donor, incoming, outgoing } = best;
+    donor[donor.indexOf(incoming)] = outgoing;
+    team[team.indexOf(outgoing)] = incoming;
+  }
+  top.sort((a, b) => b.score - a.score);
+}
+
+function* combinations(pool, size, start = 0) {
+  if (!size) {
+    yield [];
+    return;
+  }
+  for (let i = start; i <= pool.length - size; i++) {
+    for (const rest of combinations(pool, size - 1, i + 1)) yield [pool[i], ...rest];
+  }
+}
+
+// 17人限定。上位4人を優先し、その組み合わせでチーム2〜4の平均点差を最小にする。
+function teamsOf17(ordered, gitCount, frequencies) {
+  const required = [...frequencies].filter(([, n]) => n === 4).map(([name]) => name);
+  const valid = team => {
+    const names = new Set(team.map(a => a.surname));
+    return names.size === team.length && required.every(name => names.has(name)) && team.some(knowsGit);
+  };
+  const fives = [...combinations(ordered, 5)].filter(team =>
+    team[3].score === ordered[15].score && team[4].score === ordered[16].score &&
+    valid(team) && gitCount - team.filter(knowsGit).length >= 3);
+  for (const top of combinations(ordered, 4)) {
+    if (!valid(top) || gitCount - top.filter(knowsGit).length < 3) continue;
+    let best, gap = Infinity;
+    for (const five of fives) {
+      if (five.some(a => top.includes(a))) continue;
+      const eight = ordered.filter(a => !top.includes(a) && !five.includes(a));
+      if (eight.filter(knowsGit).length < 2) continue;
+      // チーム2と3の入れ替えは同じ編成なので、先頭の1人はチーム2に固定。
+      for (const three of combinations(eight.slice(1), 3)) {
+        const second = [eight[0], ...three];
+        const third = eight.filter(a => !second.includes(a));
+        if (!valid(second) || !valid(third)) continue;
+        const averages = [second, third, five].map(team => total(team) / team.length);
+        const diff = Math.max(...averages) - Math.min(...averages);
+        if (diff < gap) {
+          best = [top, second, third, five];
+          gap = diff;
+          if (gap === 0) return best;
+        }
+      }
+    }
+    if (best) return best;
+  }
+  throw new RangeError('下位2人をチーム4に入れると、同姓の分離と各チームへのGit①②の配置を両立できません。');
+}
+
 export function makeTeams(answers, size = 4) {
   if (!Number.isInteger(size) || size < 2 || size > 10) {
     throw new RangeError('チーム人数は2〜10の整数で指定してください。');
@@ -67,7 +142,15 @@ export function makeTeams(answers, size = 4) {
 
   const frequencies = new Map();
   for (const { surname } of ordered) frequencies.set(surname, (frequencies.get(surname) ?? 0) + 1);
-  const count = Math.max(Math.round(ordered.length / size), ...frequencies.values());
+  const most = Math.max(...frequencies.values());
+  const fixed = ordered.length === 17;
+  if (fixed && most > 4) throw new RangeError('同じ姓の方が' + most + '人いるため、4チームに分けられません。');
+  const count = fixed ? 4 : Math.max(Math.round(ordered.length / size), most);
+  const gitCount = ordered.filter(knowsGit).length;
+  if (gitCount < count) {
+    throw new RangeError(count + 'チームに対してGit①②の方は' + gitCount + '人です。あと' + (count - gitCount) + '人必要です。');
+  }
+  if (fixed) return teamsOf17(ordered, gitCount, frequencies);
   if (count === 1) return [ordered];
   const perTeam = ordered.length / count;
   const topSize = Math.max(Math.floor(perTeam), Math.min(size, Math.ceil(perTeam)));
@@ -83,7 +166,6 @@ export function makeTeams(answers, size = 4) {
     if (selected.delete(member.surname)) top.push(member);
     else ranked.push(member);
   }
-  const total = team => team.reduce((sum, member) => sum + member.score, 0);
   const target = total(ranked) / ranked.length;
 
   // 上位チームを除き、最高点と最低点から順にペアを作る。
@@ -117,5 +199,6 @@ export function makeTeams(answers, size = 4) {
     ranked.splice(0, mixed.length).forEach((member, i) => order[i].push(member));
   }
   separateSurnames(mixed);
+  distributeGit(top, mixed);
   return [top, ...mixed];
 }

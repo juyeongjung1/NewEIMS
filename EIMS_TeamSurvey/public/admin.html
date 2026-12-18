@@ -23,6 +23,7 @@
         <h1>チーム編成</h1>
       </div>
       <button class="link" id="logout" hidden>ログアウト</button>
+      <a class="link" id="demo-switch" hidden></a>
     </div>
     <p role="alert" id="error"></p>
     <form id="login" class="panel" autocomplete="off">
@@ -58,14 +59,18 @@
         </div>
         <div class="row">
           <strong id="count" aria-live="polite"></strong>
-          <label>1チームの目安 <select id="size"></select></label>
+          <label id="size-control">1チームの目安 <select id="size"></select></label>
+          <span id="fixed-size" hidden>4人・4人・4人・5人（固定）</span>
         </div>
+        <p id="pending" role="alert"></p>
         <p id="surname-note" class="note" role="status" hidden>同じ姓の方を別々にするため、チーム数を増やしました。</p>
         <details id="guide">
           <summary>採点とチーム分けの基準</summary>
           <p id="weights"></p>
           <p>①は満点、②は半点、③は0点です。IT経験年数や自由記述は採点に含めません。同点のときは配点の高いスキルから経験レベルを比較します。</p>
-          <p>同じ姓の方は必ず別のチームに分けます。この条件を優先したうえで、チーム1には上位の方を集め、チーム2以降は平均点が近くなるように編成します。人数差は最大1人です。</p>
+          <p>同じ姓の方は別チームに分けます。各チームにはGitで①「自力で書ける」か②「調べながら書ける」を選んだ方を必ず1人以上配置します。</p>
+          <p>17人のときはチーム1〜3を各4人、チーム4を5人とし、得点の低い方から2人をチーム4に入れます。条件を満たせないときは編成を保留します。</p>
+          <p>これらの条件を守り、チーム1には上位の方を集め、チーム2以降は平均点が近くなるように編成します。人数差は最大1人です。</p>
         </details>
         <div id="teams"></div>
       </section>
@@ -75,7 +80,7 @@
         <button class="secondary" id="clear">演習を終了して全データを破棄</button>
       </section>
     </div>
-    <p id="demo-link"><a href="admin.html?demo">架空の24名でチーム編成を試す</a></p>
+    <p id="demo-link"><a href="admin.html?demo=17">架空の17名でチーム編成を試す</a></p>
     <p role="status" id="notice"></p>
   </main>
   <dialog id="qr-dialog" aria-labelledby="qr-title">

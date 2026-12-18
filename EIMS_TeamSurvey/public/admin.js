@@ -1,5 +1,5 @@
 import { $, api, careers, levels, dateTime } from './common.js';
-import { skills, priority, makeTeams } from './scoring.mjs';
+import { skills, priority, score, knowsGit, makeTeams } from './scoring.mjs';
 import { generate } from './leanqr.mjs';
 
 let key = '';
@@ -7,7 +7,8 @@ let survey;
 let timer;
 const size = $('#size');
 const qrDialog = $('#qr-dialog');
-const demo = new URLSearchParams(location.search).has('demo');
+const demoSize = new URLSearchParams(location.search).get('demo');
+const demo = demoSize !== null;
 for (let i = 2; i <= 10; i++) size.add(new Option(i + '人', i));
 size.value = '4';
 $('#weights').textContent = priority.map(s => s.label + ' ' + s.weight + '点').join('、') + '（計100点）';
@@ -19,18 +20,36 @@ function element(tag, value) {
 }
 
 function renderTeams(answers) {
-  const teams = makeTeams(answers, Number(size.value));
-  $('#surname-note').hidden = teams.length <= Math.max(1, Math.round(answers.length / Number(size.value)));
-  $('#count').textContent = (demo ? '架空の受講者 ' : '回答 ') + answers.length + '人　／　' + teams.length + 'チーム';
+  const fixed = answers.length === 17;
+  $('#size-control').hidden = fixed;
+  $('#fixed-size').hidden = !fixed;
+  let teams = [];
+  $('#pending').textContent = '';
+  try {
+    teams = makeTeams(answers, Number(size.value));
+  } catch (err) {
+    if (!(err instanceof RangeError)) throw err;
+    $('#pending').textContent = err.message;
+  }
+  const pending = answers.length > 0 && !teams.length;
+  $('#surname-note').hidden = fixed || teams.length <= Math.max(1, Math.round(answers.length / Number(size.value)));
+  $('#count').textContent = (demo ? '架空の受講者 ' : '回答 ') + answers.length + '人　／　' +
+    (pending ? '編成保留' : teams.length + 'チーム');
   const list = $('#teams');
   list.replaceChildren();
-  if (!teams.length) list.textContent = '回答が届いたら「最新の回答を取得」を押してください。';
-  teams.forEach((members, index) => {
+  list.classList.toggle('fixed', fixed);
+  if (!answers.length) list.textContent = '回答が届いたら「最新の回答を取得」を押してください。';
+  const groups = pending ? [answers.map(a => ({ ...a, score: score(a) }))] : teams;
+  groups.forEach((members, index) => {
     const team = document.createElement('section');
     team.className = 'team';
-    const heading = element('h3', index === 0 && teams.length > 1 ? 'チーム 1（上位）' : 'チーム ' + (index + 1));
-    const average = members.reduce((sum, a) => sum + a.score, 0) / members.length;
-    heading.append(element('span', members.length + '人　平均 ' + average.toFixed(1) + '点'));
+    const title = index === 0 && teams.length > 1 ? 'チーム 1（上位）' : 'チーム ' + (index + 1);
+    const heading = element('h3', pending ? '未編成の回答' : title);
+    if (!pending) {
+      const average = members.reduce((sum, a) => sum + a.score, 0) / members.length;
+      heading.append(element('span', members.length + '人　平均 ' + average.toFixed(1) + '点'),
+        element('span', 'Git ①・②　' + members.filter(knowsGit).length + '人'));
+    }
     team.append(heading);
     for (const member of members) {
       const row = document.createElement('details');
@@ -54,7 +73,7 @@ function hideResults() {
   qrDialog.close();
   survey = null;
   $('#teams').replaceChildren();
-  $('#count').textContent = $('#deadline').textContent = $('#invitation').value = '';
+  $('#pending').textContent = $('#count').textContent = $('#deadline').textContent = $('#invitation').value = '';
   $('#active').hidden = true;
 }
 
@@ -157,9 +176,14 @@ if (demo) {
   document.title = 'チーム編成デモ | Java総合演習 EIMS';
   $('#login').hidden = $('#reception').hidden = $('#results-heading').hidden = $('#end').hidden = true;
   const { demoAnswers } = await import('./demo.mjs');
+  const sample = demoSize === '17' ? demoAnswers.slice(0, 17) : demoAnswers;
+  const change = $('#demo-switch');
+  change.href = demoSize === '17' ? '?demo' : '?demo=17';
+  change.textContent = demoSize === '17' ? '24名のデモを見る' : '17名のデモを見る';
+  change.hidden = false;
   $('#active').hidden = false;
-  size.onchange = () => renderTeams(demoAnswers);
-  renderTeams(demoAnswers);
+  size.onchange = () => renderTeams(sample);
+  renderTeams(sample);
 } else {
   size.onchange = () => renderTeams(survey.answers);
 }
