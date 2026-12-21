@@ -1,45 +1,42 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { get, put, del, BlobPreconditionFailedError } from '@vercel/blob';
-import { handle } from '../lib/survey.mjs';
+const endpoint = 'https://trainocate-eims.juyeongjung.chatgpt.site/api/survey';
+const json = (body, status = 200) => Response.json(body, {
+  status, headers: { 'Cache-Control': 'private, no-store' }
+});
+const error = (message, status) => json({ message }, status);
 
-const path = 'survey.bin';
-// SDK内で古いETagの書き込みを繰り返さず、再試行時は必ず最新の回答を読み直す。
-process.env.VERCEL_BLOB_RETRIES = '0';
-const key = () => Buffer.from(process.env.DATA_KEY, 'hex');
-const store = {
-  async read() {
-    const result = await get(path, { access: 'private', useCache: false, abortSignal: AbortSignal.timeout(6000) });
-    if (!result) return { survey: null, version: null };
-    if (!result.blob.etag) throw new Error('保存先のバージョンを確認できません。');
-    const bytes = Buffer.from(await new Response(result.stream).arrayBuffer());
-    const decipher = createDecipheriv('aes-256-gcm', key(), bytes.subarray(0, 12));
-    decipher.setAuthTag(bytes.subarray(12, 28));
-    const data = Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]);
-    return { survey: JSON.parse(data.toString()), version: result.blob.etag };
-  },
-  async write(survey, version) {
-    try {
-      if (survey === null) {
-        await del(path, { ifMatch: version });
-      } else {
-        const iv = randomBytes(12);
-        const cipher = createCipheriv('aes-256-gcm', key(), iv);
-        const data = Buffer.concat([cipher.update(JSON.stringify(survey)), cipher.final()]);
-        await put(path, Buffer.concat([iv, cipher.getAuthTag(), data]), {
-          access: 'private', addRandomSuffix: false, ifMatch: version ?? undefined, abortSignal: AbortSignal.timeout(6000),
-          ttlDays: Math.max(1, Math.ceil((survey.endsAt - Date.now()) / 86400000))
-        });
-      }
-      return true;
-    } catch (err) {
-      if (err instanceof BlobPreconditionFailedError) return false;
-      throw err;
-    }
-  }
-};
-
+// 切り替え前に開かれた画面も、同じ受付ID・送信IDでSitesに保存する。
 export default {
-  fetch(request) {
-    return handle(request, store, process.env.ADMIN_HASH);
+  async fetch(request) {
+    const headers = { 'Content-Type': 'application/json' };
+    const auth = request.headers.get('authorization');
+    const cron = request.method === 'GET';
+    const secret = process.env.CRON_SECRET;
+    let body;
+    if (cron) {
+      if (!secret || auth !== 'Bearer ' + secret) return error('認証が必要です。', 401);
+      // 受付IDなしの照会で期限処理だけを起動する。定期実行用の秘密は転送しない。
+      body = JSON.stringify({ action: 'status' });
+    } else {
+      if (request.method !== 'POST') return error('POSTで送信してください。', 405);
+      if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') return error('形式が正しくありません。', 415);
+      body = await request.text();
+      if (body.length > 4096) return error('入力が長すぎます。', 413);
+      let action;
+      try { action = JSON.parse(body)?.action; } catch { return error('形式が正しくありません。', 400); }
+      if (['dashboard', 'start', 'clear'].includes(action) && /^Bearer \S+$/.test(auth) && auth !== 'Bearer ' + secret) {
+        headers.Authorization = auth;
+      }
+    }
+    try {
+      const result = await fetch(endpoint, {
+        method: 'POST', headers, body, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000)
+      });
+      const data = await result.json();
+      if (cron && result.status === 410) return json({ ok: true });
+      if (!cron) return json(data, result.status);
+    } catch {
+      // 受講者の入力内容や認証情報は記録しない。
+    }
+    return error('保存先に接続できません。時間をおいて再度お試しください。', 503);
   }
 };

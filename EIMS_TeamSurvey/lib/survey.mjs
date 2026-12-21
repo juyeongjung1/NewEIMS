@@ -74,13 +74,24 @@ async function processAction(body, store, answers) {
     }
     if (action === 'cleanup') return json({ ok: true });
     if (action === 'dashboard') return json({ survey });
-    if (action === 'start') {
+    if (action === 'start' || action === 'restore') {
       if (survey) return error('すでに受付中です。画面を更新してください。', 409);
       const remaining = endsAt - Date.now();
       if (!Number.isSafeInteger(endsAt) || remaining <= 0 || remaining > 730 * 86400000) {
         return error('演習終了日時を現在より後、730日以内に設定してください。');
       }
       const next = { id: crypto.randomUUID(), endsAt, answers: [] };
+      if (action === 'restore') {
+        if (typeof id !== 'string' || !uuid.test(id) || !Array.isArray(body.answers) || !body.answers.length) {
+          return error('引き継ぐ受付番号と回答を確認してください。');
+        }
+        next.id = id;
+        for (const answer of body.answers) {
+          const row = validate({ answer, consent: body.consent, requestId: crypto.randomUUID() });
+          if (!row) return error('引き継ぐ回答の内容を確認してください。');
+          next.answers.push(row);
+        }
+      }
       if (await store.write(next, null)) return json({ survey: next });
       continue;
     }
@@ -99,7 +110,7 @@ async function processAction(body, store, answers) {
   return error('送信が集中しています。少し待ってから再度お試しください。', 409);
 }
 
-export async function handle(request, store, adminHash) {
+export async function handle(request, store, adminHash, legacyAdminHash) {
   try {
     if (request.method === 'GET') {
       const secret = globalThis.process?.env?.CRON_SECRET;
@@ -114,8 +125,10 @@ export async function handle(request, store, adminHash) {
     if (raw.length > 4096) return error('入力が長すぎます。', 413);
     let body;
     try { body = JSON.parse(raw); } catch { return error('形式が正しくありません。'); }
-    if (['dashboard', 'start', 'clear'].includes(body?.action)) {
-      if (!await authorized(request, adminHash)) return error('講師用キーをご確認ください。', 401);
+    if (['dashboard', 'start', 'restore', 'clear'].includes(body?.action)) {
+      if (!await authorized(request, adminHash) && !await authorized(request, legacyAdminHash)) {
+        return error('講師用キーをご確認ください。', 401);
+      }
     } else if (!['status', 'submit'].includes(body?.action)) {
       return error('操作が正しくありません。');
     }

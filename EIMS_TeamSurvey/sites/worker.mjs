@@ -8,7 +8,7 @@ export default {
       if (!env.DB || !env.ADMIN_HASH || !env.DATA_KEY) {
         return Response.json({ message: '保存先の設定を確認してください。' }, { status: 503 });
       }
-      return handle(request, surveyStore(env.DB, env.DATA_KEY), env.ADMIN_HASH);
+      return handle(request, surveyStore(env.DB, env.DATA_KEY), env.ADMIN_HASH, env.LEGACY_ADMIN_HASH);
     }
     const asset = SITE_ASSETS[pathname === '/' ? '/index.html' : pathname];
     if (!asset) return new Response('ページが見つかりません。', { status: 404 });

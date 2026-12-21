@@ -59,6 +59,29 @@ test('同意なし、入力不備、別の演習宛ての回答は保存しな�
   assert.deepEqual((await post({ action: 'dashboard' }, 200, key)).survey.answers, []);
 });
 
+test('講師だけが受付番号と既存回答を一括で引き継げる。失敗時や二重実行では上書きしない', async () => {
+  const post = client();
+  const id = randomUUID();
+  const endsAt = Date.now() + 60000;
+  const answers = Array.from({ length: 4 }, (_, i) => ({ ...answer, name: '検証 受講者' + i }));
+  const restore = { action: 'restore', id, endsAt, answers, consent: true };
+  await post(restore, 401);
+  await post({ ...restore, id: 'invalid' }, 400, key);
+  await post({ ...restore, answers: [...answers, {}] }, 400, key);
+  await post({ ...restore, consent: false }, 400, key);
+  assert.equal((await post({ action: 'dashboard' }, 200, key)).survey, null);
+  const { survey } = await post(restore, 200, key);
+  assert.equal(survey.id, id);
+  assert.equal(new Set(survey.answers.map(a => a.requestId)).size, 4);
+  assert.deepEqual(survey.answers.map(({ requestId, ...a }) => a), answers);
+  assert.deepEqual(await post({ action: 'status', id }), { endsAt });
+  await post({ action: 'submit', id, consent: true, requestId: randomUUID(), answer });
+  await post(restore, 409, key);
+  const rows = (await post({ action: 'dashboard' }, 200, key)).survey.answers;
+  assert.deepEqual(rows.slice(0, 4), survey.answers);
+  assert.equal(rows.length, 5);
+});
+
 test('演習終了時刻に回答を破棄し、受付を終了する', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
   const post = client();

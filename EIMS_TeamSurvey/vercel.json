@@ -1,6 +1,10 @@
 {
   "regions": ["hnd1"],
   "outputDirectory": "public",
+  "redirects": [
+    { "source": "/", "destination": "https://trainocate-eims.juyeongjung.chatgpt.site/", "permanent": false },
+    { "source": "/admin.html", "destination": "https://trainocate-eims.juyeongjung.chatgpt.site/admin.html", "permanent": false }
+  ],
   "crons": [{ "path": "/api/survey", "schedule": "0 9 * * *" }],
   "headers": [{
     "source": "/(.*)",
