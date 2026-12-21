@@ -11,8 +11,7 @@ const answer = {
   levels: { java: 1, sql: 2, html: 3, spring: 1, other: 2, git: 3 },
 };
 
-function client() {
-  const store = memoryStore();
+function client(store = memoryStore()) {
   return async (body, expected = 200, token) => {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -79,6 +78,48 @@ test('同時送信で他の回答を上書きしない', async () => {
   await Promise.all(ids.map(requestId => post({ action: 'submit', id, requestId, consent: true, answer })));
   const { survey } = await post({ action: 'dashboard' }, 200, key);
   assert.deepEqual(survey.answers.map(a => a.requestId).sort(), ids.sort());
+});
+
+test('既存4件を保ったまま13人の同時送信をまとめ、応答消失後の再送も重複させない', async () => {
+  const store = memoryStore();
+  const id = randomUUID();
+  const existing = Array.from({ length: 4 }, () => ({ ...answer, requestId: randomUUID() }));
+  store.write({ id, endsAt: Date.now() + 60000, answers: existing }, null);
+  const write = store.write;
+  let attempts = 0;
+  store.write = (survey, version) => {
+    attempts++;
+    const ok = write(survey, version);
+    if (attempts === 1) throw new DOMException('応答消失', 'TimeoutError');
+    return ok;
+  };
+  const post = client(store);
+  const submissions = Array.from({ length: 13 }, () =>
+    ({ action: 'submit', id, consent: true, requestId: randomUUID(), answer }));
+  await Promise.all([...submissions, submissions[0]].map(body => post(body)));
+  const { survey } = await post({ action: 'dashboard' }, 200, key);
+  assert.deepEqual(survey.answers.slice(0, 4), existing);
+  assert.equal(survey.answers.length, 17);
+  assert.deepEqual(survey.answers.slice(4).map(a => a.requestId), submissions.map(s => s.requestId));
+  assert.equal(attempts, 1);
+});
+
+test('別のサーバーと競合した場合は回答を読み直し、別の受付や同意なしの回答は混ぜない', async () => {
+  const store = memoryStore();
+  const id = randomUUID();
+  store.write({ id, endsAt: Date.now() + 60000, answers: [] }, null);
+  const remote = { ...answer, requestId: randomUUID() };
+  const write = store.write;
+  let attempts = 0;
+  store.write = (survey, version) => {
+    if (++attempts === 1) write({ ...survey, answers: [remote] }, version);
+    return write(survey, version);
+  };
+  const post = client(store);
+  const send = { action: 'submit', id, consent: true, requestId: randomUUID(), answer };
+  await Promise.all([post(send), post({ ...send, id: randomUUID() }, 410),
+    post({ ...send, requestId: randomUUID(), consent: false }, 400)]);
+  assert.deepEqual(store.read().survey.answers.map(a => a.requestId), [remote.requestId, send.requestId]);
 });
 
 test('定期削除では認証と終了日時の両方を確認する', async t => {

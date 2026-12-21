@@ -105,14 +105,33 @@ form.onsubmit = async event => {
   if (step < 2) return navigate(step + 1);
   if (!id) return finish('プレビューが終了しました', '入力内容は送信・保存されていません。実際の回答には講師からの専用リンクをご利用ください。');
   next.disabled = $('#back').disabled = true;
+  $('#error').textContent = '';
+  const submission = { action: 'submit', id, requestId, consent: form.elements.consent.checked, answer: answer() };
   try {
-    await api({ action: 'submit', id, requestId, consent: form.elements.consent.checked, answer: answer() });
-    finish('ご回答ありがとうございました', '回答を受け付けました。この画面を閉じてください。');
-  } catch (err) {
-    if (err.status === 410) finish('受付終了', err.message);
-    else $('#error').textContent = err.message;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      $('#next span').textContent = attempt ? '再送信中…' : '送信中…';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      try {
+        await api(submission, null, controller.signal);
+        return finish('ご回答ありがとうございました', '回答を受け付けました。この画面を閉じてください。');
+      } catch (err) {
+        if (err.status === 410) return finish('受付終了', err.message);
+        const retry = !err.status || [408, 409, 429].includes(err.status) || err.status >= 500;
+        if (!retry || attempt === 2) {
+          $('#error').textContent = retry
+            ? '送信完了を確認できません。画面を更新せず、少し待ってからもう一度送信してください。同じ回答は重複しません。'
+            : err.message;
+          return;
+        }
+      } finally {
+        clearTimeout(timeout);
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1) + Math.random() * 1000));
+    }
   } finally {
     next.disabled = $('#back').disabled = false;
+    $('#next span').textContent = '回答を送信する';
   }
 };
 

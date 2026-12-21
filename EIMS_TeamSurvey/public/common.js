@@ -5,11 +5,11 @@ export const dateTime = time => new Date(time).toLocaleString('ja-JP', {
   timeZone: 'Asia/Tokyo', dateStyle: 'long', timeStyle: 'short'
 }) + '（日本時間）';
 
-export async function api(body, key) {
+export async function api(body, key, signal) {
   const headers = { 'Content-Type': 'application/json' };
   if (key) headers.Authorization = 'Bearer ' + key;
   const response = await fetch('/api/survey', {
-    method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store'
+    method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store', signal
   }).catch(() => null);
   const data = await response?.json().catch(() => null);
   if (!data || !response.ok) {
