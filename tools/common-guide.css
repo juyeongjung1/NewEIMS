@@ -1,28 +1,131 @@
-@page { size: A4; margin: 15mm 14mm 17mm; }
-html { font-family: "Yu Gothic", "Meiryo", sans-serif; font-size: 10pt; color: #253247; }
-body { max-width: none; padding: 0; margin: 0; line-height: 1.65; overflow-wrap: anywhere; }
-h1,h2,h3,h4,h5 { color: #1a365d; line-height: 1.4; break-after: avoid; }
-h1 { font-size: 23pt; } h2 { font-size: 18pt; } h3 { font-size: 14pt; } h4 { font-size: 11pt; }
-p { margin: 2mm 0 3mm; } ul,ol { padding-left: 6mm; margin: 2mm 0 4mm; }
-a { color: #1452a0; text-decoration: none; }
-table { border-collapse: collapse; width: 100%; font-size: 8.5pt; margin: 4mm 0; }
-th,td { border: 1px solid #c7d2df; padding: 1.5mm 2mm; vertical-align: top; }
-th { background: #eaf1f8; font-weight: bold; }
-thead { display: table-header-group; } tr { break-inside: avoid; }
-blockquote { background: #f3f6fa; border-left: 3px solid #527fa9; padding: 2mm 4mm; margin: 4mm 0; }
-pre { white-space: pre-wrap; font-size: 8.5pt; padding: 3mm; background: #f3f6fa; }
-code { font-family: Consolas,"Yu Gothic",monospace; overflow-wrap: anywhere; }
-img { max-width: 100%; max-height: 185mm; object-fit: contain; break-inside: avoid; }
-p:has(>img) { break-inside: avoid; text-align: center; }
-.mermaid { break-inside: avoid; margin: 4mm 0; text-align: center; }
-.mermaid svg { max-width: 100%; max-height: 215mm; height: auto; }
-hr { border: 0; border-top: 1px solid #d7dfe8; }
-@media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
-
+:root {
+  --ink: #232323;
+  --muted: #666f7d;
+  --line: #ead8d2;
+  --brand: #e94b22;
+  --brand-dark: #b9361c;
+  --brand-soft: #fff1ec;
+}
+@page {
+  size: A4;
+  margin: 15mm 16mm 18mm;
+  @bottom-center { content: counter(page); font: 8.5pt "Noto Sans JP", sans-serif; color: #666f7d; }
+}
+@page :first { @bottom-center { content: none; } }
 @page wideDiagram { size: A3 landscape; margin: 14mm; }
-.wide-diagram { page: wideDiagram; break-before: page; margin: 0; }
-.wide-diagram svg { width: 100%; max-height: 225mm; }
-.mermaid > h3,.mermaid > h4,.mermaid > p { text-align: left; }
+html {
+  font-family: "Noto Sans JP", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+  color: var(--ink);
+  font-size: 10.5pt;
+  line-height: 1.7;
+  print-color-adjust: exact;
+}
+body { max-width: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
+hr { display: none; }
+a { color: #1d3994; text-decoration: none; }
 
+/* 表紙と目次 */
+.cover {
+  min-height: 210mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  text-align: left;
+  border-left: 10px solid var(--brand);
+  padding-left: 18mm;
+}
+.cover img { position: absolute; top: 10mm; width: 52mm; }
+.cover h1 { font-size: 30pt; line-height: 1.35; margin: 0; padding-bottom: 4mm; border-bottom: 2px solid var(--brand); color: var(--brand); }
+.cover p { color: var(--muted); font-size: 14pt; margin: 4mm 0 0; }
+#TOC { background: var(--brand-soft); border-radius: 8px; padding: 10mm 15mm; box-decoration-break: clone; line-height: 1.55; }
+#TOC h2 { display: flex; align-items: center; border-left: 5px solid var(--brand); padding-left: 4mm; font-size: 24pt; }
+#TOC h2::before {
+  content: "INDEX";
+  font-size: 10pt;
+  background: var(--brand);
+  color: white;
+  padding: 1mm 3mm;
+  border-radius: 4px;
+  margin-right: 4mm;
+  letter-spacing: 1px;
+}
+#TOC ul { list-style: none; margin: 0; padding: 0; }
+#TOC > ul > li { border-left: 4px solid var(--brand); padding-left: 5mm; margin: 0 0 4mm; font-size: 12.5pt; font-weight: 700; }
+#TOC > ul > li > a { color: var(--brand-dark); }
+#TOC ul ul li { font-size: 10.5pt; font-weight: 600; margin: 1mm 0 0 7mm; }
+#TOC ul ul li::before { content: "■"; color: var(--brand); font-size: 6pt; margin-right: 2mm; vertical-align: middle; }
+#TOC ul ul a { color: var(--ink); }
+
+/* 章・節・項 */
+h2,h3,h4,h5 { color: var(--brand-dark); line-height: 1.35; break-after: avoid; break-inside: avoid; }
+h2 { font-size: 21pt; margin: 1mm 0 8mm; padding-bottom: 4mm; border-bottom: 2px solid var(--brand); }
+h3 { font-size: 15.5pt; margin: 6mm 0 4mm; padding: 2.5mm 4mm; background: var(--brand-soft); border-left: 5px solid var(--brand); }
+h4 { font-size: 13.2pt; margin: 5mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 1px solid var(--line); }
+h5 { font-size: 11.2pt; margin: 5mm 0 2.5mm; }
+h2 + h3,h3 + h4,h3:first-child,h4:first-child { margin-top: 0; }
+p { margin: 2.5mm 0 4mm; text-wrap: pretty; }
+strong { color: var(--brand-dark); font-weight: 700; }
+ul,ol { margin: 2.5mm 0 4mm; padding-left: 8mm; }
+li { margin: 1.2mm 0; break-inside: avoid; }
+p:has(> strong:only-child),p:has(+ table) { break-after: avoid; }
+p:has(> strong:only-child) + ul { break-inside: avoid; }
+blockquote,.note {
+  margin: 5mm 0;
+  padding: 3.5mm 5mm;
+  background: var(--brand-soft);
+  border-left: 5px solid var(--brand);
+  color: #562313;
+  break-inside: avoid;
+}
+.note > .title { font-weight: 700; color: var(--brand-dark); font-size: 11.2pt; }
+blockquote > :first-child { margin-top: 0; }
+blockquote > :last-child,.note > :last-child { margin-bottom: 0; }
+code { font: 9pt Consolas, "BIZ UDGothic", Meiryo, monospace; background: var(--brand-soft); border-radius: 3px; padding: 0.2mm 1mm; white-space: nowrap; }
+
+/* 表の行や短い識別子を途中で分割しない */
+table { width: 100%; border-collapse: collapse; margin: 4mm 0 6mm; font-size: 9.2pt; line-height: 1.55; overflow-wrap: normal; break-inside: avoid; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th,td { border: 1px solid var(--line); padding: 1.5mm 2mm; vertical-align: top; }
+th { background: var(--brand); color: white; font-weight: 700; text-wrap: balance; }
+th:first-child { white-space: nowrap; }
+th:first-child:nth-last-child(2) { width: 23%; }
+td:first-child { text-wrap: balance; }
+td code { font-size: 8.5pt; padding: 0.2mm 0.5mm; }
+table:has(th:nth-child(6)) { font-size: 8.7pt; }
+table:has(th:nth-child(6)) :is(th,td) { padding: 1.5mm 1.2mm; }
+:is(#section-2-1,#section-4-1) + p + table th:nth-child(2) { min-width: 9em; }
+#section-2-1 + p + table th:last-child { min-width: 12em; }
+#section-2-2 + p + table td:first-child { white-space: nowrap; }
+table:has(th:nth-child(6)):has(td code) th { white-space: nowrap; }
+table:has(th:nth-child(6)):has(td code) td:last-child { word-break: keep-all; overflow-wrap: anywhere; }
+:is(#section-11-1,#section-11-2) + table td:first-child { white-space: nowrap; }
+#section-11-2 + table th:nth-child(2) { width: 10%; }
+#section-12 + p + table th:last-child { width: 31%; }
+#section-12 + p + table :is(th,td) { padding-block: 1mm; text-wrap: balance; }
+
+/* 画面例と図 */
 figure { margin: 4mm 0; break-inside: avoid; text-align: center; }
-figcaption { margin: 1mm 0 2mm; font-size: 8pt; color: #617084; }
+figure img {
+  display: block;
+  max-width: 100%;
+  max-height: 190mm;
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(29, 57, 148, 0.12);
+  box-sizing: border-box;
+}
+figure:has(+ figure) img,figure + figure img { width: 136mm; }
+figcaption { margin-top: 1.5mm; font-size: 9pt; color: var(--muted); }
+.mermaid { break-inside: avoid; text-align: center; }
+.mermaid + .mermaid { margin-top: 6mm; }
+.mermaid > :is(h2,h3,h4,p) { text-align: left; }
+.mermaid svg { max-width: 100%; max-height: 205mm; height: auto; }
+.mermaid:has(> h2) svg { max-height: 183mm; }
+.wide-diagram { page: wideDiagram; break-before: page; }
+.wide-diagram svg { width: 100%; max-height: 230mm; }
+.wide-diagram:has(> p + p) svg { max-height: 192mm; }
+/* クラス図の多重度が関連名やクラスの枠に重ならないようにする。 */
+.mermaid .edgeTerminals foreignObject { overflow: visible; transform: translateY(-17px); font: bold 16px "Noto Sans JP", sans-serif; }

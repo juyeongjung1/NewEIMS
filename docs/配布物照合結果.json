@@ -2,7 +2,7 @@
   "pdfs": [
     {
       "path": "EIMS_Comprehensive_Exercise_Guide.pdf",
-      "sha256": "2e43709a01b89825dde858ba23d5737bb762a4c6832797288a810cf413a73ef2"
+      "sha256": "6b20ebd6a35db0229db8a69c1d6b7698a7611010caa71a4e179c4584e54967bc"
     },
     {
       "path": "EIMS_追加機能設計書.pdf",
@@ -43,7 +43,7 @@
     {
       "path": "EIMS_受講者配布資料/EIMS_受講者配布資料.zip",
       "files": 90,
-      "sha256": "504448738c78c8e12c4b0b609b8c2e83f2d82690313661957867b744abf7b1a0"
+      "sha256": "1bae565a272e768f91bc958c7be87be808978fe889a0662a036249ba2199b377"
     }
   ]
 }

@@ -26,6 +26,9 @@ try {
   await page.goto(pathToFileURL(html).href);
   await page.emulateMedia({ media: "print" });
   await page.evaluate(() => {
+    for (const title of document.querySelectorAll(".note > .title")) {
+      title.textContent = "補足";
+    }
     for (const divider of document.querySelectorAll('div[style*="page-break-before"]')) {
       if (divider.textContent.trim() || divider.children.length) continue;
       let next = divider.nextElementSibling;
@@ -37,10 +40,12 @@ try {
       if (next) next.style.breakBefore = "page";
       divider.remove();
     }
-    for (const paragraph of document.querySelectorAll("p")) {
-      if (!paragraph.textContent.trim() && paragraph.querySelector("a[id]")) {
-        const next = paragraph.nextElementSibling;
-        if (next) for (const anchor of paragraph.querySelectorAll("a[id]")) next.prepend(anchor);
+    // 空のアンカーが改ページ直前に残らないよう、目次のリンク先を見出しにする。
+    for (const anchor of document.querySelectorAll('p > a[id^="section-"]')) {
+      const paragraph = anchor.parentElement;
+      const heading = paragraph.nextElementSibling;
+      if (heading?.matches("h2, h3")) {
+        heading.id = anchor.id;
         paragraph.remove();
       }
     }
@@ -59,6 +64,7 @@ try {
         } else text.append(child);
       }
       if (text.textContent.trim()) content.append(text);
+      content.firstElementChild.style.breakBefore = paragraph.style.breakBefore;
       paragraph.replaceWith(content);
     }
     for (const block of document.querySelectorAll("pre.mermaid")) {
@@ -71,9 +77,19 @@ try {
   const require = createRequire(import.meta.url);
   await page.addScriptTag({ path: require.resolve("mermaid/dist/mermaid.min.js") });
   await page.evaluate(async () => {
-    mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: "neutral",
-      fontFamily: '"Yu Gothic", "Meiryo", sans-serif',
-      flowchart: { htmlLabels: true }, sequence: { useMaxWidth: true } });
+    mermaid.initialize({ startOnLoad: false, securityLevel: "loose", theme: "base",
+      fontFamily: getComputedStyle(document.body).fontFamily,
+      themeVariables: {
+        primaryColor: "#fff1ec", primaryBorderColor: "#e94b22", primaryTextColor: "#232323",
+        secondaryColor: "#fff8f5", tertiaryColor: "#fffaf7", lineColor: "#66534e",
+        clusterBkg: "#fffaf7", clusterBorder: "#ead8d2", edgeLabelBackground: "#ffffff",
+        actorBkg: "#fff1ec", actorBorder: "#e94b22", actorTextColor: "#562313",
+        actorLineColor: "#aa948e", labelBoxBorderColor: "#b9361c",
+        noteBkgColor: "#fff1ec", noteBorderColor: "#e94b22", noteTextColor: "#562313",
+      },
+      flowchart: { htmlLabels: true, wrappingWidth: 270 },
+      sequence: { useMaxWidth: true, width: 210, height: 78, actorMargin: 40, diagramMarginX: 24,
+        labelBoxWidth: 40, wrapPadding: 6, boxMargin: 6, boxTextMargin: 10 } });
     await mermaid.run({ querySelector: ".mermaid" });
     await document.fonts.ready;
   });
@@ -82,20 +98,25 @@ try {
       const diagram = svg.parentElement;
       const viewBox = svg.viewBox.baseVal;
       if (viewBox.width > 1250) diagram.classList.add("wide-diagram");
-      const preceding = [];
-      let sibling = diagram.previousElementSibling;
-      while (sibling && sibling.tagName === "P") {
-        preceding.unshift(sibling);
-        sibling = sibling.previousElementSibling;
+      // シーケンス図の縦線をまたぐメッセージと分岐条件に白い背景を付ける。
+      const lifelines = Array.from(svg.querySelectorAll("line.actor-line"), line => line.x1.baseVal.value);
+      for (const label of svg.querySelectorAll("text.messageText, text.loopText")) {
+        const { x, y, width, height } = label.getBBox();
+        if (lifelines.some(line => x <= line && line <= x + width)) {
+          label.insertAdjacentHTML("beforebegin", `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="white"/>`);
+        }
       }
-      if (sibling && ["H3", "H4"].includes(sibling.tagName)) preceding.unshift(sibling);
-      for (const element of preceding.reverse()) {
+      // 図の見出しと説明も同じ用紙に載せ、横長の図の前後に本文だけのページを作らない。
+      while (diagram.previousElementSibling?.matches("h2, h3, h4, p")) {
+        const element = diagram.previousElementSibling;
+        diagram.prepend(element);
         if (element.style.breakBefore === "page") {
           element.style.breakBefore = "auto";
           diagram.style.breakBefore = "page";
+          break;
         }
-        diagram.prepend(element);
       }
+      if (diagram.nextElementSibling?.matches("p")) diagram.append(diagram.nextElementSibling);
     }
   });
   const failedImages = await page.locator("img").evaluateAll(images =>
@@ -108,8 +129,6 @@ try {
   })));
   writeFileSync(join(temporary, "diagrams.json"), JSON.stringify(diagnostics, null, 2));
   await page.pdf({ path: output, format: "A4", printBackground: true, preferCSSPageSize: true,
-    displayHeaderFooter: true, headerTemplate: "<span></span>",
-    footerTemplate: '<div style="width:100%;text-align:center;font-size:8px;color:#777"><span class="pageNumber"></span></div>',
     outline: true, tagged: true });
   console.log(`共通仕様PDFを生成しました。図: ${figures}件、出力: ${output}`);
 } finally { await browser.close(); }
