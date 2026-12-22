@@ -6,7 +6,7 @@
     },
     {
       "path": "EIMS_追加機能設計書.pdf",
-      "sha256": "51178a2acb952b959c53228bf19823a1e7d8eab9a2e11bd0a6785750f7b489de"
+      "sha256": "22c89cc77e6a06a778ffa421bd277f23aa0726a83ed8855f51c370fe95c1fd14"
     }
   ],
   "archives": [
@@ -43,7 +43,7 @@
     {
       "path": "EIMS_受講者配布資料/EIMS_受講者配布資料.zip",
       "files": 90,
-      "sha256": "1bae565a272e768f91bc958c7be87be808978fe889a0662a036249ba2199b377"
+      "sha256": "e4148306f25d44db1c8f994b31fdbdd054ce57e86fb328d9257421598ae2a74a"
     }
   ]
 }

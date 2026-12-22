@@ -71,8 +71,8 @@
 
 | 内容 | 配布用ファイル | 同期しているコピー |
 | --- | --- | --- |
-| 共通仕様 | [EIMS_Comprehensive_Exercise_Guide.pdf](EIMS_Comprehensive_Exercise_Guide.pdf) | 生成先の `output/pdf/`、受講者配布資料内の共通機能PDF |
-| 追加仕様 | [EIMS_追加機能設計書.pdf](EIMS_追加機能設計書.pdf) | 生成スクリプトのoutput、受講者配布資料内の追加機能PDF |
+| 共通仕様 | [EIMS_Comprehensive_Exercise_Guide.pdf](EIMS_Comprehensive_Exercise_Guide.pdf) | `output/pdf/`、受講者配布資料、`261216　最新` の受講者用「演習資料」と講師用「01_共通機能」 |
+| 追加仕様 | [EIMS_追加機能設計書.pdf](EIMS_追加機能設計書.pdf) | `追加機能の設計書/output/`、受講者配布資料、`261216　最新` の受講者用「演習資料」と講師用「02_追加機能」 |
 
 `追加機能の設計書/EIMS_追加機能設計書_260722.pdf` は旧版として保管し、今回の配布ZIPには含めません。日付付きの旧版を現行版と取り違えないでください。
 共通仕様の横長の大きな図は、文字を読みやすくするためA3横のページで収録しています。本文はA4です。
@@ -109,16 +109,18 @@
 
 ## 配布物の再生成
 
-Node.js、Python 3、Pandoc、Google Chromeが必要です。PandocはPATHに登録してください。リポジトリ直下で実行します。
+Node.js、Python 3、Pandoc、Google Chromeが必要です。PandocはPATHに登録してください。ガイドだけを更新するときは、リポジトリ直下で次のコマンドを実行します。PDFの生成は変更した原稿の分だけで構いません。
 
 ```powershell
 npm ci --prefix tools
 node tools/build-common-pdf.mjs
 node "追加機能の設計書/build-additional-pdf.js"
-python tools/package-distribution.py
+python tools/package-distribution.py --pdf-only
 ```
 
-PDFを修正した場合は、配布前に画像へ変換して図表・改ページを確認してください。最後のコマンドで、ルートDBSETからスターターへの同種SQL・バッチの同期、PDFのコピー、7種類のZIP生成、ZIP内全ファイルと配布元の照合を行います。`old` は配布ZIPから除外し、スターター固有の `addEmployeesForPaging.sql` は残します。
+PDFを修正した場合は、配布前に画像へ変換して図表・改ページを確認してください。`--pdf-only` は共通・追加の両方のPDFを上記の配布先と既存の受講者用ZIPに同期し、ZIP内のほかのファイルが更新前と一致することを確認します。
+
+全配布物を作り直す場合は、旧構成の `EIMS_受講者配布資料/EIMS_StarterKits/` やテスト書式などの配布元がそろっている環境で `python tools/package-distribution.py` を実行します。ルートDBSETからスターターへの同種SQL・バッチの同期、PDFのコピー、7種類のZIP生成、ZIP内全ファイルと配布元の照合を行います。`old` は配布ZIPから除外し、スターター固有の `addEmployeesForPaging.sql` は残します。
 結果のSHA-256とファイル件数は [配布物照合結果](docs/配布物照合結果.json) に出力します。
 
 解答ZIPは `src/`、Maven Wrapper、`pom.xml`、案内を収録し、`target/`、IDE設定、バックアップテスト、ブラウザテストの作業環境を除外します。

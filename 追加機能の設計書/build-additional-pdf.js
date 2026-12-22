@@ -35,12 +35,21 @@ html {
     font-family: "Noto Sans JP", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
     color: var(--ink);
     font-size: 10.5pt;
-    line-height: 1.78;
+    line-height: 1.7;
 }
 
 @page {
     size: A4;
     margin: 15mm 16mm 18mm 16mm;
+    @bottom-center {
+        content: counter(page);
+        font: 8.5pt "Noto Sans JP", sans-serif;
+        color: #666f7d;
+    }
+}
+
+@page :first {
+    @bottom-center { content: none; }
 }
 
 body {
@@ -84,8 +93,27 @@ body {
     display: none;
 }
 
-body > h1:first-of-type {
+.level1:first-of-type > h1 {
     display: none;
+}
+
+/* 章ごとに改ページし、短い節や画面例は見出しからまとめて載せる。 */
+.level1 {
+    break-before: page;
+}
+
+.level2:not(:has(.level3)), .level3, .level4,
+section :is(ol, ul, p), tr {
+    break-inside: avoid;
+}
+
+blockquote:has(+ section), p:has(+ table, + ul, + ol) {
+    break-after: avoid;
+}
+
+/* 各章末の完了条件とテスト観点を並べて確認できるようにする。 */
+.level2:has(> ul) + .level2:last-child {
+    break-before: avoid;
 }
 
 a {
@@ -97,6 +125,7 @@ h1, h2, h3, h4 {
     color: var(--brand-dark);
     line-height: 1.35;
     break-after: avoid;
+    break-inside: avoid;
 }
 
 h1 {
@@ -104,16 +133,11 @@ h1 {
     margin: 0 0 9mm;
     padding-bottom: 4mm;
     border-bottom: 2px solid var(--brand);
-    break-before: page;
-}
-
-#title-block-header .title {
-    break-before: auto;
 }
 
 h2 {
     font-size: 15.5pt;
-    margin: 7mm 0 4mm;
+    margin: 6mm 0 4mm;
     padding: 2.5mm 4mm;
     background: var(--brand-soft);
     border-left: 5px solid var(--brand);
@@ -121,7 +145,7 @@ h2 {
     break-after: avoid;
 }
 
-h1 + h2 {
+h1 + .level2 > h2, h2 + .level3 > h3 {
     margin-top: 0;
 }
 
@@ -134,10 +158,6 @@ h3 {
     break-after: avoid;
 }
 
-h2 + h3 {
-    margin-top: 0;
-}
-
 h4 {
     font-size: 11.2pt;
     margin: 6mm 0 2.5mm;
@@ -147,6 +167,7 @@ h4 {
 
 p {
     margin: 2.5mm 0 4mm;
+    text-wrap: pretty;
 }
 
 strong {
@@ -155,12 +176,12 @@ strong {
 }
 
 ul, ol {
-    margin: 2.5mm 0 5mm 7mm;
-    padding-left: 5mm;
+    margin: 2.5mm 0 4mm;
+    padding-left: 8mm;
 }
 
 li {
-    margin: 1.7mm 0;
+    margin: 1.2mm 0;
 }
 
 blockquote {
@@ -172,11 +193,25 @@ blockquote {
     break-inside: avoid;
 }
 
+blockquote p {
+    margin: 0;
+}
+
+blockquote:not(:has(strong)) {
+    margin: 3mm 0;
+    padding: 2mm 3mm;
+    background: var(--soft);
+    border-left-width: 3px;
+    font-size: 9.5pt;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
-    margin: 4mm 0 7mm;
+    margin: 4mm 0 6mm;
     font-size: 9.4pt;
+    line-height: 1.55;
+    overflow-wrap: normal;
     break-inside: avoid;
 }
 
@@ -188,12 +223,39 @@ th {
     background: var(--brand);
     color: #ffffff;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 th, td {
     border: 1px solid var(--line);
-    padding: 2mm 2.5mm;
+    padding: 1.6mm 2mm;
     vertical-align: top;
+}
+
+th:first-child:nth-last-child(2) {
+    width: 26%;
+}
+
+td {
+    text-wrap: balance;
+}
+
+/* 冒頭の3表は追加機能名を1行で表示する。 */
+.level1:first-of-type td:first-child,
+.level1:first-of-type .level2:first-of-type td:nth-child(2) {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+/* 画面仕様の比較表は、操作説明と表を同じページに収める。 */
+.level2:has(th:nth-child(4)) > .level3:not(:has(img)) {
+    line-height: 1.55;
+
+    h3 { margin-block: 4mm 2mm; }
+    p { margin-block: 2mm; }
+    table { margin-block: 2.5mm; line-height: 1.5; }
+    th, td { padding-block: 1.2mm; }
+    th:first-child:nth-last-child(2) { width: 18%; }
 }
 
 code {
@@ -202,11 +264,14 @@ code {
     background: var(--brand-soft);
     border-radius: 3px;
     padding: 0.2mm 1mm;
-    word-break: break-all;
+    white-space: nowrap;
+}
+
+div.sourceCode {
+    margin: 2mm 0 3mm;
 }
 
 pre {
-    margin: 4mm 0 6mm;
     padding: 3.5mm 4mm;
     background: var(--code-bg);
     border: 1px solid var(--line);
@@ -217,12 +282,13 @@ pre {
     break-inside: avoid;
 }
 
-pre code {
+pre > code.sourceCode {
     display: block;
+    position: static;
     background: transparent;
     padding: 0;
     line-height: 1.55;
-    word-break: normal;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
@@ -230,7 +296,8 @@ img {
     display: block;
     max-width: 100%;
     max-height: 128mm;
-    margin: 4mm auto 8mm;
+    margin: 3mm auto 5mm;
+    box-sizing: border-box;
     border: 1px solid var(--line);
     border-radius: 6px;
     box-shadow: 0 2px 10px rgba(29, 57, 148, 0.12);
@@ -238,10 +305,19 @@ img {
     break-inside: avoid;
 }
 
-.layout-diagram-block {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 8mm;
+/* 元画像を維持し、フォームの余白や一覧の下端に見切れた次の行だけを除く。 */
+img[src*="AF01_login"] {
+    object-view-box: inset(18% 22%);
+    width: 142mm;
+}
+
+img[src$="AF24_after_role_list.png"], img[src$="AF04_list_general.png"] {
+    object-view-box: inset(0 0 2%);
+}
+
+/* 権限によって異なる表示を同じページで比較する。 */
+img[src*="AF04_top_"], img[src*="AF05_detail_admin_"] {
+    object-view-box: inset(0 0 21%);
 }
 
 hr {
@@ -264,11 +340,11 @@ hr {
 #TOC {
     break-before: page;
     break-after: page;
-    padding: 20mm 15mm;
+    padding: 8mm 13mm;
     background-color: var(--brand-soft);
     border-radius: 8px;
-    margin: 10mm 0;
-    box-shadow: inset 0 0 20px rgba(233, 75, 34, 0.05);
+    box-decoration-break: clone;
+    line-height: 1.35;
 }
 
 #TOC h2#toc-title {
@@ -277,7 +353,7 @@ hr {
     font-weight: 800;
     border-bottom: 3px solid var(--brand);
     padding-bottom: 4mm;
-    margin-bottom: 10mm;
+    margin: 0 0 5mm;
     display: flex;
     align-items: center;
 }
@@ -297,11 +373,12 @@ hr {
 #TOC > ul {
     list-style: none;
     padding-left: 0;
-    margin-left: 0;
+    margin: 0;
 }
 
 #TOC > ul > li {
-    margin-top: 6mm;
+    break-inside: avoid;
+    margin: 0 0 4mm;
     border-left: 4px solid var(--brand);
     padding-left: 5mm;
     font-size: 12.5pt;
@@ -315,14 +392,13 @@ hr {
 #TOC > ul > li > ul {
     list-style: none;
     padding-left: 0;
-    margin-top: 2mm;
-    margin-bottom: 3mm;
+    margin: 1mm 0 0 7mm;
 }
 
 #TOC > ul > li > ul > li {
     font-size: 10.5pt;
     font-weight: 600;
-    margin: 2mm 0;
+    margin: 1mm 0;
     color: var(--ink);
     padding-left: 4mm;
     position: relative;
@@ -344,20 +420,19 @@ hr {
 #TOC > ul > li > ul > li > ul {
     list-style: none;
     padding-left: 0;
-    margin-top: 1mm;
-    margin-bottom: 2mm;
+    margin: 1mm 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 2mm 4mm;
+    gap: 1mm 3mm;
 }
 
 #TOC > ul > li > ul > li > ul > li {
-    font-size: 9.5pt;
+    font-size: 9pt;
     font-weight: 400;
     margin: 0;
     color: var(--muted);
     background: #ffffff;
-    padding: 0.8mm 2.5mm;
+    padding: 0.5mm 2mm;
     border: 1px solid var(--line);
     border-radius: 4px;
 }
@@ -394,6 +469,7 @@ function runPandoc() {
             "--from=gfm",
             "--to=html5",
             "--standalone",
+            "--section-divs",
             "--toc",
             "--toc-depth=3",
             "--resource-path",
@@ -531,6 +607,17 @@ function createCdpClient(webSocketUrl) {
     };
 }
 
+async function prepareForPrint() {
+    // 日本語の見出しをそのまま使うと、PDFのリンク先名が長くなりすぎる。
+    document.querySelectorAll("#TOC a").forEach((link, index) => {
+        const section = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        section.id = "section-" + (index + 1);
+        link.hash = section.id;
+    });
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images, image => image.decode()));
+}
+
 async function renderPdfWithOutline(fileUrl) {
     const port = 43000 + Math.floor(Math.random() * 1000);
     const chromeProfilePath = path.join(tmpDir, `chrome-profile-${process.pid}-${Date.now()}`);
@@ -557,6 +644,13 @@ async function renderPdfWithOutline(fileUrl) {
         await client.send("Page.navigate", { url: fileUrl });
         await loaded;
         await client.send("Emulation.setEmulatedMedia", { media: "print" });
+        const { exceptionDetails } = await client.send("Runtime.evaluate", {
+            expression: `(${prepareForPrint})()`,
+            awaitPromise: true,
+        });
+        if (exceptionDetails) {
+            throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
+        }
 
         const pdf = await client.send("Page.printToPDF", {
             displayHeaderFooter: false,
