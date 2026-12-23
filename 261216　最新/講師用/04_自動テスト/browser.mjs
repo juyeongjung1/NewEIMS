@@ -52,9 +52,15 @@ export async function click(p, target) {
   assert.equal(response?.status(),200, '遷移先 '+p.url()+' HTTP '+response?.status());
   if(target==='修正する') {
     assert.equal(response.request().method(),'GET');
-    const query=new URL(p.url()).searchParams;
+    const {pathname,searchParams:query}=new URL(p.url());
+    assert.match(pathname,/^\/(input|changeInput\/\d+)$/);
     assert.deepEqual([...query.keys()],['draftId']);
     assert(query.get('draftId'));
+    const url=p.url();
+    const reload=await p.reload();
+    assert.equal(reload.status(),200);
+    assert.equal(p.url(),url);
+    assert.equal(await p.locator('input[name="draftId"]').inputValue(),query.get('draftId'));
   }
 }
 export async function has(p,...values) {
@@ -95,6 +101,11 @@ export async function passwordError(p,password,required='パスワードは必�
   const unwanted=password.trim()?required:lengthError;
   assert.equal(text.split(expected).length-1,1,'1件だけ表示するメッセージ「'+expected+'」');
   assert(!text.includes(unwanted),'余分な表示「'+unwanted+'」');
+}
+export async function searchForms(p) {
+  const forms=await p.locator('form[action*="/selectBy"]').evaluateAll(items=>
+    items.map(f=>[f.method,new URL(f.action).pathname]));
+  assert.deepEqual(forms,[['get','/selectByEmpNo'],['get','/selectByEmpName'],['get','/selectByDeptNo']]);
 }
 export async function search(p,key,value,fresh=true) {
   if(fresh) await visit(p,'/search');

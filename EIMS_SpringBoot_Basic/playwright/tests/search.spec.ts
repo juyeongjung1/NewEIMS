@@ -179,6 +179,11 @@ test(caseTitle('search', 'TC001'), async ({ page }) => {
   await expect(searchLink, 'トップページに検索画面へのリンクが見つかりません。').toBeVisible();
   await searchLink.click();
   await expectSearchPage(page, '検索リンクを押した後に検索画面が表示されませんでした。');
+  const routes = await page.locator('form[action*="/selectBy"]').evaluateAll(forms =>
+    forms.map(form => [(form as HTMLFormElement).method, new URL((form as HTMLFormElement).action).pathname]));
+  expect(routes, '検索欄は社員番号、社員名、部署名の順に並べます。').toEqual([
+    ['get', '/selectByEmpNo'], ['get', '/selectByEmpName'], ['get', '/selectByDeptNo'],
+  ]);
 });
 
 test(caseTitle('search', 'TC002'), async ({ page }) => {

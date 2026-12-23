@@ -14,7 +14,7 @@
 | 追加機能の仕様を読む・直す | [追加機能設計書.md](追加機能の設計書/追加機能設計書.md) | ログイン、退職者管理、権限、画面改善の編集元 |
 | 共通機能の解答を確認する | [EIMS_SpringBoot_Basic](EIMS_SpringBoot_Basic/) | 講師用の動作例・テストを含むMavenプロジェクト |
 | 追加機能の解答を確認する | [EIMS_SpringBoot_Additional](EIMS_SpringBoot_Additional/) | 共通機能に追加機能を組み込んだ解答プロジェクト |
-| 受講者向けの資料一式を確認する | `EIMS_受講者配布資料/` | スターター、共通・追加仕様PDF、テスト書式、予実管理表と一式ZIP |
+| 受講者向けの資料一式を確認する | [261216　最新/受講者用](261216　最新/受講者用/) | スターターと、`演習資料/` 内の共通・追加仕様PDF、テスト書式、予実管理表 |
 | DBの構造・初期化方法を確認する | [DBSET](DBSET/) | 通常用とテスト用のSQL・実行バッチの正本 |
 | テストコードの配布元を確認する | [EIMS_TestCode](EIMS_TestCode/) | コピーして利用するテスト解答とテスト用Entity。独立したアプリではない |
 
@@ -39,8 +39,9 @@
 | --- | --- |
 | `EIMS_SpringBoot_Basic/src/main/` | 共通機能のJavaコード、HTML、設定、静的ファイル |
 | `EIMS_SpringBoot_Basic/src/test/` | 共通機能のJavaテスト |
-| `EIMS_SpringBoot_Basic/playwright/` | ブラウザテストと実行画面。追加機能用のテストも混在している |
-| `EIMS_SpringBoot_Basic/新しいフォルダー/` | 追加機能用Playwright一式と実行バッチ。既存 `playwright/` との統合要否を確認する対象 |
+| [EIMS_SpringBoot_Basic/playwright](EIMS_SpringBoot_Basic/playwright/README.md) | 共通機能のブラウザテスト全126件。一覧・詳細・検索を個別に絞り込める |
+| `EIMS_SpringBoot_Additional/playwright/` | 追加機能のブラウザテスト |
+| [261216　最新/講師用/04_自動テスト](261216　最新/講師用/04_自動テスト/README.md) | 配布用の解答ZIPで共通・追加のテストケース仕様書全251件と既存のJUnitを検証 |
 | `EIMS_SpringBoot_Additional/src/main/` | 追加機能を含むJavaコード・画面 |
 | `EIMS_SpringBoot_Additional/src/test/` | 追加機能のJavaテスト |
 | `EIMS_TestCode/controller/`、`repository/` | 受講者がコピーして利用するテスト解答。Basic内のテストと常に同一ではない |
@@ -54,8 +55,8 @@
 
 | ファイル・フォルダー | 内容・注意点 |
 | --- | --- |
-| `EIMS_受講者配布資料/EIMS_受講者配布資料.zip` | 受講者用の一式。更新PDFを含め、ZIP内の全ファイルと配布元のバイト一致を確認 |
-| `EIMS_受講者配布資料/EIMS_StarterKits/` | 未完成のスタータープロジェクト。DBSETは `EIMS_SpringBoot/DBSET/` 内にあり、同種SQL・バッチを正本と同期する。任意課題用の `addEmployeesForPaging.sql` は維持 |
+| `EIMS_受講者配布資料/EIMS_受講者配布資料.zip` | 受講者用の一式。スターターと指定の演習資料だけを収録 |
+| `261216　最新/受講者用/` | スターターの配布元。`DBSET/` 内の同種SQL・バッチを正本と同期する。任意課題用の `addEmployeesForPaging.sql` は維持 |
 | `EIMS_StarterKits.zip` | 受講者一式のスターターと同じ内容・配置に統一。DBSETはアプリ内にある |
 | `EIMS_SpringBoot_Additional(追加機能解答).zip` | 追加機能のソース配布版。現在のソース・テストから生成し、ビルド生成物は含めない |
 | `EIMS_TestCode(解答).zip` | 更新済み `EIMS_TestCode/` と同期。パッケージ名は `jp.co.trainocate.eims` |
@@ -120,8 +121,9 @@ python tools/package-distribution.py --pdf-only
 
 PDFを修正した場合は、配布前に画像へ変換して図表・改ページを確認してください。`--pdf-only` は共通・追加の両方のPDFを上記の配布先と既存の受講者用ZIPに同期し、ZIP内のほかのファイルが更新前と一致することを確認します。
 
-全配布物を作り直す場合は、旧構成の `EIMS_受講者配布資料/EIMS_StarterKits/` やテスト書式などの配布元がそろっている環境で `python tools/package-distribution.py` を実行します。ルートDBSETからスターターへの同種SQL・バッチの同期、PDFのコピー、7種類のZIP生成、ZIP内全ファイルと配布元の照合を行います。`old` は配布ZIPから除外し、スターター固有の `addEmployeesForPaging.sql` は残します。
-結果のSHA-256とファイル件数は [配布物照合結果](docs/配布物照合結果.json) に出力します。
+ソースやテスト書式も変更した場合は、`python tools/package-distribution.py` を実行します。ルートのDBSETとPDFを配布先に同期し、7種類のZIPのうち配布元と異なるものを作り直します。解答・テストコード・DBSETのZIPは `261216　最新/講師用/` にも同期し、SHA-256とファイル件数を [配布物照合結果](docs/配布物照合結果.json) に出力します。
+
+配布前に `python tools/package-distribution.py --check` を実行すると、ファイルを変更せずに配布元、各配布先のPDF・ZIP、照合結果を検査できます。ZIP内のテキストと配布元を比較するときは、Gitのチェックアウトによる改行コードの違いを許容します。
 
 解答ZIPは `src/`、Maven Wrapper、`pom.xml`、案内を収録し、`target/`、IDE設定、バックアップテスト、ブラウザテストの作業環境を除外します。
 受講者用ZIPには講師用解答を含めません。

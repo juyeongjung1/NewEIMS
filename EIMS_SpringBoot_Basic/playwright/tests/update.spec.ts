@@ -1,7 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import {
   caseTitle, confirmAndSaveChange, deleteEmployeeIfExists, diagnosticEmployee, fillEmployeeForm,
-  openChange, registerEmployee, submitInputForm, type EmployeeInput,
+  openChange, registerEmployee, returnForCorrection, submitInputForm, type EmployeeInput,
 } from './helpers';
 
 let employeeNumber = '';
@@ -101,7 +101,7 @@ test(caseTitle('update', 'TC009'), async ({ page }) => {
 
 test(caseTitle('update', 'TC010'), async ({ page }) => {
   await openChangeConfirm(page, { firstName: '保持確認' });
-  await page.getByRole('button', { name: /修正/ }).click();
+  await returnForCorrection(page, `/changeInput/${employeeNumber}`);
   await expect(page.locator('[name="firstName"]')).toHaveValue('保持確認');
   await expect(page.locator('[name="deptNo"]')).toHaveValue(initial.deptNo);
 });

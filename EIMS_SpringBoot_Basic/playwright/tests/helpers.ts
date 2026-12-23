@@ -69,6 +69,19 @@ export async function openRegistration(page: Page): Promise<void> {
   await expect(page.locator('[name="lastName"]'), '登録画面に氏の入力欄がありません。').toBeVisible();
 }
 
+export async function returnForCorrection(page: Page, path: string): Promise<void> {
+  const [request] = await Promise.all([
+    page.waitForRequest(req => req.isNavigationRequest()),
+    page.getByRole('button', { name: '修正する' }).click(),
+  ]);
+  expect(request.method()).toBe('GET');
+  const url = new URL(request.url());
+  expect(url.pathname).toBe(path);
+  expect([...url.searchParams.keys()]).toEqual(['draftId']);
+  expect(url.searchParams.get('draftId')).toBeTruthy();
+  await expect(page.locator('input[type="password"]')).toHaveValue('');
+}
+
 export async function completeRegistration(page: Page, values: EmployeeInput): Promise<void> {
   await openRegistration(page);
   await fillEmployeeForm(page, values);

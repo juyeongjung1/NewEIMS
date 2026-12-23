@@ -1,7 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import {
   caseTitle, completeRegistration, deleteEmployeeIfExists, diagnosticEmployee, fillEmployeeForm,
-  findEmployeeNumber, openRegistration, registerEmployee, submitInputForm, type EmployeeInput,
+  findEmployeeNumber, openRegistration, registerEmployee, returnForCorrection, submitInputForm, type EmployeeInput,
 } from './helpers';
 
 async function expectRegistrationError(page: Page, field?: keyof EmployeeInput) {
@@ -105,7 +105,7 @@ test(caseTitle('registration', 'TC010'), async ({ page }) => {
 
 test(caseTitle('registration', 'TC011'), async ({ page }) => {
   const values = await openConfirm(page);
-  await page.getByRole('button', { name: /修正/ }).click();
+  await returnForCorrection(page, '/input');
   await expect(page.locator('[name="lastName"]')).toHaveValue(values.lastName);
   await expect(page.locator('[name="deptNo"]')).toHaveValue(values.deptNo);
 });

@@ -14,7 +14,10 @@ const selectedFeature = requestedFeature === 'all' || requestedFeature in featur
 const selectedTestCases = selectedFeature === 'all'
   ? allTestCases
   : allTestCases.filter((testCase) => testCase.feature === selectedFeature);
-const assessmentLabel = selectedFeature === 'all' ? '検索・登録・更新・削除' : featureLabels[selectedFeature as FeatureId];
+const assessmentLabel = selectedFeature === 'all' ? '一覧・詳細・検索・登録・更新・削除'
+  : selectedFeature === 'search' ? '一覧・詳細・検索' : featureLabels[selectedFeature as FeatureId];
+const sectionLabels = { top: 'トップページ', list: '社員一覧', detail: '社員詳細', ...featureLabels };
+const section = (item: EimsTestCase) => item.section ?? item.feature;
 
 type CaseResult = {
   definition: EimsTestCase;
@@ -99,7 +102,7 @@ class EimsReporter implements Reporter {
 
     this.sendProgress({
       percent: 30 + Math.round((this.completedCount / selectedTestCases.length) * 65),
-      phase: featureLabels[definition.feature],
+      phase: sectionLabels[section(definition)],
       message: definition.title,
       current: this.completedCount + 1,
       completed: this.completedCount,
@@ -138,7 +141,7 @@ class EimsReporter implements Reporter {
     this.completedCount += 1;
     this.sendProgress({
       percent: 30 + Math.round((this.completedCount / selectedTestCases.length) * 65),
-      phase: featureLabels[definition.feature],
+      phase: sectionLabels[section(definition)],
       message: definition.title,
       completed: this.completedCount,
       total: selectedTestCases.length,
@@ -181,8 +184,9 @@ class EimsReporter implements Reporter {
         : { label: '要確認', className: 'fail', description: `簡易実装として必要な${subject}に問題があります。赤い項目から確認してください。` };
     const elapsed = Math.max(0, Date.now() - this.startedAt.getTime());
     const updatedAt = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeStyle: 'medium' }).format(new Date());
-    const featureButtons = selectedFeature === 'all'
-      ? '<button data-filter="search">検索</button><button data-filter="registration">登録</button><button data-filter="update">更新</button><button data-filter="delete">削除</button>'
+    const sections = [...new Set(selectedTestCases.map(section))];
+    const featureButtons = sections.length > 1
+      ? sections.map(key => `<button data-filter="${key}">${sectionLabels[key]}</button>`).join('')
       : '';
 
     const screenshotCounts = new Map<string, number>();
@@ -213,11 +217,11 @@ class EimsReporter implements Reporter {
         : '';
       const hints = item.definition.hints.map((hint) => `<li>${escapeHtml(hint)}</li>`).join('');
       return `
-        <article class="case ${status.className}" data-status="${status.className}" data-level="${item.definition.level}" data-feature="${item.definition.feature}">
+        <article class="case ${status.className}" data-status="${status.className}" data-level="${item.definition.level}" data-feature="${section(item.definition)}">
           <details${detailOpen}>
             <summary>
               <span class="status-icon">${status.icon}</span>
-              <span class="case-title"><small>${featureLabels[item.definition.feature]}・確認${escapeHtml(item.definition.id.slice(3))}・${levelLabel(item.definition.level)}</small>${escapeHtml(item.definition.title)}</span>
+              <span class="case-title"><small>${sectionLabels[section(item.definition)]}・確認${escapeHtml(item.definition.id.slice(3))}・${levelLabel(item.definition.level)}</small>${escapeHtml(item.definition.title)}</span>
               <span class="status-label">${status.label}</span>
             </summary>
             <div class="case-body">

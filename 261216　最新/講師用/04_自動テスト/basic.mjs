@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {group,context,at,visit,click,has,lacks,field,labels,cells,colheads,entry,numbers,
-  initial,deptOptions,search,warning,emptyResult,countDB} from './browser.mjs';
+  initial,deptOptions,searchForms,search,warning,emptyResult,countDB} from './browser.mjs';
 import {maintenance} from './maintenance.mjs';
 
 export async function basic(browser,base,query,record,dir) {
@@ -12,6 +12,7 @@ export async function basic(browser,base,query,record,dir) {
   const headings=['社員番号','氏名 (カナ)','性別','部署名'];
   const checkSearch=async()=>{
     await has(p,'社員検索','社員番号で検索','氏名で検索','部署で検索');
+    await searchForms(p);
     assert.equal(await p.locator('form[action^="/selectBy"] button:visible').count(),3);
   };
   const row=async no=>entry(p,no).locator('td').allInnerTexts();

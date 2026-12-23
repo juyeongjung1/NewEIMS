@@ -8,8 +8,8 @@ const root = dirname(fileURLToPath(import.meta.url));
 const dashboardPath = join(root, 'dashboard.html');
 const reportPath = join(root, 'results', 'eims-report.html');
 const featureSettings = {
-  all: { label: '検索・登録・更新・削除', total: 126 },
-  search: { label: '検索機能', total: 42 },
+  all: { label: '一覧・詳細・検索・登録・更新・削除', total: 126 },
+  search: { label: '一覧・詳細・検索', total: 42 },
   registration: { label: '登録機能', total: 34 },
   update: { label: '更新機能', total: 35 },
   delete: { label: '削除機能', total: 15 },

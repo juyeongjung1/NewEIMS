@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {context,group,visit,click,at,has,lacks,clean,field,labels,cells,numbers,entry,initial,search,warning,
+import {context,group,visit,click,at,has,lacks,clean,field,labels,cells,numbers,entry,initial,searchForms,search,warning,
   emptyResult,registered,fill,retained,masked,rowDB,countDB,deptOptions,
   passwordError,blankPasswords,lengthError} from './browser.mjs';
 import {retirement} from './retirement.mjs';
@@ -178,6 +178,7 @@ export async function additional(browser,base,query,record,dir,root) {
   });
   await d(13,async()=>{
     await click(p,'社員情報検索');assert.deepEqual(await labels(p,'main h2'),['社員検索']);
+    await searchForms(p);
     await search(p,'keyword','中村',false);assert.deepEqual(await labels(p,'main h2'),['検索結果一覧']);
     await count(p,2);await numbers(p,[10006,10014]);return '検索件数：2件　10006、10014';
   });

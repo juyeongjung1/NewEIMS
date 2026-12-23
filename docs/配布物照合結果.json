@@ -2,7 +2,7 @@
   "pdfs": [
     {
       "path": "EIMS_Comprehensive_Exercise_Guide.pdf",
-      "sha256": "f55098f41a5d62358d6b7ad06f9eb81829eb0c12728462105b055ff292e9a4c9"
+      "sha256": "73458dc529f23eb776157f7d9149def61e55cd3b83e5ca302207d5b74475e995"
     },
     {
       "path": "EIMS_追加機能設計書.pdf",
@@ -13,12 +13,12 @@
     {
       "path": "EIMS_SpringBoot_Basic(解答).zip",
       "files": 97,
-      "sha256": "834a936142dc421fa3ea811c0aa8a8ac6946956344b40de8cbaa803acad72b40"
+      "sha256": "b7a8e14dc0d2bd037e08d804658a021a33b8c17689a157a9a843a6f454335961"
     },
     {
       "path": "EIMS_SpringBoot_Additional(追加機能解答).zip",
-      "files": 99,
-      "sha256": "235bbcdba7b53339f57458ef4d905426813fcb2afb727ec95ea391823dbee23c"
+      "files": 100,
+      "sha256": "7056e5c1095e8e3d793db477809344b4c01055c6f5ee1ddc9d6a00160053eba8"
     },
     {
       "path": "EIMS_TestCode(解答).zip",
@@ -33,7 +33,7 @@
     {
       "path": "EIMS_StarterKits.zip",
       "files": 85,
-      "sha256": "32669a55d6d4fea8c3b6be3a48c7a12c590d04978e7b91e8998c7ec439acca2d"
+      "sha256": "af7d4c306416b1651d059b88a1e000c640d8ee005c4de89dc16bd4d47321b6c3"
     },
     {
       "path": "テスト関連のテンプレート.zip",
@@ -43,7 +43,7 @@
     {
       "path": "EIMS_受講者配布資料/EIMS_受講者配布資料.zip",
       "files": 90,
-      "sha256": "217aa7d88d7c8d3e95927cd7b0958b1add934dd24a57fdbc64349f4870ffc2fc"
+      "sha256": "28c36d0eac938dc2a24a07436522286533ab5f10b93b99d7bff22caaf764133e"
     }
   ]
 }
