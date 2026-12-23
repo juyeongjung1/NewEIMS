@@ -30,18 +30,12 @@
                 </tbody>
             </table>
             <div class="d-flex gap-2">
-                <form th:action="@{/changeInput/{id}(id=${employeeForm.empNo})}" th:object="${employeeForm}" method="post">
-                    <input type="hidden" th:field="*{empNo}">
-                    <input type="hidden" th:field="*{lastName}">
-                    <input type="hidden" th:field="*{firstName}">
-                    <input type="hidden" th:field="*{lastKana}">
-                    <input type="hidden" th:field="*{firstKana}">
-                    <input type="hidden" th:field="*{password}">
-                    <input type="hidden" th:field="*{gender}">
-                    <input type="hidden" th:field="*{deptNo}">
+                <form th:action="@{/changeInput/{id}(id=${employeeForm.empNo})}" method="get">
+                    <input type="hidden" name="draftId" th:value="${draftId}">
                     <button type="submit" class="btn btn-secondary">修正する</button>
                 </form>
                 <form th:action="@{/changeEmployee}" th:object="${employeeForm}" method="post">
+                    <input type="hidden" name="draftId" th:value="${draftId}">
                     <input type="hidden" th:field="*{empNo}">
                     <input type="hidden" th:field="*{lastName}">
                     <input type="hidden" th:field="*{firstName}">

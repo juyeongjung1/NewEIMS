@@ -48,6 +48,18 @@ class EmployeeControllerSearchTest {
 			new Employee(10003, "鈴木", "大翔", "スズキ", "ヒロト", "password", 1, deptList.get(2)));
 
 	@Test
+	@DisplayName("社員詳細（/detail/{empNo}）：詳細を employee_detail に表示")
+	void testShowDetail_ReturnsEmployeeDetail() throws Exception {
+		Mockito.when(employeeService.findById(10001)).thenReturn(empList.get(0));
+
+		mockMvc.perform(get("/detail/10001"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("employee_detail"))
+				.andExpect(model().attributeExists("employee"))
+				.andExpect(model().attribute("employee", hasProperty("empNo", is(10001))));
+	}
+
+	@Test
 	@DisplayName("社員番号検索（パラメータあり）：詳細を employee_detail に表示")
 	void testSelectByEmpNo_WithParam_ReturnsResult() throws Exception {
 		Mockito.when(employeeService.findById(10001)).thenReturn(empList.get(0));
@@ -123,18 +135,6 @@ class EmployeeControllerSearchTest {
 				.andExpect(view().name("search_result"))
 				.andExpect(model().attributeExists("employees"))
 				.andExpect(model().attribute("employees", hasSize(2)));
-	}
-
-	@Test
-	@DisplayName("社員詳細（/detail/{empNo}）：詳細を employee_detail に表示")
-	void testShowDetail_ReturnsEmployeeDetail() throws Exception {
-		Mockito.when(employeeService.findById(10001)).thenReturn(empList.get(0));
-
-		mockMvc.perform(get("/detail/10001"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("employee_detail"))
-				.andExpect(model().attributeExists("employee"))
-				.andExpect(model().attribute("employee", hasProperty("empNo", is(10001))));
 	}
 
 	@ParameterizedTest

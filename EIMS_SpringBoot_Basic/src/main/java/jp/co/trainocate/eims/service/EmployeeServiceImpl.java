@@ -23,6 +23,12 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     /** {@inheritDoc} */
     @Override
+    public Employee findById(Integer empNo) {
+        return employeeRepository.findById(empNo).orElse(null);
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public List<Employee> findByEmpName(String keyword) {
         return employeeRepository.findByLastNameContainingOrFirstNameContaining(keyword, keyword);
     }
@@ -31,12 +37,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public List<Employee> findByDeptNo(Integer deptNo) {
         return employeeRepository.findByDeptNo(deptNo);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public Employee findById(Integer empNo) {
-        return employeeRepository.findById(empNo).orElse(null);
     }
 
     /** {@inheritDoc} */

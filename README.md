@@ -10,7 +10,7 @@
 
 | 目的 | 参照先 | 位置づけ |
 | --- | --- | --- |
-| 共通機能の仕様を読む・直す | [EIMS_Comprehensive_Exercise_Guide.md](EIMS_Comprehensive_Exercise_Guide.md) | 検索・一覧・登録・変更・削除の編集元。配布PDFと照合して使う |
+| 共通機能の仕様を読む・直す | [EIMS_Comprehensive_Exercise_Guide.md](EIMS_Comprehensive_Exercise_Guide.md) | 一覧・詳細・検索・登録・変更・削除の編集元。配布PDFと照合して使う |
 | 追加機能の仕様を読む・直す | [追加機能設計書.md](追加機能の設計書/追加機能設計書.md) | ログイン、退職者管理、権限、画面改善の編集元 |
 | 共通機能の解答を確認する | [EIMS_SpringBoot_Basic](EIMS_SpringBoot_Basic/) | 講師用の動作例・テストを含むMavenプロジェクト |
 | 追加機能の解答を確認する | [EIMS_SpringBoot_Additional](EIMS_SpringBoot_Additional/) | 共通機能に追加機能を組み込んだ解答プロジェクト |

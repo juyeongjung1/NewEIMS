@@ -2,14 +2,19 @@ package jp.co.trainocate.eims.controller;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import jp.co.trainocate.eims.entity.Employee;
@@ -23,6 +28,7 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
     private final DepartmentService departmentService;
+    private final HttpSession session;
 
     /** トップページを表示する */
     @GetMapping({"/", "/index"})
@@ -35,6 +41,18 @@ public class EmployeeController {
     public String showEmployeeList(Model model) {
         model.addAttribute("employees", employeeService.findAll());
         return "employee_list";
+    }
+
+    /** 社員詳細を表示する */
+    @GetMapping("/detail/{empNo}")
+    public String showDetail(@PathVariable Integer empNo, Model model) {
+        Employee employee = employeeService.findById(empNo);
+        if (employee == null) {
+            // 対象が存在しない場合は検索画面へ戻す
+            return "redirect:/search";
+        }
+        model.addAttribute("employee", employee);
+        return "employee_detail";
     }
 
     /** 退職者一覧を表示する */
@@ -114,35 +132,46 @@ public class EmployeeController {
         return "search_result";
     }
 
-    /** 社員詳細を表示する */
-    @GetMapping("/detail/{empNo}")
-    public String showDetail(@PathVariable Integer empNo, Model model) {
-        Employee employee = employeeService.findById(empNo);
-        if (employee == null) {
-            // 対象が存在しない場合は検索画面へ戻す
-            return "redirect:/search";
+    /** 確認画面ごとに、パスワードを除いた修正用の入力値を保持する。 */
+    private void prepareDraft(EmployeeForm form, Model model) {
+        EmployeeForm draft = new EmployeeForm();
+        BeanUtils.copyProperties(form, draft, "password");
+        String draftId = UUID.randomUUID().toString();
+        session.setAttribute("employeeDraft:" + draftId, draft);
+        model.addAttribute("draftId", draftId);
+    }
+
+    /** 別のタブや別の社員の入力値を使わないよう、修正用IDと社員番号を照合する。 */
+    private EmployeeForm findDraft(String draftId, Integer empNo, Model model) {
+        if (draftId != null && session.getAttribute("employeeDraft:" + draftId) instanceof EmployeeForm draft
+                && Objects.equals(draft.getEmpNo(), empNo)) {
+            model.addAttribute("draftId", draftId);
+            return draft;
         }
-        model.addAttribute("employee", employee);
-        return "employee_detail";
+        return null;
     }
 
-    /** 登録画面を表示する（初回表示・GET） */
+    /** 再確認または確定のPOSTで、前の確認画面の控えを破棄する。 */
+    private void discardDraft(String draftId) {
+        if (draftId != null) {
+            session.removeAttribute("employeeDraft:" + draftId);
+        }
+    }
+
+    /** 登録画面を表示する（初回は空欄、修正時は入力値を復元） */
     @GetMapping("/input")
-    public String showInputPage(EmployeeForm employeeForm, Model model) {
-        model.addAttribute("departments", departmentService.findAll());
-        return "input";
-    }
-
-    /** 確認画面から「修正する」で登録画面へ戻る（POST・入力値を保持） */
-    @PostMapping("/input")
-    public String backToInputPage(EmployeeForm employeeForm, Model model) {
+    public String showInputPage(@RequestParam(required = false) String draftId, Model model) {
+        EmployeeForm draft = findDraft(draftId, null, model);
+        model.addAttribute("employeeForm", draft != null ? draft : new EmployeeForm());
         model.addAttribute("departments", departmentService.findAll());
         return "input";
     }
 
     /** 登録内容を確認する */
     @PostMapping("/inputConfirm")
-    public String confirmRegistration(@Valid EmployeeForm employeeForm, BindingResult bindingResult, Model model) {
+    public String confirmRegistration(@Valid EmployeeForm employeeForm, BindingResult bindingResult,
+            @RequestParam(required = false) String draftId, Model model) {
+        discardDraft(draftId);
         if (bindingResult.hasErrors()) {
             String password = employeeForm.getPassword();
             if (password == null || password.isBlank()) {
@@ -153,13 +182,16 @@ public class EmployeeController {
         }
         // 部署名を表示するために部署情報を取得
         model.addAttribute("department", departmentService.findById(employeeForm.getDeptNo()));
+        prepareDraft(employeeForm, model);
         return "input_confirm";
     }
 
     /** 新規社員を保存する */
     @PostMapping("/saveEmployee")
-    public String saveEmployee(EmployeeForm employeeForm, Model model) {
+    public String saveEmployee(EmployeeForm employeeForm,
+            @RequestParam(required = false) String draftId, Model model) {
         Employee employee = employeeService.save(employeeForm);
+        discardDraft(draftId);
         model.addAttribute("employee", employee);
         return "input_complete";
     }
@@ -189,37 +221,36 @@ public class EmployeeController {
         return "delete_complete";
     }
 
-    /** 変更画面を表示する（初回表示・GET：DBから現在の登録内容をフォームにセット） */
+    /** 変更画面を表示する（初回は登録内容、修正時は入力値を復元） */
     @GetMapping("/changeInput/{empNo}")
-    public String changeInput(@PathVariable Integer empNo, EmployeeForm employeeForm, Model model) {
-        Employee employee = employeeService.findById(empNo);
-        if (employee == null) {
-            // 対象が存在しない場合は検索画面へ戻す
-            return "redirect:/search";
+    public String changeInput(@PathVariable Integer empNo,
+            @RequestParam(required = false) String draftId, Model model) {
+        EmployeeForm employeeForm = findDraft(draftId, empNo, model);
+        if (employeeForm == null) {
+            employeeForm = new EmployeeForm();
+            Employee employee = employeeService.findById(empNo);
+            if (employee == null) {
+                // 対象が存在しない場合は検索画面へ戻す
+                return "redirect:/search";
+            }
+            employeeForm.setEmpNo(employee.getEmpNo());
+            employeeForm.setLastName(employee.getLastName());
+            employeeForm.setFirstName(employee.getFirstName());
+            employeeForm.setLastKana(employee.getLastKana());
+            employeeForm.setFirstKana(employee.getFirstKana());
+            employeeForm.setGender(employee.getGender());
+            employeeForm.setDeptNo(employee.getDeptNo());
         }
-        employeeForm.setEmpNo(employee.getEmpNo());
-        employeeForm.setLastName(employee.getLastName());
-        employeeForm.setFirstName(employee.getFirstName());
-        employeeForm.setLastKana(employee.getLastKana());
-        employeeForm.setFirstKana(employee.getFirstKana());
-        employeeForm.setPassword(employee.getPassword());
-        employeeForm.setGender(employee.getGender());
-        employeeForm.setDeptNo(employee.getDeptNo());
-
-        model.addAttribute("departments", departmentService.findAll());
-        return "change";
-    }
-
-    /** 確認画面から「修正する」で変更画面へ戻る（POST：DBから取り直さず入力値を保持） */
-    @PostMapping("/changeInput/{empNo}")
-    public String backToChangeInput(@PathVariable Integer empNo, EmployeeForm employeeForm, Model model) {
+        model.addAttribute("employeeForm", employeeForm);
         model.addAttribute("departments", departmentService.findAll());
         return "change";
     }
 
     /** 変更内容を確認する */
     @PostMapping("/changeConfirm")
-    public String changeConfirm(@Valid EmployeeForm employeeForm, BindingResult bindingResult, Model model) {
+    public String changeConfirm(@Valid EmployeeForm employeeForm, BindingResult bindingResult,
+            @RequestParam(required = false) String draftId, Model model) {
+        discardDraft(draftId);
         if (bindingResult.hasErrors()) {
             String password = employeeForm.getPassword();
             if (password == null || password.isBlank()) {
@@ -229,13 +260,16 @@ public class EmployeeController {
             return "change";
         }
         model.addAttribute("department", departmentService.findById(employeeForm.getDeptNo()));
+        prepareDraft(employeeForm, model);
         return "change_confirm";
     }
 
     /** 社員情報を更新する */
     @PostMapping("/changeEmployee")
-    public String changeEmployee(EmployeeForm employeeForm, Model model) {
+    public String changeEmployee(EmployeeForm employeeForm,
+            @RequestParam(required = false) String draftId, Model model) {
         Employee employee = employeeService.update(employeeForm);
+        discardDraft(draftId);
         model.addAttribute("employee", employee);
         return "change_complete";
     }

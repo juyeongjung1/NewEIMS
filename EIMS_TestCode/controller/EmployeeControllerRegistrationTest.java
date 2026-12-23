@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -129,11 +130,13 @@ class EmployeeControllerRegistrationTest {
 	}
 
 	@Test
-	@DisplayName("登録確認から「修正する」（POST /input）：入力値を保持して input に戻る")
+	@DisplayName("登録確認から「修正する」（GET /input）：入力値を保持して input に戻る")
 	void testBackToInputPage_ReturnsInputWithDepartments() throws Exception {
 		Mockito.when(departmentService.findAll()).thenReturn(deptList);
 
-		mockMvc.perform(post("/input")
+		Mockito.when(departmentService.findById(100)).thenReturn(new Department(100, "営業部"));
+		MockHttpSession session = new MockHttpSession();
+		var confirmation = mockMvc.perform(post("/inputConfirm").session(session)
 				.param("lastName", "山田")
 				.param("firstName", "太郎")
 				.param("lastKana", "ヤマダ")
@@ -141,6 +144,14 @@ class EmployeeControllerRegistrationTest {
 				.param("password", "passwords")
 				.param("gender", "1")
 				.param("deptNo", "100"))
+				.andExpect(view().name("input_confirm"))
+				.andExpect(model().attributeExists("draftId"))
+				.andExpect(content().string(containsString("method=\"get\"")))
+				.andReturn();
+		String draftId = (String) confirmation.getModelAndView().getModel().get("draftId");
+
+		mockMvc.perform(get("/input").session(session).param("draftId", draftId))
+				.andExpect(model().attribute("employeeForm", hasProperty("password", nullValue())))
 				.andExpect(status().isOk())
 				.andExpect(view().name("input"))
 				.andExpect(model().attributeExists("departments"))

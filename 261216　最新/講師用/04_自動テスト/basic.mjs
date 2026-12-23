@@ -87,6 +87,15 @@ export async function basic(browser,base,query,record,dir) {
   await s(9,async()=>{await name('該当なし');await emptyResult(p);});
   await s(10,()=>empty('keyword',''));
   await s(11,async()=>{await name('中村');await numbers(p,[10006,10014]);await name(' 中村 ');await emptyResult(p);});
+  await s(24,()=>empty('keyword','  '));
+  await s(25,()=>empty('keyword','　'));
+  for(const [id,word] of [[26,'あいうえおかきくけこさ'],[27,'あ'.repeat(256)],[28,'長嶋陽翔'],[29,'ナガシマ']]){
+    await s(id,async()=>{
+      await visit(p,'/search');assert.equal(await field(p,'keyword').getAttribute('maxlength'),null);
+      await search(p,'keyword',word,false);await emptyResult(p);
+      return new URL(p.url()).searchParams.get('keyword').length+'文字で検索、0件の案内あり、表なし';
+    });
+  }
   await s(12,async()=>{
     await search(p,'deptNo','100');const note=await ids(hr);
     assert.deepEqual(await labels(p,'tbody td:last-child'),Array(6).fill('人事部'));return note;
@@ -110,15 +119,6 @@ export async function basic(browser,base,query,record,dir) {
   await s(20,async()=>{await fillAll();await search(p,'empNo','10001',false);await exact();});
   await s(22,async()=>{await fillAll();await search(p,'keyword','中村',false);return ids([10006,10014]);});
   await s(23,async()=>{await fillAll();await search(p,'deptNo','600',false);return ids(plan);});
-  await s(24,()=>empty('keyword','  '));
-  await s(25,()=>empty('keyword','　'));
-  for(const [id,word] of [[26,'あいうえおかきくけこさ'],[27,'あ'.repeat(256)],[28,'長嶋陽翔'],[29,'ナガシマ']]){
-    await s(id,async()=>{
-      await visit(p,'/search');assert.equal(await field(p,'keyword').getAttribute('maxlength'),null);
-      await search(p,'keyword',word,false);await emptyResult(p);
-      return new URL(p.url()).searchParams.get('keyword').length+'文字で検索、0件の案内あり、表なし';
-    });
-  }
   await s(30,async()=>{await empty('empNo','');await search(p,'deptNo','600',false);await lacks(p,'社員番号を入力してください。');return ids(plan);});
   await s(31,async()=>{await fillAll('');await search(p,'empNo','',false);await warning(p,'empNo');await lacks(p,'検索結果一覧');});
   await s(32,async()=>{await visit(p,'/search');await field(p,'keyword').fill('田');await click(p,'メニューに戻る');await top();});

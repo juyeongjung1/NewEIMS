@@ -11,6 +11,7 @@
             <h2 class="fw-bold text-primary mb-4"><i class="bi bi-pencil-square me-2"></i>社員情報変更</h2>
 
             <form th:action="@{/changeConfirm}" th:object="${employeeForm}" method="post">
+                <input th:if="${draftId != null}" type="hidden" name="draftId" th:value="${draftId}">
                 <input type="hidden" th:field="*{empNo}">
                 
                 <div class="alert alert-info py-2 small mb-4">

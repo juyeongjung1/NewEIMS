@@ -50,6 +50,12 @@ export async function click(p, target) {
   const link = typeof target==='string' ? p.locator('a,button').and(p.getByText(target,{exact:true})) : target;
   const [response] = await Promise.all([p.waitForNavigation(),link.click()]);
   assert.equal(response?.status(),200, '遷移先 '+p.url()+' HTTP '+response?.status());
+  if(target==='修正する') {
+    assert.equal(response.request().method(),'GET');
+    const query=new URL(p.url()).searchParams;
+    assert.deepEqual([...query.keys()],['draftId']);
+    assert(query.get('draftId'));
+  }
 }
 export async function has(p,...values) {
   const text=await body(p);

@@ -17,6 +17,13 @@ public interface EmployeeService {
     List<Employee> findAll();
 
     /**
+     * 社員番号を指定して 1 件取得します（詳細画面用）。
+     * @param empNo 社員番号
+     * @return 従業員エンティティ
+     */
+    Employee findById(Integer empNo);
+
+    /**
      * 氏または名にキーワードを含む社員を検索します。
      * @param keyword 検索キーワード
      * @return 該当する社員エンティティのリスト
@@ -29,13 +36,6 @@ public interface EmployeeService {
      * @return 社員のリスト
      */
     List<Employee> findByDeptNo(Integer deptNo);
-
-    /**
-     * 社員番号を指定して 1 件取得します（詳細画面用）。
-     * @param empNo 社員番号
-     * @return 従業員エンティティ
-     */
-    Employee findById(Integer empNo);
 
     /**
      * 社員情報を保存します。

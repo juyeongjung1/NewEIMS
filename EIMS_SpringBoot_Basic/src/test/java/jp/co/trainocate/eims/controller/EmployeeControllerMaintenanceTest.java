@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -159,7 +160,9 @@ class EmployeeControllerMaintenanceTest {
 	void testBackToChangeInput() throws Exception {
 		when(departmentService.findAll()).thenReturn(departments());
 
-		mockMvc.perform(post("/changeInput/10001")
+		when(departmentService.findById(200)).thenReturn(new Department(200, "営業部"));
+		MockHttpSession session = new MockHttpSession();
+		var confirmation = mockMvc.perform(post("/changeConfirm").session(session)
 				.param("empNo", "10001")
 				.param("lastName", "Suzuki")
 				.param("firstName", "Jiro")
@@ -168,13 +171,28 @@ class EmployeeControllerMaintenanceTest {
 				.param("password", "password")
 				.param("gender", "1")
 				.param("deptNo", "200"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("change"))
-				.andExpect(model().attributeExists("departments"))
-				.andExpect(model().attribute("employeeForm", hasProperty("lastName", is("Suzuki"))))
-				.andExpect(model().attribute("employeeForm", hasProperty("deptNo", is(200))));
-		// POST 側は DB を参照しない（findById は呼ばれない）
+				.andExpect(view().name("change_confirm"))
+				.andExpect(model().attributeExists("draftId"))
+				.andExpect(content().string(containsString("method=\"get\"")))
+				.andReturn();
+		String draftId = (String) confirmation.getModelAndView().getModel().get("draftId");
+
+		// 修正画面を再読み込みしても入力値を保持する。
+		for (int i = 0; i < 2; i++) {
+			mockMvc.perform(get("/changeInput/10001").session(session).param("draftId", draftId))
+					.andExpect(model().attribute("employeeForm", hasProperty("password", nullValue())))
+					.andExpect(status().isOk())
+					.andExpect(view().name("change"))
+					.andExpect(model().attributeExists("departments"))
+					.andExpect(model().attribute("employeeForm", hasProperty("lastName", is("Suzuki"))))
+					.andExpect(model().attribute("employeeForm", hasProperty("deptNo", is(200))));
+		}
+		// 修正時は DB の登録内容で入力値を上書きしない
 		verify(employeeService, never()).findById(anyInt());
+
+		mockMvc.perform(post("/changeInput/10001")).andExpect(status().isMethodNotAllowed());
+		mockMvc.perform(get("/changeConfirm")).andExpect(status().isMethodNotAllowed());
+		mockMvc.perform(get("/changeEmployee")).andExpect(status().isMethodNotAllowed());
 	}
 
 	@Test

@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,48 +51,14 @@ class CaseControllerTest {
         page(get("/employeeList"), "employee_list").andExpect(model().attribute("employees", pair));
     }
 
-    @Test void tc005() throws Exception {
-        when(departments.findAll()).thenReturn(depts);
-        page(get("/search"), "search").andExpect(model().attribute("departments", depts));
-    }
-
-    @Test void tc006() throws Exception {
-        when(employees.findByEmpName("田")).thenReturn(pair);
-        page(get("/selectByEmpName").param("keyword","田"), "search_result")
-            .andExpect(model().attribute("employees", pair));
-    }
-
-    @Test void tc007() throws Exception {
-        when(employees.findByEmpName("該当なし")).thenReturn(List.of());
-        page(get("/selectByEmpName").param("keyword","該当なし"), "search_result")
-            .andExpect(model().attribute("employees", hasSize(0)))
-            .andExpect(content().string(containsString(noResult)));
-        verify(employees).findByEmpName("該当なし");
-    }
-
-    @Test void tc008() throws Exception {
-        when(employees.findById(10001)).thenReturn(yamada);
-        page(get("/selectByEmpNo").param("empNo","10001"), "employee_detail")
-            .andExpect(model().attribute("employee", yamada));
-    }
-
     @Test void tc026() throws Exception {
         when(employees.findById(10001)).thenReturn(yamada);
         page(get("/detail/10001"), "employee_detail").andExpect(model().attribute("employee", yamada));
     }
 
-    @Test void tc009() throws Exception {
-        when(employees.findById(99999)).thenReturn(null);
-        page(get("/selectByEmpNo").param("empNo","99999"), "search_result")
-            .andExpect(model().attribute("employees", hasSize(0)))
-            .andExpect(content().string(containsString(noResult)))
-            .andExpect(content().string(not(containsString("社員番号を入力してください。"))));
-    }
-
-    @Test void tc023() throws Exception {
-        when(employees.findByDeptNo(100)).thenReturn(pair);
-        page(get("/selectByDeptNo").param("deptNo","100"), "search_result")
-            .andExpect(model().attribute("employees", pair));
+    @Test void tc005() throws Exception {
+        when(departments.findAll()).thenReturn(depts);
+        page(get("/search"), "search").andExpect(model().attribute("departments", depts));
     }
 
     // 他欄に有効な条件があっても、指定した検索のエラーだけを返す。
@@ -116,19 +83,50 @@ class CaseControllerTest {
     void missingDept(String dept) throws Exception {
         missing("/selectByDeptNo","deptNo",dept,"部署を選択してください。");
     }
+    @Test void tc008() throws Exception {
+        when(employees.findById(10001)).thenReturn(yamada);
+        page(get("/selectByEmpNo").param("empNo","10001"), "employee_detail")
+            .andExpect(model().attribute("employee", yamada));
+    }
+
+    @Test void tc009() throws Exception {
+        when(employees.findById(99999)).thenReturn(null);
+        page(get("/selectByEmpNo").param("empNo","99999"), "search_result")
+            .andExpect(model().attribute("employees", hasSize(0)))
+            .andExpect(content().string(containsString(noResult)))
+            .andExpect(content().string(not(containsString("社員番号を入力してください。"))));
+    }
+
     @Test void tc010() throws Exception { missingNumber(null); }
     @Test void tc028() throws Exception { missingNumber(""); }
     @Test void tc029() throws Exception { missingNumber(" "); }
     @Test void tc030() throws Exception { missingNumber("　"); }
+    @Test void tc042() throws Exception {
+        when(employees.findById(10001)).thenReturn(yamada);
+        page(get("/selectByEmpNo").param("empNo","10001").param("keyword","山").param("deptNo","100"),
+            "employee_detail").andExpect(model().attribute("employee", yamada));
+        verify(employees).findById(10001);
+        verifyNoMoreInteractions(employees);
+    }
+
+    @Test void tc006() throws Exception {
+        when(employees.findByEmpName("田")).thenReturn(pair);
+        page(get("/selectByEmpName").param("keyword","田"), "search_result")
+            .andExpect(model().attribute("employees", pair));
+    }
+
+    @Test void tc007() throws Exception {
+        when(employees.findByEmpName("該当なし")).thenReturn(List.of());
+        page(get("/selectByEmpName").param("keyword","該当なし"), "search_result")
+            .andExpect(model().attribute("employees", hasSize(0)))
+            .andExpect(content().string(containsString(noResult)));
+        verify(employees).findByEmpName("該当なし");
+    }
+
     @Test void tc031() throws Exception { missingName(null); }
     @Test void tc032() throws Exception { missingName(""); }
     @Test void tc033() throws Exception { missingName(" "); }
     @Test void tc034() throws Exception { missingName("　"); }
-    @Test void tc035() throws Exception { missingDept(null); }
-    @Test void tc036() throws Exception { missingDept(""); }
-    @Test void tc037() throws Exception { missingDept(" "); }
-    @Test void tc038() throws Exception { missingDept("　"); }
-
     void longName(int length) throws Exception {
         String value = " " + "あ".repeat(length - 2) + " ";
         when(employees.findByEmpName(value)).thenReturn(List.of());
@@ -140,19 +138,22 @@ class CaseControllerTest {
     @Test void tc039() throws Exception { longName(11); }
     @Test void tc040() throws Exception { longName(256); }
 
+    @Test void tc023() throws Exception {
+        when(employees.findByDeptNo(100)).thenReturn(pair);
+        page(get("/selectByDeptNo").param("deptNo","100"), "search_result")
+            .andExpect(model().attribute("employees", pair));
+    }
+
+    @Test void tc035() throws Exception { missingDept(null); }
+    @Test void tc036() throws Exception { missingDept(""); }
+    @Test void tc037() throws Exception { missingDept(" "); }
+    @Test void tc038() throws Exception { missingDept("　"); }
+
     @Test void tc041() throws Exception {
         when(employees.findByDeptNo(100)).thenReturn(List.of());
         page(get("/selectByDeptNo").param("deptNo","100").param("empNo","10001").param("keyword","山"),
             "search_result").andExpect(model().attribute("employees", hasSize(0)));
         verify(employees).findByDeptNo(100);
-        verifyNoMoreInteractions(employees);
-    }
-
-    @Test void tc042() throws Exception {
-        when(employees.findById(10001)).thenReturn(yamada);
-        page(get("/selectByEmpNo").param("empNo","10001").param("keyword","山").param("deptNo","100"),
-            "employee_detail").andExpect(model().attribute("employee", yamada));
-        verify(employees).findById(10001);
         verifyNoMoreInteractions(employees);
     }
 
@@ -234,7 +235,11 @@ class CaseControllerTest {
 
     @Test void tc043() throws Exception {
         when(departments.findAll()).thenReturn(depts);
-        page(form("/input",false),"input").andExpect(model().attribute("departments",depts))
+        when(departments.findById(100)).thenReturn(hr);
+        var session = new MockHttpSession();
+        var result = page(form("/inputConfirm",false).session(session),"input_confirm").andReturn();
+        var draftId = (String) result.getModelAndView().getModel().get("draftId");
+        page(get("/input").session(session).param("draftId",draftId),"input").andExpect(model().attribute("departments",depts))
             .andExpect(model().attribute("employeeForm",hasProperty("lastName",is("山田"))))
             .andExpect(content().string(containsString("type=\"password\"")))
             .andExpect(content().string(not(containsString("value=\"passwords\""))));
@@ -242,7 +247,11 @@ class CaseControllerTest {
 
     @Test void tc044() throws Exception {
         when(departments.findAll()).thenReturn(depts);
-        page(current("/changeInput/10001"),"change").andExpect(model().attribute("departments",depts))
+        when(departments.findById(100)).thenReturn(hr);
+        var session = new MockHttpSession();
+        var result = page(current("/changeConfirm").session(session),"change_confirm").andReturn();
+        var draftId = (String) result.getModelAndView().getModel().get("draftId");
+        page(get("/changeInput/10001").session(session).param("draftId",draftId),"change").andExpect(model().attribute("departments",depts))
             .andExpect(model().attribute("employeeForm",hasProperty("empNo",is(10001))))
             .andExpect(content().string(containsString("type=\"password\"")))
             .andExpect(content().string(not(containsString("value=\"password\""))));

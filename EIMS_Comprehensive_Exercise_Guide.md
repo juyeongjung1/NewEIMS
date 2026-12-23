@@ -13,7 +13,7 @@
 <h2>目次</h2>
 
 - [1. 演習概要](#section-1)
-  - [1.1 社員一覧・検索・表示機能の仕様定義](#section-1-1)
+  - [1.1 社員一覧・社員詳細・検索機能の仕様定義](#section-1-1)
   - [1.2 社員情報の登録機能](#section-1-2)
   - [1.3 社員情報の変更機能](#section-1-3)
   - [1.4 社員情報の削除機能](#section-1-4)
@@ -26,48 +26,54 @@
   - [3.1 ユースケース図](#section-3-1)
   - [3.2 ユースケース仕様書](#section-3-2)
 - [4. 画面一覧およびUIフロー図](#section-4)
-  - [4.1 画面(HTML)一覧表](#section-4-1)
+  - [4.1 画面（HTML）一覧表](#section-4-1)
   - [4.2 全体UIフロー図](#section-4-2)
   - [4.3 機能別UIフロー図](#section-4-3)
 - [5. 画面レイアウト図](#section-5)
-  - [5.1 共通・検索機能](#section-5-1)
-  - [5.2 登録機能](#section-5-2)
-  - [5.3 変更機能](#section-5-3)
-  - [5.4 削除機能](#section-5-4)
-  - [5.5 入力チェック仕様](#section-5-5)
+  - [5.1 UI1: トップページ](#section-5-1)
+  - [5.2 UI_L: 社員一覧画面](#section-5-2)
+  - [5.3 UI_D: 社員詳細画面](#section-5-3)
+  - [5.4 検索機能](#section-5-4)
+  - [5.5 登録機能](#section-5-5)
+  - [5.6 変更機能](#section-5-6)
+  - [5.7 削除機能](#section-5-7)
+  - [5.8 入力チェック仕様](#section-5-8)
 - [6. データベース仕様](#section-6)
   - [6.1 データベース概要](#section-6-1)
-  - [6.2 テーブルの関係性 (実体関連図)](#section-6-2)
+  - [6.2 テーブルの関係性（実体関連図）](#section-6-2)
   - [6.3 テーブル定義](#section-6-3)
   - [6.4 初期データ仕様](#section-6-4)
-- [7. クラス図 (分析レベル)](#section-7)
-- [8. シーケンス図 (分析レベル)](#section-8)
-  - [8.1 UC001:社員一覧を表示する](#section-8-1)
-  - [8.2 UC002:社員情報を検索する](#section-8-2)
-  - [8.3 UC003:社員情報を登録する](#section-8-3)
-  - [8.4 UC004:社員情報を変更する](#section-8-4)
-  - [8.5 UC005:社員情報を削除する](#section-8-5)
-- [9. クラス図(設計レベル)](#section-9)
-  - [9.1 UC001:社員一覧を表示する](#section-9-1)
-  - [9.2 UC002:社員情報を検索する](#section-9-2)
-  - [9.3 UC003:社員情報を登録する](#section-9-3)
-  - [9.4 UC004:社員情報を変更する](#section-9-4)
-  - [9.5 UC005:社員情報を削除する](#section-9-5)
-  - [9.6 全体クラス図](#section-9-6)
-- [10. シーケンス図 (設計レベル)](#section-10)
-  - [10.1 URLマッピング (インターフェース仕様) 一覧](#section-10-1)
-  - [10.2 UC001:社員一覧を表示する](#section-10-2)
-  - [10.3 UC002:社員情報を検索する](#section-10-3)
-  - [10.4 UC003:社員情報を登録する](#section-10-4)
-  - [10.5 UC004:社員情報を変更する](#section-10-5)
-  - [10.6 UC005:社員情報を削除する](#section-10-6)
-- [11. コンポーネントテスト仕様(任意)](#section-11)
-  - [11.1 Repository テストケース (任意)](#section-11-1)
-  - [11.2 Controller テストケース (任意)](#section-11-2)
-- [12. 共通メッセージ一覧](#section-12)
-- [13. 発展課題（任意）](#section-13)
-  - [13.1 二重ポスト（ダブルサブミット）対策](#section-13-1)
-  - [13.2 社員一覧の並び替え（ソート）](#section-13-2)
+- [7. クラス図（分析レベル）](#section-7)
+- [8. シーケンス図（分析レベル）](#section-8)
+  - [8.1 UC001: 社員一覧を表示する](#section-8-1)
+  - [8.2 UC002: 社員詳細を表示する](#section-8-2)
+  - [8.3 UC003: 社員情報を検索する](#section-8-3)
+  - [8.4 UC004: 社員情報を登録する](#section-8-4)
+  - [8.5 UC005: 社員情報を変更する](#section-8-5)
+  - [8.6 UC006: 社員情報を削除する](#section-8-6)
+- [9. クラス図（設計レベル）](#section-9)
+  - [9.1 UC001: 社員一覧を表示する](#section-9-1)
+  - [9.2 UC002: 社員詳細を表示する](#section-9-2)
+  - [9.3 UC003: 社員情報を検索する](#section-9-3)
+  - [9.4 UC004: 社員情報を登録する](#section-9-4)
+  - [9.5 UC005: 社員情報を変更する](#section-9-5)
+  - [9.6 UC006: 社員情報を削除する](#section-9-6)
+  - [9.7 全体クラス図](#section-9-7)
+- [10. URLマッピング一覧（インターフェース仕様）](#section-10)
+- [11. シーケンス図（設計レベル）](#section-11)
+  - [11.1 UC001: 社員一覧を表示する](#section-11-1)
+  - [11.2 UC002: 社員詳細を表示する](#section-11-2)
+  - [11.3 UC003: 社員情報を検索する](#section-11-3)
+  - [11.4 UC004: 社員情報を登録する](#section-11-4)
+  - [11.5 UC005: 社員情報を変更する](#section-11-5)
+  - [11.6 UC006: 社員情報を削除する](#section-11-6)
+- [12. コンポーネントテスト仕様（任意）](#section-12)
+  - [12.1 Repository テストケース（任意） (EmployeeRepository)](#section-12-1)
+  - [12.2 Controller テストケース（任意） (EmployeeController)](#section-12-2)
+- [13. 共通メッセージ一覧](#section-13)
+- [14. 発展課題（任意）](#section-14)
+  - [14.1 二重ポスト（ダブルサブミット）対策](#section-14-1)
+  - [14.2 社員一覧の並び替え（ソート）](#section-14-2)
 
 </div>
 
@@ -84,29 +90,37 @@
 
 <a id="section-1-1"></a>
 
-### 1.1 社員一覧・検索・表示機能の仕様定義
+### 1.1 社員一覧・社員詳細・検索機能の仕様定義
 
-人事部の管理者が社員の情報を俯瞰し、特定の社員を特定して詳細情報を確認するための機能群。
+人事部管理者は、全社員を一覧で確認し、社員を選んで詳細を表示できる。対象を絞り込むときは、社員番号・社員名・部署名のいずれかで検索する。
 
 #### 1.1.1 社員一覧表示機能
 
-EIMSデータベースに登録されているすべての社員を一覧で表示する。
+社員テーブルの全レコードを取得し、社員一覧画面に表示する。
 
+- 一覧には、社員番号、氏名（カナ）、性別、部署名の4列を表示する。氏と名、氏カナと名カナの間には半角スペースを入れ、「氏 名 (氏カナ 名カナ)」の形式にする。性別は1を「男性」、2を「女性」と表示する。
+- 氏名（カナ）をクリックすると、選択した社員の詳細画面（UC002）を開く。
+- 「新規登録」「検索画面へ」「メニューに戻る」を配置する。
 
-| 処理内容                                               |
-| ------------------------------------------------------ |
-| 社員テーブルの全レコードを取得し、一覧画面に表示する。 |
+#### 1.1.2 社員詳細表示機能
 
-#### 1.1.2 検索機能
+人事部管理者が選んだ社員1人の情報を社員詳細画面に表示する。
 
-各検索フォームからのリクエストに基づき、以下のロジックでデータベースを検索する。
+- 社員一覧または検索結果一覧で氏名（カナ）をクリックすると、社員番号を基に対象の社員を取得する。社員番号検索で該当者が見つかった場合も、この詳細画面を直接表示する。
+- 社員番号、氏、名、氏（カナ）、名（カナ）、性別、部署名の7項目を表示する。パスワードは表示しない。
+- 「情報を変更する」「削除する」から、表示中の社員の変更・削除へ進める。
+- 「一覧に戻る」「検索画面に戻る」「メニューに戻る」を配置する。「一覧に戻る」は全社員を表示し、直前の検索条件は引き継がない。
+
+#### 1.1.3 検索機能
+
+上から社員番号、社員名、部署名の順に並べ、選んだ条件だけで検索する。
 
 
 | 検索方式         | 処理内容                                                                                                         |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
 | **社員番号検索** | 社員番号（主キー）を条件に検索を行う。該当する社員が存在する場合、直接「社員詳細画面」を表示する。               |
 | **社員名検索**   | 氏名（氏または名）をキーワードとし、部分一致検索を行う。検索結果は 「検索結果一覧画面」 に表示する。             |
-| **部署検索**     | データベースから取得した部署情報のプルダウンから選択し、検索を行う。検索結果は 「検索結果一覧画面」 に表示する。 |
+| **部署名検索**   | プルダウンで部署名を選び、対応する部署番号で検索する。検索結果は 「検索結果一覧画面」 に表示する。 |
 
 ##### 【社員名検索の入力例】
 
@@ -120,43 +134,24 @@ EIMSデータベースに登録されているすべての社員を一覧で表�
 
 ##### 【共通の挙動ルール】
 
-- **入力値の検証（各検索フォーム共通）**: 社員番号が未入力、社員名キーワードが `null`・空文字・空白のみ、または部署が未選択の場合は、社員の検索を行わず検索画面を再表示する。検索に対応するメッセージを `Model` の `message` に格納し、プルダウン用の部署一覧を `departments` に再設定する。画面には「社員番号を入力してください。」「社員名を入力してください。」「部署を選択してください。」のいずれかを表示する。
-- **社員名の文字数**: 検索キーワードの文字数上限は設けない。ただし、未入力・空文字・空白のみは検索しない。前後の空白は除去せず、入力された値をそのまま検索条件に使う。登録・変更時の氏・名の10文字制限とは別の規則である。具体的な入力条件は5.5.1節、文言は12章を参照する。
-- **検索処理の分離**: 社員番号・社員名・部署の各フォームは専用URLへ送信し、Controllerも `searchByEmpNo`・`searchByEmpName`・`searchByDeptNo` に分ける。他の検索項目が送られても別の検索へ切り替えない。
-
-#### 1.1.3 一覧画面および社員詳細画面
-
-一覧（社員一覧および検索結果一覧）と詳細画面の表示ルールを以下に定義する。
-
-- **一覧画面（共通ルール）**:
-  - 以下の 4 項目をテーブル形式で表示する。
-    1. **社員番号**
-    2. **氏名 (カナ)**： 「氏 名 (氏カナ 名カナ)」の形式で連結して表示する。
-    3. **性別**： DB値が 1 なら「男性」、2 なら「女性」と置換して表示する。
-    4. **部署名**
-  - **氏名 (カナ) をクリック**することで、対象社員の「社員詳細画面」へ遷移できる導線を設けること。
-  - 検索結果が 0 件の場合は、テーブルを表示せず「検索条件に一致する社員は見つかりませんでした。」というメッセージを提示すること。
-  - **「メニューに戻る」** ボタンと、**検索画面への導線**を配置すること。検索画面への導線は、**社員一覧画面では「検索画面へ」**（前進）、**検索結果一覧画面では「検索画面に戻る」**（戻り）とする（UC001 alt3-3／UC002 の代替フローに対応）。
-- **社員詳細画面**:
-  - 社員番号、氏、名、氏（カナ）、名（カナ）、性別、部署名を表示する。
-  - この画面を起点とし、後のステップで実装する「変更」「削除」の機能へ繋げる。
-  - **「一覧に戻る」「検索画面に戻る」「メニューに戻る」ボタン** を配置すること。なお「一覧に戻る」は社員一覧画面（全件表示）へ戻る動線であり、直前の検索条件は保持しない。
-- **共通の表示ルール**:
-  - 氏名、カナを表示する際は、氏と名の間を**半角スペース**で連結すること。
+- **入力値の検証（各検索フォーム共通）**: 社員番号が未入力、社員名のキーワードが `null`・空文字・空白のみ、または部署名が未選択の場合は、社員の検索を行わず検索画面を再表示する。検索に対応するメッセージを `Model` の `message` に格納し、プルダウン用の部署一覧を `departments` に再設定する。画面には「社員番号を入力してください。」「社員名を入力してください。」「部署を選択してください。」のいずれかを表示する。
+- **社員名の文字数**: 検索キーワードの文字数上限は設けない。ただし、未入力・空文字・空白のみは検索しない。前後の空白は除去せず、入力された値をそのまま検索条件に使う。登録・変更時の氏・名の10文字制限とは別の規則である。具体的な入力条件は5.8.1節、文言は13章を参照する。
+- **検索処理の分離**: 社員番号・社員名・部署名の各フォームは専用URLへ送信し、Controllerも `searchByEmpNo`・`searchByEmpName`・`searchByDeptNo` に分ける。他の検索項目が送られても別の検索へ切り替えない。
+- **検索結果一覧**では、1.1.1節と同じ4列と氏名リンクを使い、「検索画面に戻る」「メニューに戻る」を配置する。該当者が0件の場合は表を表示せず、「検索条件に一致する社員は見つかりませんでした。」と表示する。
 
 #### 1.1.4 検索・表示における実装方針と簡略化指針
 
 チームの進捗状況に合わせ、以下のいずれかの方針を選択すること。
 
-標準実装と講師用解答では、1.1.2節・5.5.1節の入力チェックとメッセージ表示を必須とする。
+標準実装と講師用解答では、1.1.3節・5.8.1節の入力チェックとメッセージ表示を必須とする。
 
 
 | 項目               | 標準的な実装（推奨）                   | 簡略化された実装                     |
 | ------------------ | -------------------------------------- | ------------------------------------ |
 | **バリデーション** | 未入力チェックとメッセージ表示を実装 | 特になし（エラーを回避できれば可） |
 | **0件時の制御**    | メッセージ表示による分岐処理を実装     | 特になし（空の表を表示）             |
-| **氏名検索範囲**   | **氏** または **名** の 2 項目 OR 検索 | **氏（漢字）** のみの単一項目検索    |
-| **部署検索方式**   | **部署名** をプルダウンで選択          | **部署コード** をテキストで入力      |
+| **社員名検索の範囲**   | **氏** または **名** の 2 項目 OR 検索 | **氏（漢字）** のみの単一項目検索    |
+| **部署名検索の方式**   | **部署名** をプルダウンで選択          | **部署コード** をテキストで入力      |
 | **一覧の部署表示** | **部署名**（名称）をテーブルに表示     | **部署コード**（数値）をそのまま表示 |
 
 <div style="page-break-before: always;"></div>
@@ -200,7 +195,7 @@ EIMSデータベースに登録されているすべての社員を一覧で表�
   - 「氏」「名」「氏（カナ）」「名（カナ）」は、個別の項目として表示してよい。
   - パスワードは **「`********`（非表示）」** のように、実際の値が分からない形式でマスク表示すること。マスク文字の種類や文字数は問わない。
   - **「登録確定」ボタン** および **「修正する」ボタン** を配置すること。
-  - 「修正する」ボタン押下時は、プルダウン用の部署一覧を再取得し、パスワード以外の入力データが保持された状態で登録画面へ戻ること。パスワード欄は空欄にし、再入力を求める。
+  - 「修正する」ではGETで入力画面を開く。プルダウン用の部署一覧を再取得し、パスワード以外の入力データが保持された状態で登録画面へ戻ること。パスワード欄は空欄にし、再入力を求める。
 - **登録完了画面**:
   - 登録が正常に完了した旨のメッセージを表示する。
   - **「続けて登録する」ボタン** および **「メニューに戻る」ボタン** を配置すること。
@@ -264,7 +259,7 @@ EIMSデータベースに登録されているすべての社員を一覧で表�
   - 「氏」「名」「氏（カナ）」「名（カナ）」は、個別の項目として表示してよい。
   - パスワードは **「`********`（非表示）」** のように、実際の値が分からない形式でマスク表示すること。マスク文字の種類や文字数は問わない。
   - **「変更確定」ボタン** および **「修正する」ボタン** を配置すること。
-  - 「修正する」ボタン押下時は、プルダウン用の部署一覧を再取得し、パスワード以外の入力データが保持された状態で変更画面へ戻ること。パスワード欄は空欄にし、再入力を求める。
+  - 「修正する」ではGETで入力画面を開く。プルダウン用の部署一覧を再取得し、パスワード以外の入力データが保持された状態で変更画面へ戻ること。パスワード欄は空欄にし、再入力を求める。
 - **変更完了画面**:
   - 変更が正常に完了した旨のメッセージを表示する。
   - **「メニューに戻る」ボタン** および **「検索画面に戻る」ボタン** を配置すること。
@@ -367,17 +362,17 @@ EIMSデータベースに登録されているすべての社員を一覧で表�
 | 1    | 要件定義の内容確認 | 以下の各種ドキュメントを元に、要件を理解する。<br>・ユースケース図<br>・ユースケース仕様書<br>・UI フロー図<br>・画面レイアウト図                                                         | ※成果物の作成は不要。提供された資料を用いる。                         |
 | 2    | 設計の内容確認     | 設計レベルのクラス図の記述内容を理解する。                                                                                                                                                | ※成果物の作成は不要。提供された資料を用いる。                         |
 | 3    | プログラミング     | 設計モデルどおりにコーディングする。                                                                                                                                                      | ソースコード                                                           |
-| 4    | テスト             | 要件定義資料を基にシステムテストケースを自ら作成し、システムテストを実施する。余裕がある場合は、11章で提供される単体テストケースを参考に、コンポーネントテスト（JUnit）を実装してもよい。 | システムテストケース仕様書<br>テスト不具合報告書<br>動作するプログラム |
+| 4    | テスト             | 要件定義資料を基にシステムテストケースを自ら作成し、システムテストを実施する。余裕がある場合は、12章で提供される単体テストケースを参考に、コンポーネントテスト（JUnit）を実装してもよい。 | システムテストケース仕様書<br>テスト不具合報告書<br>動作するプログラム |
 
 #### テストの範囲・観点
 
-本演習で作成・実施するテストは、本ガイドで定義した仕様を対象とする：各ユースケースの基本／代替フロー、5.5 入力チェック仕様（必須・文字数）、12章 共通メッセージ、画面遷移。
+本演習で作成・実施するテストは、本ガイドで定義した仕様を対象とする：各ユースケースの基本／代替フロー、5.8 入力チェック仕様（必須・文字数）、13章 共通メッセージ、画面遷移。
 
 一方、以下は本演習のテスト対象に含めなくてよい（実装によっては異常終了することがあるが、本演習では許容する）：
 
 - 入力方式（ラジオボタン／プルダウン）で値が制限される項目への**値域外・改ざん送信**（例：性別＝3、存在しない部署番号の送信）
 - **URL を直接操作した不正アクセス**（例：存在しない社員番号への直接遷移）
-- 完了画面の更新による**二重送信**（※二重ポストは 13 章の発展課題で扱う）
+- 完了画面の更新による**二重送信**（※二重ポストは 14章の発展課題で扱う）
 
 <div style="page-break-before: always;"></div>
 
@@ -406,25 +401,25 @@ EIMSデータベースに登録されているすべての社員を一覧で表�
 <table>
 <thead>
 <tr>
-<th>工程</th><th>成果物</th><th>社員情報検索</th><th>社員情報登録</th><th>社員情報削除</th><th>社員情報変更</th>
+<th>工程</th><th>成果物</th><th>一覧</th><th>詳細</th><th>検索</th><th>登録</th><th>変更</th><th>削除</th>
 </tr>
 </thead>
 <tbody>
-<tr><td>要件定義</td><td>ユースケース図</td><td colspan="4" align="center">※</td></tr>
-<tr><td>要件定義</td><td>ユースケース仕様書</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
-<tr><td>要件定義</td><td>UI フロー図</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
-<tr><td>要件定義</td><td>画面レイアウト図</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
-<tr><td>設計</td><td>画面（HTML）一覧表</td><td colspan="4" align="center">※</td></tr>
-<tr><td>設計</td><td>URLマッピング一覧表</td><td colspan="4" align="center">※</td></tr>
-<tr><td>設計</td><td>データベース仕様</td><td colspan="4" align="center">※</td></tr>
-<tr><td>分析</td><td>クラス図（分析レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
-<tr><td>分析</td><td>シーケンス図（分析レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
-<tr><td>設計</td><td>クラス図（設計レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
-<tr><td>設計</td><td>シーケンス図（設計レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
-<tr><td>設計</td><td>コンポーネントテスト仕様（任意）</td><td colspan="4" align="center">※</td></tr>
-<tr><td>実装</td><td>ソースコード</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td></tr>
-<tr><td>テスト</td><td>システムテストケース仕様書.xls</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td></tr>
-<tr><td>テスト</td><td>テスト不具合報告書.xls</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td></tr>
+<tr><td>要件定義</td><td>ユースケース図</td><td colspan="6" align="center">※</td></tr>
+<tr><td>要件定義</td><td>ユースケース仕様書</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
+<tr><td>要件定義</td><td>UI フロー図</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
+<tr><td>要件定義</td><td>画面レイアウト図</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
+<tr><td>設計</td><td>画面（HTML）一覧表</td><td colspan="6" align="center">※</td></tr>
+<tr><td>設計</td><td>URLマッピング一覧表</td><td colspan="6" align="center">※</td></tr>
+<tr><td>設計</td><td>データベース仕様</td><td colspan="6" align="center">※</td></tr>
+<tr><td>分析</td><td>クラス図（分析レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
+<tr><td>分析</td><td>シーケンス図（分析レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
+<tr><td>設計</td><td>クラス図（設計レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
+<tr><td>設計</td><td>シーケンス図（設計レベル）</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td><td align="center">※</td></tr>
+<tr><td>設計</td><td>コンポーネントテスト仕様（任意）</td><td colspan="6" align="center">※</td></tr>
+<tr><td>実装</td><td>ソースコード</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td></tr>
+<tr><td>テスト</td><td>システムテストケース仕様書.xls</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td></tr>
+<tr><td>テスト</td><td>テスト不具合報告書.xls</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td><td align="center">○</td></tr>
 </tbody>
 </table>
 
@@ -455,23 +450,23 @@ flowchart LR
   
     subgraph EIMS Web
         UC1([UC001: 社員一覧を表示する])
-        UC2([UC002: 社員情報を検索する])
-        UC3([UC003: 社員情報を登録する])
-        UC4([UC004: 社員情報を変更する])
-        UC5([UC005: 社員情報を削除する])
+        UC2([UC002: 社員詳細を表示する])
+        UC3([UC003: 社員情報を検索する])
+        UC4([UC004: 社員情報を登録する])
+        UC5([UC005: 社員情報を変更する])
+        UC6([UC006: 社員情報を削除する])
     end
-  
+
     管理者 --- UC1
     管理者 --- UC2
     管理者 --- UC3
     管理者 --- UC4
     管理者 --- UC5
-  
-    UC4 -.->|"«include»"| UC2
-    UC5 -.->|"«include»"| UC2
+    管理者 --- UC6
 ```
 
-- **UC004（変更）** および **UC005（削除）** は、対象社員を特定するために **UC002（検索）** を包含（include）する。
+- **UC002（社員詳細）** は、社員一覧と検索結果一覧のどちらからも開始できる。社員番号検索で該当者が見つかった場合も同じ画面を表示する。
+- **UC005（変更）** と **UC006（削除）** は、UC002で対象社員の詳細を表示してから開始する。
 
 <div style="page-break-before: always;"></div>
 
@@ -498,13 +493,14 @@ flowchart LR
 
 1. [人事部管理者]は、システムに「社員一覧」を指示する。
 2. システムは、EIMSデータベースから全社員情報を取得し、社員一覧画面を表示する。
-3. [人事部管理者]は、表示された一覧を確認し、ユースケースを終了する。（代替フロー alt3-1, alt3-2, alt3-3 参照）
+3. [人事部管理者]は、表示された一覧を確認し、ユースケースを終了する。（代替フロー alt3-1～alt3-4 参照）
 
 **代替フロー:**
 
-- **alt3-1.** 基本フロー3で[人事部管理者]が一覧の氏名+カナをクリックした場合、システムは対象社員の「社員詳細画面」を表示する。
+- **alt3-1.** 基本フロー3で[人事部管理者]が一覧の氏名+カナをクリックした場合、UC002（社員詳細）へ進む。
 - **alt3-2.** 基本フロー3で[人事部管理者]はトップページに遷移することができる。
 - **alt3-3.** 基本フロー3で[人事部管理者]は検索画面に遷移することができる。
+- **alt3-4.** 「新規登録」を選んだ場合、UC004（登録）へ進む。
 
 **事後条件:**
 
@@ -515,14 +511,46 @@ flowchart LR
 
 <div style="page-break-before: always;"></div>
 
-#### UC002: 社員情報を検索する
+#### UC002: 社員詳細を表示する
+
+| 項目 | 内容 |
+| --- | --- |
+| **ユースケースID** | UC002 |
+| **ユースケース名** | 社員詳細を表示する |
+| **目的** | 社員1人の登録内容を確認し、必要に応じて変更・削除へ進む。 |
+| **アクター** | 人事部管理者 |
+
+**事前条件:**
+
+- 社員一覧または検索結果一覧に対象社員が表示されていること。社員番号検索から直接表示する場合は、該当する社員がいること。
+
+**基本フロー:**
+
+1. [人事部管理者]は、社員一覧または検索結果一覧で対象社員の氏名（カナ）をクリックする。
+2. システムは、選択された社員番号で社員情報を取得する。
+3. システムは、社員詳細画面に社員番号、氏、名、氏（カナ）、名（カナ）、性別、部署名を表示する。
+4. [人事部管理者]は、登録内容を確認し、ユースケースを終了する。
+
+**代替フロー:**
+
+- **alt1-1.** UC003の社員番号検索で該当者が見つかった場合、取得済みの社員情報を使って基本フロー3へ進む。
+- **alt4-1.** 「情報を変更する」でUC005（変更）へ、「削除する」でUC006（削除）へ進む。
+- **alt4-2.** 「一覧に戻る」で全社員の一覧を表示する。「検索画面に戻る」で検索条件入力画面を、「メニューに戻る」でトップページを表示する。
+
+**事後条件:**
+
+- 選択した社員1人の情報を確認できる。詳細の表示だけではデータベースを変更しない。
+
+<div style="page-break-before: always;"></div>
+
+#### UC003: 社員情報を検索する
 
 
 | 項目               | 内容                                                                                               |
 | ------------------ | -------------------------------------------------------------------------------------------------- |
-| **ユースケースID** | UC002                                                                                              |
+| **ユースケースID** | UC003                                                                                              |
 | **ユースケース名** | 社員情報を検索する                                                                                 |
-| **目的**           | 社員番号による検索と、氏・名の部分一致検索と、部署名検索を行い、該当する社員情報の一覧を表示する。 |
+| **目的**           | 社員番号・社員名・部署名のいずれかで検索し、該当する社員の詳細または検索結果一覧を表示する。 |
 | **アクター**       | 人事部管理者                                                                                       |
 
 **事前条件:**
@@ -543,29 +571,30 @@ flowchart LR
 **代替フロー:**
 
 - **alt4-1.** 基本フロー4で該当する社員がいない（検索結果0件）場合、システムは、「検索条件に一致する社員は見つかりませんでした。」を検索結果画面に表示する。
-- **alt4-2.** 基本フロー3で社員番号による検索の場合、該当する社員がいれば、検索結果一覧を経由せず直接「社員詳細画面」を表示する。該当しない場合はalt4-1に従う。
-- **alt4-3.** 基本フロー4で未入力・未選択を検出した場合、システムは社員の検索を行わず、部署一覧を再取得して検索画面に戻る。5.5.1節の対応メッセージを表示し、再入力を受け付ける。
+- **alt4-2.** 基本フロー4で社員番号に該当する社員がいれば、検索結果一覧を経由せずUC002の基本フロー3へ進む。該当しない場合はalt4-1に従う。
+- **alt4-3.** 基本フロー4で未入力・未選択を検出した場合、システムは社員の検索を行わず、部署一覧を再取得して検索画面に戻る。5.8.1節の対応メッセージを表示し、再入力を受け付ける。
 - **alt5-1.** 基本フロー5で[人事部管理者]が再検索を指示した場合は、基本フロー2に戻り、システムは部署一覧を取得し、検索画面を表示する。
 - **alt5-2.** 基本フロー5で[人事部管理者]はトップページに遷移することができる。
-- **alt5-3.** 基本フロー5で[人事部管理者]が検索結果一覧の氏名+カナをクリックした場合、システムは対象社員の「社員詳細画面」を表示する。
+- **alt5-3.** 基本フロー5で[人事部管理者]が検索結果一覧の氏名+カナをクリックした場合、UC002（社員詳細）へ進む。
 
 **事後条件:**
 
 - 有効な条件で検索を行った場合は、検索結果画面が表示されること。ただし、社員番号検索で対象が見つかった場合は、社員詳細画面が表示されること。
 - 検索結果が0件の場合は、その旨メッセージが画面に表示されること。
 - 社員名検索の場合は、社員テーブルの「氏」または「名」のどちらかに検索条件を含む社員の情報が検索結果として表示されていること。
+- 部署名検索の場合は、選択した部署に所属する社員だけが検索結果に表示されていること。
 - 検索結果の表は「社員番号」「氏名+カナ」「性別」「部署名」の4列で構成され、「氏」・「名」および「氏(カナ)」・「名(カナ)」は半角スペース区切りで連結されていること。
 
 **特記事項:** 特になし。
 
 <div style="page-break-before: always;"></div>
 
-#### UC003: 社員情報を登録する
+#### UC004: 社員情報を登録する
 
 
 | 項目               | 内容                                                                                                                             |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| **ユースケースID** | UC003                                                                                                                            |
+| **ユースケースID** | UC004                                                                                                                            |
 | **ユースケース名** | 社員情報を登録する                                                                                                               |
 | **目的**           | 氏、名、氏（カナ）、名（カナ）、性別、部署、パスワードを入力して、一人分の社員情報を登録する。社員番号はシステムが自動採番する。 |
 | **アクター**       | 人事部管理者                                                                                                                     |
@@ -607,12 +636,12 @@ flowchart LR
 
 <div style="page-break-before: always;"></div>
 
-#### UC004: 社員情報を変更する
+#### UC005: 社員情報を変更する
 
 
 | 項目               | 内容                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
-| **ユースケースID** | UC004                                                                          |
+| **ユースケースID** | UC005                                                                          |
 | **ユースケース名** | 社員情報を変更する                                                             |
 | **目的**           | 既存の社員情報を変更し、EIMSデータベースを更新する。社員番号は変更不可とする。 |
 | **アクター**       | 人事部管理者                                                                   |
@@ -621,7 +650,7 @@ flowchart LR
 
 - EIMS データベースに社員テーブルと部署テーブルが作成されていること。
 - EIMS データベースが正常に起動していること。
-- UC002（検索）により対象社員が特定され、社員詳細画面が表示されていること。
+- UC002（社員詳細）で対象社員の詳細画面が表示されていること。
 
 **基本フロー:**
 
@@ -654,12 +683,12 @@ flowchart LR
 
 <div style="page-break-before: always;"></div>
 
-#### UC005: 社員情報を削除する
+#### UC006: 社員情報を削除する
 
 
 | 項目               | 内容                                                     |
 | ------------------ | -------------------------------------------------------- |
-| **ユースケースID** | UC005                                                    |
+| **ユースケースID** | UC006                                                    |
 | **ユースケース名** | 社員情報を削除する                                       |
 | **目的**           | 指定された社員の情報をEIMSデータベースから物理削除する。 |
 | **アクター**       | 人事部管理者                                             |
@@ -668,7 +697,7 @@ flowchart LR
 
 - EIMS データベースに社員テーブルと部署テーブルが作成されていること。
 - EIMS データベースが正常に起動していること。
-- UC002（検索）により対象社員が特定され、社員詳細画面が表示されていること。
+- UC002（社員詳細）で対象社員の詳細画面が表示されていること。
 
 **基本フロー:**
 
@@ -711,18 +740,18 @@ flowchart LR
 | 画面ID | 画面名           | HTMLファイル名         | 概要                                                                 |
 | ------ | ---------------- | ---------------------- | -------------------------------------------------------------------- |
 | UI1    | トップページ     | `index.html`           | 各機能への導線となるメニュー画面。                                   |
-| UI2    | 検索条件入力画面 | `search.html`          | 社員情報を検索するための条件（社員番号、氏名、部署）を入力する画面。 |
-| UI3    | 検索結果一覧画面 | `search_result.html`   | 氏名・部署による検索にヒットした社員の一覧を表示する画面。           |
+| UI_L   | 社員一覧画面     | `employee_list.html`   | 全社員のリストを表示する画面。                                       |
+| UI_D   | 社員詳細画面     | `employee_detail.html` | 特定の社員の詳細情報を表示する画面。                                 |
+| UI2    | 検索条件入力画面 | `search.html`          | 社員情報を検索するための条件（社員番号、社員名、部署名）を入力する画面。 |
+| UI3    | 検索結果一覧画面 | `search_result.html`   | 社員名・部署名の検索結果、または各検索で該当者がいない旨を表示する画面。           |
 | UI4    | 社員情報登録画面 | `input.html`           | 新規に社員情報を登録するための入力画面。                             |
 | UI5    | 登録確認画面     | `input_confirm.html`   | 登録前に入力内容を確認する画面。                                     |
 | UI6    | 登録完了画面     | `input_complete.html`  | 登録処理が正常に完了したことを通知する画面。                         |
-| UI7    | 削除確認画面     | `delete_confirm.html`  | 削除前に本当に対象社員を削除してよいか確認する画面。                 |
-| UI8    | 削除完了画面     | `delete_complete.html` | 削除処理が正常に完了したことを通知する画面。                         |
 | UI9    | 変更画面         | `change.html`          | 既存の社員情報を変更するための入力画面。                             |
 | UI10   | 変更確認画面     | `change_confirm.html`  | 変更前に入力内容を確認する画面。                                     |
 | UI11   | 変更完了画面     | `change_complete.html` | 変更処理が正常に完了したことを通知する画面。                         |
-| UI_L   | 社員一覧画面     | `employee_list.html`   | 全社員のリストを表示する画面。                                       |
-| UI_D   | 社員詳細画面     | `employee_detail.html` | 特定の社員の詳細情報を表示する画面。                                 |
+| UI7    | 削除確認画面     | `delete_confirm.html`  | 削除前に本当に対象社員を削除してよいか確認する画面。                 |
+| UI8    | 削除完了画面     | `delete_complete.html` | 削除処理が正常に完了したことを通知する画面。                         |
 
 <a id="section-4-2"></a>
 
@@ -731,13 +760,13 @@ flowchart LR
 ```mermaid
 flowchart TD
     UI1[UI1: トップページ] --> UI_L[UI_L: 社員一覧画面]
+    UI_L --> UI_D[UI_D: 社員詳細画面]
     UI1 --> UI2[UI2: 検索条件入力画面]
     UI1 --> UI4[UI4: 社員情報登録画面]
+    UI_L --> UI4
   
-    UI_L --> UI_D[UI_D: 社員詳細画面]
-  
-    UI2 --> UI_D
-    UI2 --> UI3[UI3: 検索結果一覧画面]
+    UI2 -->|社員番号で該当あり| UI_D
+    UI2 -->|"社員番号で該当なし<br/>または社員名・部署名で検索"| UI3[UI3: 検索結果一覧画面]
     UI3 --> UI_D
   
     UI4 --> UI5[UI5: 登録確認画面]
@@ -753,7 +782,7 @@ flowchart TD
 
 > ※図の煩雑化を防ぐため、各画面から「トップページ」や「検索画面」へ戻るルートは全体図では省略しています。各機能別のフロー図を参照してください。
 >
-> ※「検索画面に戻る」「修正する」等による検索画面や入力画面への遷移は、ブラウザバック等ではなく必ずControllerへリクエストを送信し、毎回プルダウン用の部署一覧を再取得する設計とします。
+> ※「検索画面に戻る」「修正する」等による検索画面や入力画面への遷移は、ブラウザバック等ではなく必ずControllerへGETリクエストを送信し、毎回プルダウン用の部署一覧を再取得する設計とします。
 
 <div style="page-break-before: always;"></div>
 
@@ -767,32 +796,42 @@ flowchart TD
 flowchart TD
     UI1[UI1: トップページ] -->|"社員一覧"| UI_L[UI_L: 社員一覧画面]
   
-    UI_L -- "氏名+カナをクリック" --> UI_D[UI_D: 社員詳細画面]
-    UI_D -->|"一覧に戻る"| UI_L
-  
+    UI_L -->|"氏名（カナ）を選択"| UI_D[UI_D: 社員詳細画面]
+    UI_L -->|"新規登録"| UI4[UI4: 社員情報登録画面]
     UI_L -->|"メニューに戻る"| UI1
     UI_L -->|"検索画面へ"| UI2[UI2: 検索条件入力画面]
 ```
 
-#### UC002: 社員情報を検索する
+#### UC002: 社員詳細を表示する
+
+```mermaid
+flowchart LR
+    UI_L[UI_L: 社員一覧画面] -->|氏名を選択| UI_D[UI_D: 社員詳細画面]
+    UI3[UI3: 検索結果一覧画面] -->|氏名を選択| UI_D
+    UI2[UI2: 検索条件入力画面] -->|社員番号で該当あり| UI_D
+    UI_D -->|"情報を変更する"| UI9[UI9: 変更画面]
+    UI_D -->|"削除する"| UI7[UI7: 削除確認画面]
+    UI_D -->|"一覧に戻る"| BackList[UI_L: 社員一覧画面]
+    UI_D -->|"検索画面に戻る"| BackSearch[UI2: 検索条件入力画面]
+    UI_D -->|"メニューに戻る"| UI1[UI1: トップページ]
+```
+
+#### UC003: 社員情報を検索する
 
 ```mermaid
 flowchart TD
     UI1[UI1: トップページ] -->|"社員検索"| UI2[UI2: 検索条件入力画面]
-  
-    UI2 -- "社員番号で検索" --> UI_D[UI_D: 社員詳細画面]
-    UI2 -- "氏名・部署で検索" --> UI3[UI3: 検索結果一覧画面]
-  
-    UI3 -- "氏名+カナをクリック" --> UI_D
-  
+    UI2 -->|"社員番号で該当あり"| UI_D[UI_D: 社員詳細画面]
+    UI2 -->|"社員番号で該当なし"| UI3[UI3: 検索結果一覧画面]
+    UI2 -->|"社員名で検索"| UI3
+    UI2 -->|"部署名で検索"| UI3
+    UI3 -->|"氏名を選択"| UI_D
     UI2 -->|"メニューに戻る"| UI1
     UI3 -->|"メニューに戻る"| UI1
     UI3 -->|"検索画面に戻る"| UI2
-    UI_D -->|"メニューに戻る"| UI1
-    UI_D -->|"検索画面に戻る"| UI2
 ```
 
-#### UC003: 社員情報を登録する
+#### UC004: 社員情報を登録する
 
 ```mermaid
 flowchart TD
@@ -807,7 +846,7 @@ flowchart TD
     UI4 -->|"メニューに戻る"| UI1
 ```
 
-#### UC004: 社員情報を変更する
+#### UC005: 社員情報を変更する
 
 ```mermaid
 flowchart TD
@@ -822,7 +861,7 @@ flowchart TD
     UI11 -->|"検索画面に戻る"| UI2[UI2: 検索条件入力画面]
 ```
 
-#### UC005: 社員情報を削除する
+#### UC006: 社員情報を削除する
 
 ```mermaid
 flowchart TD
@@ -853,15 +892,15 @@ flowchart TD
 
 <a id="section-5-1"></a>
 
-### 5.1 共通・検索機能
-
-#### UI1: トップページ
+### 5.1 UI1: トップページ
 
 ![トップページ](./images/UI1_top.png)
 
 <div style="page-break-before: always;"></div>
 
-#### UI_L: 社員一覧画面
+<a id="section-5-2"></a>
+
+### 5.2 UI_L: 社員一覧画面
 
 社員全員（初期データ20件）のリストが表示されます。
 
@@ -869,14 +908,28 @@ flowchart TD
 
 <div style="page-break-before: always;"></div>
 
+<a id="section-5-3"></a>
+
+### 5.3 UI_D: 社員詳細画面
+
+社員一覧・検索結果一覧の氏名リンク、または社員番号検索から開きます。表示中の社員の情報を確認し、変更・削除に進めます。
+
+![社員詳細画面](./images/UI_D_employee_detail.png)
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-5-4"></a>
+
+### 5.4 検索機能
+
 #### UI2: 検索条件入力画面
 
-「社員番号」「氏名」「所属部署」の3つの検索方式を提供します。
+検索欄は上から社員番号、社員名（氏名）、部署名の順です。使う欄の「検索」を押します。
 ![検索条件入力画面](./images/UI2_search.png)
 
 <div style="page-break-before: always;"></div>
 
-#### UI2・UI3: 検索機能の実行例（Before / After）
+#### UI2・UI_D・UI3: 検索機能の実行例（Before / After）
 
 検索機能では、入力した条件に応じて結果の表示先が異なります。それぞれの検索パターンにおける「検索条件入力時（Before）」と「検索結果（After）」の流れを以下に示します。
 
@@ -888,31 +941,25 @@ flowchart TD
 
 <div style="page-break-before: always;"></div>
 
-##### 【パターン2】 氏名による検索
+##### 【パターン2】 社員名による検索
 
 名前に `田` を含む社員を検索します。氏 または 名 にキーワードが含まれる社員が抽出されます。複数の該当者が存在する可能性があるため、**「検索結果一覧画面」へ遷移**し、ヒットした社員のリストを表示します。
-![氏名検索（入力時）](./images/UI2_search_name_input.png)
-![氏名検索（結果：一覧表示）](./images/UI3_search_name_result.png)
+![社員名検索（入力時）](./images/UI2_search_name_input.png)
+![社員名検索（結果：一覧表示）](./images/UI3_search_name_result.png)
 
 <div style="page-break-before: always;"></div>
 
-##### 【パターン3】 部署による検索
+##### 【パターン3】 部署名による検索
 
 プルダウンから `人事部` を選択して検索を実行します。選択した部署に所属する全社員が抽出され、**「検索結果一覧画面」にリスト表示**されます。
-![所属部署検索（入力時）](./images/UI2_search_dept_input.png)
-![所属部署検索（結果：一覧表示）](./images/UI3_search_dept_result.png)
+![部署名検索（入力時）](./images/UI2_search_dept_input.png)
+![部署名検索（結果：一覧表示）](./images/UI3_search_dept_result.png)
 
 <div style="page-break-before: always;"></div>
 
-#### UI_D: 社員詳細画面
+<a id="section-5-5"></a>
 
-![社員詳細画面](./images/UI_D_employee_detail.png)
-
-<div style="page-break-before: always;"></div>
-
-<a id="section-5-2"></a>
-
-### 5.2 登録機能
+### 5.5 登録機能
 
 #### UI4: 社員情報登録画面
 
@@ -935,9 +982,9 @@ flowchart TD
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-5-3"></a>
+<a id="section-5-6"></a>
 
-### 5.3 変更機能
+### 5.6 変更機能
 
 #### UI9: 変更画面
 
@@ -960,9 +1007,9 @@ flowchart TD
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-5-4"></a>
+<a id="section-5-7"></a>
 
-### 5.4 削除機能
+### 5.7 削除機能
 
 #### UI7: 削除確認画面
 
@@ -978,11 +1025,11 @@ flowchart TD
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-5-5"></a>
+<a id="section-5-8"></a>
 
-### 5.5 入力チェック仕様
+### 5.8 入力チェック仕様
 
-#### 5.5.1 検索
+#### 5.8.1 検索
 
 検索フォームごとに、対応するControllerメソッドで次の条件を確認する。入力エラー時は `message` と部署一覧 `departments` をModelに設定して `search` を返す。検索画面は `message` がある場合に文言を表示する。入力エラーではEmployeeServiceの検索メソッドを呼び出さない。
 
@@ -990,14 +1037,14 @@ flowchart TD
 | --- | --- | --- |
 | 社員番号 `empNo` | 必須。未送信・空文字・空白のみ（半角・全角）で `Integer` の値が得られない場合は未入力として扱う | V013：社員番号を入力してください。 |
 | 社員名 `keyword` | 必須、文字数上限なし。`null`・空文字・空白のみ（半角・全角スペース等）は未入力として扱う。前後の空白は保持する | V014：社員名を入力してください。 |
-| 部署 `deptNo` | プルダウンで選択必須。未選択・未送信・空文字・空白のみ（半角・全角）は未選択として扱う | V015：部署を選択してください。 |
+| 部署名 `deptNo` | プルダウンで選択必須。未選択・未送信・空文字・空白のみ（半角・全角）は未選択として扱う | V015：部署を選択してください。 |
 
 - 社員名は未入力のみを判定し、有効なキーワードは長さにかかわらずそのまま検索へ渡す。前後空白は除去せず、検索条件に含める。
 - 社員名入力欄には `maxlength` を設定せず、サーバー側でもキーワードの長さを理由に検索を拒否しない。検索キーワードはDBに保存しないため、登録・変更時の氏・名の10文字制限およびDB列の `VARCHAR(10)` とは区別する。10文字を超える入力も通常どおり検索し、該当社員がいなければ0件を表示する。
 - プルダウン値の改ざんなど、2.1節でテスト対象外とした操作の扱いは変更しない。
 - **未入力と検索結果0件は区別する。** 有効な条件で検索を実行し、該当社員がない場合は `search_result` にE001を表示する。
 
-#### 5.5.2 登録・変更
+#### 5.8.2 登録・変更
 
 「社員登録」および「社員変更」において実施する入力チェックルールを以下に定義する。
 
@@ -1139,7 +1186,7 @@ classDiagram
     %% バウンダリ（境界）クラス
     class UI {
         <<バウンダリ>>
-        画面 (トップ・検索・登録・詳細等)
+        画面 (トップ・一覧・詳細・検索等)
     }
   
     %% コントロール（制御）クラス
@@ -1197,25 +1244,37 @@ sequenceDiagram
     Ctrl -->> UI: 一覧情報を返す
     deactivate Ctrl
     UI -->> Admin: 社員一覧画面を表示
-  
-    opt 詳細画面を表示する場合
-        Admin ->> UI: 一覧から社員を選択
-        UI ->> Ctrl: 詳細情報の取得を依頼
-        activate Ctrl
-        Ctrl ->> Emp: 該当社員情報を取得
-        activate Emp
-        Emp -->> Ctrl: 社員情報
-        deactivate Emp
-        Ctrl -->> UI: 詳細情報を返す
-        deactivate Ctrl
-        UI -->> Admin: 社員詳細画面を表示
-    end
     deactivate UI
 ```
 
 <a id="section-8-2"></a>
 
-### 8.2 UC002: 社員情報を検索する
+### 8.2 UC002: 社員詳細を表示する
+
+社員一覧と検索結果一覧の氏名リンクは、同じ詳細表示処理を呼び出す。
+
+```mermaid
+sequenceDiagram
+    actor Admin as 人事部管理者
+    participant UI as 画面
+    participant Ctrl as EmployeeController
+    participant Emp as Employee(エンティティ)
+
+    Admin ->> UI: 一覧または検索結果から社員を選択
+    UI ->> Ctrl: 詳細情報の取得を依頼
+    activate Ctrl
+    Ctrl ->> Emp: 該当社員情報を取得
+    activate Emp
+    Emp -->> Ctrl: 社員情報
+    deactivate Emp
+    Ctrl -->> UI: 詳細情報を返す
+    deactivate Ctrl
+    UI -->> Admin: 社員詳細画面を表示
+```
+
+<a id="section-8-3"></a>
+
+### 8.3 UC003: 社員情報を検索する
 
 初回表示では、プルダウン用の部署一覧を取得して検索画面を表示する。以下は、検索画面から各条件を送信した後の流れである。入力エラー時は社員を検索せず、部署一覧を再取得して検索画面にメッセージを表示する。
 
@@ -1274,7 +1333,7 @@ sequenceDiagram
     end
 ```
 
-#### 部署で検索する
+#### 部署名で検索する
 
 ```mermaid
 sequenceDiagram
@@ -1284,7 +1343,7 @@ sequenceDiagram
     participant Emp as Employee(エンティティ)
 
     Admin ->> UI: 部署を選択して検索
-    UI ->> Ctrl: 部署検索を依頼
+    UI ->> Ctrl: 部署名検索を依頼
     alt 部署が未選択
         Ctrl ->> Ctrl: 部署一覧を再取得
         Ctrl -->> UI: 検索画面とV015を返す
@@ -1301,11 +1360,11 @@ sequenceDiagram
     end
 ```
 
-検索結果一覧の氏名を選択した場合は、対象社員の情報を取得して社員詳細画面を表示する。各メッセージの文言は12章を参照する。
+検索結果一覧の氏名を選択した場合は、8.2節の社員詳細表示へ進む。各メッセージの文言は13章を参照する。
 
-<a id="section-8-3"></a>
+<a id="section-8-4"></a>
 
-### 8.3 UC003: 社員情報を登録する
+### 8.4 UC004: 社員情報を登録する
 
 ```mermaid
 sequenceDiagram
@@ -1327,30 +1386,35 @@ sequenceDiagram
     deactivate Ctrl
     UI -->> Admin: 社員情報登録画面を表示
 
-    Admin ->> UI: 社員情報を入力し、登録を指示
-    UI ->> Ctrl: 登録処理を依頼
-    activate Ctrl
-  
+    Admin ->> UI: 登録内容を入力し、確認を指示
+    UI ->> Ctrl: 入力内容の確認を依頼
     Ctrl ->> Dept: 表示用の部署情報を取得
-    activate Dept
     Dept -->> Ctrl: 部署情報
-    deactivate Dept
-  
-    Ctrl ->> Emp: 新規社員情報の保存を指示
-    activate Emp
-    Emp -->> Ctrl: 保存完了
-    deactivate Emp
-  
-    Ctrl -->> UI: 登録完了を通知
-    deactivate Ctrl
-  
-    UI -->> Admin: 登録完了画面を表示
+    Ctrl -->> UI: 登録確認画面を返す
+    UI -->> Admin: 登録内容を表示
+    alt 修正する
+        Admin ->> UI: 修正を指示
+        UI ->> Ctrl: 登録画面の再表示を依頼
+        Ctrl ->> Dept: 部署一覧を再取得
+        Dept -->> Ctrl: 部署情報リスト
+        Ctrl -->> UI: パスワード以外の入力値を返す
+        UI -->> Admin: 登録画面を再表示
+    else 確定する
+        Admin ->> UI: 登録を確定
+        UI ->> Ctrl: 登録処理を依頼
+        Ctrl ->> Emp: 新規社員情報の保存を指示
+        activate Emp
+        Emp -->> Ctrl: 保存完了
+        deactivate Emp
+        Ctrl -->> UI: 登録完了を通知
+        UI -->> Admin: 登録完了画面を表示
+    end
     deactivate UI
 ```
 
-<a id="section-8-4"></a>
+<a id="section-8-5"></a>
 
-### 8.4 UC004: 社員情報を変更する
+### 8.5 UC005: 社員情報を変更する
 
 ```mermaid
 sequenceDiagram
@@ -1377,30 +1441,35 @@ sequenceDiagram
     deactivate Ctrl
     UI -->> Admin: 変更入力画面を表示
   
-    Admin ->> UI: 変更内容を入力し、確定を指示
-    UI ->> Ctrl: 変更処理を依頼
-    activate Ctrl
-  
+    Admin ->> UI: 変更内容を入力し、確認を指示
+    UI ->> Ctrl: 入力内容の確認を依頼
     Ctrl ->> Dept: 表示用の部署情報を取得
-    activate Dept
     Dept -->> Ctrl: 部署情報
-    deactivate Dept
-  
-    Ctrl ->> Emp: 該当社員情報の更新を指示
-    activate Emp
-    Emp -->> Ctrl: 更新完了
-    deactivate Emp
-  
-    Ctrl -->> UI: 変更完了を通知
-    deactivate Ctrl
-  
-    UI -->> Admin: 変更完了画面を表示
+    Ctrl -->> UI: 変更確認画面を返す
+    UI -->> Admin: 変更内容を表示
+    alt 修正する
+        Admin ->> UI: 修正を指示
+        UI ->> Ctrl: 変更画面の再表示を依頼
+        Ctrl ->> Dept: 部署一覧を再取得
+        Dept -->> Ctrl: 部署情報リスト
+        Ctrl -->> UI: パスワード以外の入力値を返す
+        UI -->> Admin: 変更画面を再表示
+    else 確定する
+        Admin ->> UI: 変更を確定
+        UI ->> Ctrl: 変更処理を依頼
+        Ctrl ->> Emp: 該当社員情報の更新を指示
+        activate Emp
+        Emp -->> Ctrl: 更新完了
+        deactivate Emp
+        Ctrl -->> UI: 変更完了を通知
+        UI -->> Admin: 変更完了画面を表示
+    end
     deactivate UI
 ```
 
-<a id="section-8-5"></a>
+<a id="section-8-6"></a>
 
-### 8.5 UC005: 社員情報を削除する
+### 8.6 UC006: 社員情報を削除する
 
 ```mermaid
 sequenceDiagram
@@ -1448,17 +1517,14 @@ classDiagram
     class EmployeeController {
         <<Controller>>
         +showEmployeeList(Model) String
-        +showDetail(Integer, Model) String
     }
     class EmployeeService {
         <<Interface>>
         +findAll() List~Employee~
-        +findById(Integer) Employee
     }
     class EmployeeServiceImpl {
         <<Service>>
         +findAll() List~Employee~
-        +findById(Integer) Employee
     }
     class EmployeeRepository {
         <<Repository>>
@@ -1491,34 +1557,79 @@ classDiagram
 
 <a id="section-9-2"></a>
 
-### 9.2 UC002: 社員情報を検索する
+### 9.2 UC002: 社員詳細を表示する
 
-検索機能におけるクラス構成を以下に定義する。
+`showDetail` は社員番号を受け取り、`findById` で取得した社員を詳細画面に渡す。
 
 ```mermaid
 classDiagram
     class EmployeeController {
         <<Controller>>
-        +index() String
-        +showSearch(Model) String
-        +searchByEmpNo(Integer, Model) String
-        +searchByEmpName(String, Model) String
-        +searchByDeptNo(Integer, Model) String
         +showDetail(Integer, Model) String
     }
     class EmployeeService {
         <<Interface>>
-        +findAll() List~Employee~
         +findById(Integer) Employee
-        +findByDeptNo(Integer) List~Employee~
-        +findByEmpName(String) List~Employee~
     }
     class EmployeeServiceImpl {
         <<Service>>
-        +findAll() List~Employee~
         +findById(Integer) Employee
-        +findByDeptNo(Integer) List~Employee~
+    }
+    class EmployeeRepository {
+        <<Repository>>
+    }
+    class Employee {
+        <<Entity>>
+        -Integer empNo
+        -String lastName
+        -String firstName
+        -String lastKana
+        -String firstKana
+        -String password
+        -Integer gender
+        -Integer deptNo
+        -Department department
+    }
+    class Department {
+        <<Entity>>
+        -Integer deptNo
+        -String deptName
+        -List~Employee~ employees
+    }
+
+    EmployeeController ..> EmployeeService : 依存(DI)
+    EmployeeServiceImpl ..|> EmployeeService : 実現
+    EmployeeServiceImpl ..> EmployeeRepository : 依存(DI)
+    EmployeeRepository ..> Employee : 操作
+    Employee --> Department : 関連(ManyToOne)
+```
+
+<a id="section-9-3"></a>
+
+### 9.3 UC003: 社員情報を検索する
+
+検索画面を表示する処理と、社員番号・社員名・部署名の3つの検索処理を示す。
+
+```mermaid
+classDiagram
+    class EmployeeController {
+        <<Controller>>
+        +showSearch(Model) String
+        +searchByEmpNo(Integer, Model) String
+        +searchByEmpName(String, Model) String
+        +searchByDeptNo(Integer, Model) String
+    }
+    class EmployeeService {
+        <<Interface>>
+        +findById(Integer) Employee
         +findByEmpName(String) List~Employee~
+        +findByDeptNo(Integer) List~Employee~
+    }
+    class EmployeeServiceImpl {
+        <<Service>>
+        +findById(Integer) Employee
+        +findByEmpName(String) List~Employee~
+        +findByDeptNo(Integer) List~Employee~
     }
     class DepartmentService {
         <<Interface>>
@@ -1530,8 +1641,8 @@ classDiagram
     }
     class EmployeeRepository {
         <<Repository>>
-        +findByDeptNo(Integer) List~Employee~
         +findByLastNameContainingOrFirstNameContaining(String, String) List~Employee~
+        +findByDeptNo(Integer) List~Employee~
     }
     class DepartmentRepository {
         <<Repository>>
@@ -1566,99 +1677,42 @@ classDiagram
     Employee --> Department : 関連(ManyToOne)
 ```
 
-<a id="section-9-3"></a>
-
-### 9.3 UC003: 社員情報を登録する
-
-登録機能におけるクラス構成を以下に定義する。
-
-```mermaid
-classDiagram
-    class EmployeeController {
-        <<Controller>>
-        +showInputPage(EmployeeForm, Model) String
-        +backToInputPage(EmployeeForm, Model) String
-        +confirmRegistration(EmployeeForm, BindingResult, Model) String
-        +saveEmployee(EmployeeForm, Model) String
-    }
-    class EmployeeForm { <<Form>> }
-    class EmployeeService {
-        <<Interface>>
-        +save(EmployeeForm) Employee
-    }
-    class EmployeeServiceImpl {
-        <<Service>>
-        +save(EmployeeForm) Employee
-    }
-    class DepartmentService {
-        <<Interface>>
-        +findAll() List~Department~
-        +findById(Integer) Department
-    }
-    class DepartmentServiceImpl {
-        <<Service>>
-        +findAll() List~Department~
-        +findById(Integer) Department
-    }
-    class EmployeeRepository { <<Repository>> }
-    class DepartmentRepository { <<Repository>> }
-    class Employee {
-        <<Entity>>
-        -Integer empNo
-        -String lastName
-        -String firstName
-        -String lastKana
-        -String firstKana
-        -String password
-        -Integer gender
-        -Integer deptNo
-        -Department department
-    }
-    class Department {
-        <<Entity>>
-        -Integer deptNo
-        -String deptName
-        -List~Employee~ employees
-    }
-
-    EmployeeController ..> EmployeeService : 依存(DI)
-    EmployeeController ..> DepartmentService : 依存(DI)
-    EmployeeController ..> EmployeeForm : 参照
-    EmployeeServiceImpl ..|> EmployeeService : 実現
-    DepartmentServiceImpl ..|> DepartmentService : 実現
-    EmployeeServiceImpl ..> EmployeeRepository : 依存(DI)
-    DepartmentServiceImpl ..> DepartmentRepository : 依存(DI)
-    EmployeeRepository ..> Employee : 操作
-    DepartmentRepository ..> Department : 操作
-```
-
 <a id="section-9-4"></a>
 
-### 9.4 UC004: 社員情報を変更する
+### 9.4 UC004: 社員情報を登録する
 
-変更機能におけるクラス構成を以下に定義する。
+初回表示と「修正する」は `showInputPage` で受ける。第1引数は修正用の `draftId` で、初回は指定しない。
 
 ```mermaid
 classDiagram
     class EmployeeController {
         <<Controller>>
-        +changeInput(Integer, EmployeeForm, Model) String
-        +backToChangeInput(Integer, EmployeeForm, Model) String
-        +changeConfirm(EmployeeForm, BindingResult, Model) String
-        +changeEmployee(EmployeeForm, Model) String
+        -HttpSession session
+        +showInputPage(String, Model) String
+        +confirmRegistration(EmployeeForm, BindingResult, String, Model) String
+        +saveEmployee(EmployeeForm, String, Model) String
     }
     class EmployeeForm { <<Form>> }
     class EmployeeService {
         <<Interface>>
-        +findById(Integer) Employee
-        +update(EmployeeForm) Employee
+        +save(EmployeeForm) Employee
     }
     class EmployeeServiceImpl {
         <<Service>>
-        +findById(Integer) Employee
-        +update(EmployeeForm) Employee
+        +save(EmployeeForm) Employee
+    }
+    class DepartmentService {
+        <<Interface>>
+        +findAll() List~Department~
+        +findById(Integer) Department
+    }
+    class DepartmentServiceImpl {
+        <<Service>>
+        +findAll() List~Department~
+        +findById(Integer) Department
     }
     class EmployeeRepository { <<Repository>> }
+    class DepartmentRepository { <<Repository>> }
     class Employee {
         <<Entity>>
         -Integer empNo
@@ -1671,17 +1725,6 @@ classDiagram
         -Integer deptNo
         -Department department
     }
-    class DepartmentService {
-        <<Interface>>
-        +findAll() List~Department~
-        +findById(Integer) Department
-    }
-    class DepartmentServiceImpl {
-        <<Service>>
-        +findAll() List~Department~
-        +findById(Integer) Department
-    }
-    class DepartmentRepository { <<Repository>> }
     class Department {
         <<Entity>>
         -Integer deptNo
@@ -1702,7 +1745,75 @@ classDiagram
 
 <a id="section-9-5"></a>
 
-### 9.5 UC005: 社員情報を削除する
+### 9.5 UC005: 社員情報を変更する
+
+初回表示と「修正する」は `changeInput` で受ける。第1引数は社員番号、第2引数は修正時にだけ指定する `draftId` である。
+
+```mermaid
+classDiagram
+    class EmployeeController {
+        <<Controller>>
+        -HttpSession session
+        +changeInput(Integer, String, Model) String
+        +changeConfirm(EmployeeForm, BindingResult, String, Model) String
+        +changeEmployee(EmployeeForm, String, Model) String
+    }
+    class EmployeeForm { <<Form>> }
+    class EmployeeService {
+        <<Interface>>
+        +findById(Integer) Employee
+        +update(EmployeeForm) Employee
+    }
+    class EmployeeServiceImpl {
+        <<Service>>
+        +findById(Integer) Employee
+        +update(EmployeeForm) Employee
+    }
+    class EmployeeRepository { <<Repository>> }
+    class Employee {
+        <<Entity>>
+        -Integer empNo
+        -String lastName
+        -String firstName
+        -String lastKana
+        -String firstKana
+        -String password
+        -Integer gender
+        -Integer deptNo
+        -Department department
+    }
+    class DepartmentService {
+        <<Interface>>
+        +findAll() List~Department~
+        +findById(Integer) Department
+    }
+    class DepartmentServiceImpl {
+        <<Service>>
+        +findAll() List~Department~
+        +findById(Integer) Department
+    }
+    class DepartmentRepository { <<Repository>> }
+    class Department {
+        <<Entity>>
+        -Integer deptNo
+        -String deptName
+        -List~Employee~ employees
+    }
+
+    EmployeeController ..> EmployeeService : 依存(DI)
+    EmployeeController ..> DepartmentService : 依存(DI)
+    EmployeeController ..> EmployeeForm : 参照
+    EmployeeServiceImpl ..|> EmployeeService : 実現
+    DepartmentServiceImpl ..|> DepartmentService : 実現
+    EmployeeServiceImpl ..> EmployeeRepository : 依存(DI)
+    DepartmentServiceImpl ..> DepartmentRepository : 依存(DI)
+    EmployeeRepository ..> Employee : 操作
+    DepartmentRepository ..> Department : 操作
+```
+
+<a id="section-9-6"></a>
+
+### 9.6 UC006: 社員情報を削除する
 
 削除機能におけるクラス構成を以下に定義する。
 
@@ -1752,9 +1863,9 @@ classDiagram
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-9-6"></a>
+<a id="section-9-7"></a>
 
-### 9.6 全体クラス図
+### 9.7 全体クラス図
 
 システム全体の網羅的なクラス構成および依存関係を以下に定義する。
 
@@ -1767,21 +1878,20 @@ classDiagram
         <<Controller>>
         -EmployeeService employeeService
         -DepartmentService departmentService
+        -HttpSession session
         +index() String
-        +showSearch(Model) String
         +showEmployeeList(Model) String
+        +showDetail(Integer, Model) String
+        +showSearch(Model) String
         +searchByEmpNo(Integer, Model) String
         +searchByEmpName(String, Model) String
         +searchByDeptNo(Integer, Model) String
-        +showDetail(Integer, Model) String
-        +showInputPage(EmployeeForm, Model) String
-        +backToInputPage(EmployeeForm, Model) String
-        +confirmRegistration(EmployeeForm, BindingResult, Model) String
-        +saveEmployee(EmployeeForm, Model) String
-        +changeInput(Integer, EmployeeForm, Model) String
-        +backToChangeInput(Integer, EmployeeForm, Model) String
-        +changeConfirm(EmployeeForm, BindingResult, Model) String
-        +changeEmployee(EmployeeForm, Model) String
+        +showInputPage(String, Model) String
+        +confirmRegistration(EmployeeForm, BindingResult, String, Model) String
+        +saveEmployee(EmployeeForm, String, Model) String
+        +changeInput(Integer, String, Model) String
+        +changeConfirm(EmployeeForm, BindingResult, String, Model) String
+        +changeEmployee(EmployeeForm, String, Model) String
         +deleteConfirm(Integer, Model) String
         +deleteEmployee(Integer, Model) String
     }
@@ -1808,8 +1918,8 @@ classDiagram
         <<Interface>>
         +findAll() List~Employee~
         +findById(Integer) Employee
-        +findByDeptNo(Integer) List~Employee~
         +findByEmpName(String) List~Employee~
+        +findByDeptNo(Integer) List~Employee~
         +save(EmployeeForm) Employee
         +update(EmployeeForm) Employee
         +deleteById(Integer) void
@@ -1834,8 +1944,8 @@ classDiagram
     %% =======================
     class EmployeeRepository {
         <<Repository>>
-        +findByDeptNo(Integer) List~Employee~
         +findByLastNameContainingOrFirstNameContaining(String, String) List~Employee~
+        +findByDeptNo(Integer) List~Employee~
     }
     class DepartmentRepository {
         <<Repository>>
@@ -1888,46 +1998,52 @@ classDiagram
 
 <a id="section-10"></a>
 
-## 10. シーケンス図（設計レベル）
-
-<a id="section-10-1"></a>
-
-### 10.1 URLマッピング（インターフェース仕様）一覧
+## 10. URLマッピング一覧（インターフェース仕様）
 
 フロントエンド（画面）からバックエンド（EmployeeController）へのリクエストとなる、エンドポイント（URL）と処理の対応関係を以下に定義する。
 
 | ユースケース | 機能・アクション | HTTP | URLパス                  | コントローラーメソッド | 遷移先ビュー名                         |
 | ------------ | ---------------- | ---- | ------------------------ | ---------------------- | -------------------------------------- |
-| 共通         | トップページ表示 | GET  | `/` , `/index`           | `index`                | `index`                                |
+| 共通         | トップページ     | GET  | `/` , `/index`           | `index`                | `index`                                |
 | UC001        | 社員一覧表示     | GET  | `/employeeList`          | `showEmployeeList`     | `employee_list`                        |
-| UC001・002   | 社員詳細画面表示 | GET  | `/detail/{empNo}`        | `showDetail`           | `employee_detail`                      |
-| UC002        | 検索画面表示     | GET  | `/search`                | `showSearch`           | `search`                               |
-| UC002        | 氏名で検索       | GET  | `/selectByEmpName`       | `searchByEmpName`               | `search_result`／`search`（未入力時） |
-| UC002        | 部署で検索       | GET  | `/selectByDeptNo`        | `searchByDeptNo`               | `search_result`／`search`（未入力時）  |
-| UC002        | 社員番号で検索   | GET  | `/selectByEmpNo`         | `searchByEmpNo`               | `employee_detail`（該当あり）／`search_result`（該当なし・0件）／`search`（社員番号が未入力のとき） |
-| UC003        | 登録画面表示     | GET  | `/input`                 | `showInputPage`        | `input`                                |
-| UC003        | 登録画面へ戻る（修正） | POST | `/input`                 | `backToInputPage`      | `input`                                |
-| UC003        | 登録確認処理     | POST | `/inputConfirm`          | `confirmRegistration`  | `input_confirm` (エラー時は `input`)   |
-| UC003        | 登録確定処理     | POST | `/saveEmployee`          | `saveEmployee`         | `input_complete`                       |
+| UC002        | 社員詳細表示     | GET  | `/detail/{empNo}`        | `showDetail`           | `employee_detail`                      |
+| UC003        | 検索画面表示     | GET  | `/search`                | `showSearch`           | `search`                               |
+| UC003        | 社員番号で検索   | GET  | `/selectByEmpNo`         | `searchByEmpNo`               | `employee_detail`（該当あり）／`search_result`（該当なし・0件）／`search`（社員番号が未入力のとき） |
+| UC003        | 社員名で検索     | GET  | `/selectByEmpName`       | `searchByEmpName`               | `search_result`／`search`（未入力時） |
+| UC003        | 部署名で検索     | GET  | `/selectByDeptNo`        | `searchByDeptNo`               | `search_result`／`search`（未入力時）  |
+| UC004        | 登録初回・修正   | GET  | `/input`                 | `showInputPage`        | `input`                                |
+| UC004        | 登録確認処理     | POST | `/inputConfirm`          | `confirmRegistration`  | `input_confirm` (エラー時は `input`)   |
+| UC004        | 登録確定処理     | POST | `/saveEmployee`          | `saveEmployee`         | `input_complete`                       |
 
 <div style="page-break-before: always;"></div>
 
 | ユースケース | 機能・アクション | HTTP | URLパス                  | コントローラーメソッド | 遷移先ビュー名                         |
 | ------------ | ---------------- | ---- | ------------------------ | ---------------------- | -------------------------------------- |
-| UC004        | 変更画面表示     | GET  | `/changeInput/{empNo}`   | `changeInput`          | `change`                               |
-| UC004        | 変更画面へ戻る（修正） | POST | `/changeInput/{empNo}`   | `backToChangeInput`    | `change`                               |
-| UC004        | 変更確認処理     | POST | `/changeConfirm`         | `changeConfirm`        | `change_confirm` (エラー時は `change`) |
-| UC004        | 変更確定処理     | POST | `/changeEmployee`        | `changeEmployee`       | `change_complete`                      |
-| UC005        | 削除確認画面表示 | GET  | `/deleteConfirm/{empNo}` | `deleteConfirm`        | `delete_confirm`                       |
-| UC005        | 削除確定処理     | POST | `/deleteEmployee`        | `deleteEmployee`       | `delete_complete`                      |
+| UC005        | 変更初回・修正   | GET  | `/changeInput/{empNo}`   | `changeInput`          | `change`                               |
+| UC005        | 変更確認処理     | POST | `/changeConfirm`         | `changeConfirm`        | `change_confirm` (エラー時は `change`) |
+| UC005        | 変更確定処理     | POST | `/changeEmployee`        | `changeEmployee`       | `change_complete`                      |
+| UC006        | 削除確認表示     | GET  | `/deleteConfirm/{empNo}` | `deleteConfirm`        | `delete_confirm`                       |
+| UC006        | 削除確定処理     | POST | `/deleteEmployee`        | `deleteEmployee`       | `delete_complete`                      |
 
-> **HTTP メソッドの使い分け**：画面の初回表示・検索・削除確認画面の表示は **GET**、登録・変更の入力確認と確定、削除の確定、および確認画面からの「修正する」による入力画面への戻りは **POST** を用いる。特に `/input`・`/changeInput/{empNo}` は、**初回表示（GET）では DB の現在値（変更時）または空のフォームをセット**し、**確認画面からの「修正する」（POST）では利用者が入力した値を保持したまま再表示**する（DB の値で上書きしない）。ただし、登録・変更のパスワード欄は初回表示・戻り・入力エラー時とも値を表示せず、入力を求める。GET と POST はそれぞれ別のコントローラーメソッド（例：`changeInput` と `backToChangeInput`）で受ける。
+> **画面の表示・検索・「修正する」はGET**
+>
+> 登録の初回表示は空のフォーム、変更の初回表示は対象社員の登録内容を使う。「修正する」では同じURLパスに確認画面ごとの `draftId` を付ける。セッションに一時保存した氏名・カナ・性別・部署を復元し、部署一覧を再取得する。変更時は社員番号も照合する。再読み込みでも入力値を表示できるよう、控えは再確認または確定のPOSTで破棄する。パスワード欄は初回・修正時・入力エラー時とも空欄にする。
+>
+> **入力確認と確定はPOST**
+>
+> 登録・変更の入力確認では、パスワードを含むフォームをリクエスト本文で送信する。修正用の控えにはパスワードを保存せず、URLにも入力値を含めない。登録・変更・削除の確定はデータベースを書き換えるため、POSTを使う。
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-11"></a>
+
+## 11. シーケンス図（設計レベル）
 
 各ユースケースの具体的なメソッド呼び出し、およびMVCモデル間（View, Controller, Service, Repository）のデータの流れを以下に定義する。
 
-<a id="section-10-2"></a>
+<a id="section-11-1"></a>
 
-### 10.2 UC001: 社員一覧を表示する
+### 11.1 UC001: 社員一覧を表示する
 
 ```mermaid
 sequenceDiagram
@@ -1953,33 +2069,47 @@ sequenceDiagram
     Ctrl -->> View: return "employee_list"
     deactivate Ctrl
     View -->> Admin: 社員一覧画面を表示
-  
-    opt 一覧画面から詳細画面の表示
-        Admin ->> View: 一覧から社員氏名を選択
-        View ->> Ctrl: GET /detail/{empNo}
-        activate Ctrl
-        Ctrl ->> Svc: findById(empNo)
-        activate Svc
-        Svc ->> Rep: findById(empNo)
-        activate Rep
-        Rep -->> Svc: Employee
-        deactivate Rep
-        Svc -->> Ctrl: Employee
-        deactivate Svc
-        Ctrl ->> Model: addAttribute("employee", Employee)
-        Ctrl -->> View: return "employee_detail"
-        deactivate Ctrl
-        View -->> Admin: 社員詳細画面を表示
-    end
 ```
 
-<a id="section-10-3"></a>
+<a id="section-11-2"></a>
 
-### 10.3 UC002: 社員情報を検索する
+### 11.2 UC002: 社員詳細を表示する
+
+社員一覧と検索結果一覧の氏名リンクは `showDetail` を呼び出す。社員番号検索で該当者が見つかった場合は、11.3節のとおり検索済みの社員を使い、詳細画面を直接返す。
+
+```mermaid
+sequenceDiagram
+    actor Admin as 人事部管理者
+    participant View as Thymeleaf(画面)
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Model as Model
+
+    Admin ->> View: 一覧または検索結果の氏名を選択
+    View ->> Ctrl: GET /detail/{empNo}
+    activate Ctrl
+    Ctrl ->> Svc: findById(empNo)
+    activate Svc
+    Svc ->> Rep: findById(empNo)
+    activate Rep
+    Rep -->> Svc: Employee
+    deactivate Rep
+    Svc -->> Ctrl: Employee
+    deactivate Svc
+    Ctrl ->> Model: addAttribute("employee", Employee)
+    Ctrl -->> View: return "employee_detail"
+    deactivate Ctrl
+    View -->> Admin: 社員詳細画面を表示
+```
+
+<a id="section-11-3"></a>
+
+### 11.3 UC003: 社員情報を検索する
 
 初回の `GET /search` は `showSearch(Model)` が受ける。`DepartmentServiceImpl.findAll()` から `DepartmentRepository.findAll()` を呼び、取得した部署一覧をModelの `departments` に設定して `search` を返す。
 
-各検索URLは専用メソッドで受け、対応する条件だけを検証・検索する。以下の図中の `message`・`departments`・`employees`・`employee` は、`model.addAttribute(...)` で設定するModel属性である。入力エラー時の部署取得も、上記と同じService・Repositoryの経路を使う。メッセージ文言は12章を参照する。
+各検索URLは専用メソッドで受け、対応する条件だけを検証・検索する。以下の図中の `message`・`departments`・`employees`・`employee` は、`model.addAttribute(...)` で設定するModel属性である。入力エラー時の部署取得も、上記と同じService・Repositoryの経路を使う。メッセージ文言は13章を参照する。
 
 #### 社員番号検索：searchByEmpNo(Integer, Model)
 
@@ -2035,7 +2165,7 @@ sequenceDiagram
         Note over View,Ctrl: messageを表示。社員の検索は行わない。
     else 入力チェック成功
         Ctrl ->> Svc: findByEmpName(keyword)
-        Svc ->> Rep: findByLastNameContainingOr<br/>FirstNameContaining(keyword, keyword)
+        Svc ->> Rep: findByLastNameContainingOrFirstNameContaining(keyword, keyword)
         Rep -->> Svc: List<Employee>
         Svc -->> Ctrl: List<Employee>
         Ctrl ->> Ctrl: employees = 検索結果
@@ -2048,7 +2178,7 @@ sequenceDiagram
     end
 ```
 
-#### 部署検索：searchByDeptNo(Integer, Model)
+#### 部署名検索：searchByDeptNo(Integer, Model)
 
 ```mermaid
 sequenceDiagram
@@ -2080,11 +2210,13 @@ sequenceDiagram
     end
 ```
 
-検索結果一覧の氏名リンクから `GET /detail/{empNo}` を送ると、`showDetail` が `EmployeeServiceImpl.findById(empNo)` を呼ぶ。ServiceはRepositoryから対象社員を取得し、ControllerはModelの `employee` に設定して `employee_detail` を返す。
+検索結果一覧の氏名リンクを選択すると、11.2節の社員詳細表示へ進む。
 
-<a id="section-10-4"></a>
+<a id="section-11-4"></a>
 
-### 10.4 UC003: 社員情報を登録する
+### 11.4 UC004: 社員情報を登録する
+
+#### 登録画面の初回表示と入力確認
 
 ```mermaid
 sequenceDiagram
@@ -2114,7 +2246,7 @@ sequenceDiagram
     View -->> Admin: 社員情報登録画面を表示
 
     Admin ->> View: 登録内容を入力、確認を指示
-    View ->> Ctrl: POST /inputConfirm (EmployeeForm)
+    View ->> Ctrl: POST /inputConfirm (EmployeeForm、再確認時はdraftIdも送信)
     activate Ctrl
   
     Ctrl ->> DSvc: findById(form.getDeptNo())
@@ -2127,32 +2259,61 @@ sequenceDiagram
     deactivate DSvc
   
     Ctrl ->> Model: addAttribute("department", Department)
+    Ctrl ->> Ctrl: パスワードを除いた入力値をセッションに保持
+    Ctrl ->> Model: addAttribute("draftId", draftId)
     Ctrl -->> View: return "input_confirm"
     deactivate Ctrl
     View -->> Admin: 登録確認画面を表示
-  
-    Admin ->> View: 登録を確定
-    View ->> Ctrl: POST /saveEmployee (EmployeeForm)
-    activate Ctrl
-  
-    Ctrl ->> Svc: save(EmployeeForm)
-    activate Svc
-    Svc ->> Rep: save(Employee)
-    activate Rep
-    Rep -->> Svc: Employee (登録済)
-    deactivate Rep
-    Svc -->> Ctrl: Employee
-    deactivate Svc
-    Ctrl ->> Model: addAttribute("employee", Employee)
-  
-    Ctrl -->> View: return "input_complete"
-    deactivate Ctrl
-    View -->> Admin: 登録完了画面を表示
 ```
 
-<a id="section-10-5"></a>
+#### 確認画面からの修正と登録確定
 
-### 10.5 UC004: 社員情報を変更する
+```mermaid
+sequenceDiagram
+    actor Admin as 人事部管理者
+    participant View as Thymeleaf(画面)
+    participant Ctrl as EmployeeController
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Model as Model
+
+    alt 修正する
+        Admin ->> View: 修正を指示
+        View ->> Ctrl: GET /input (draftId)
+        Ctrl ->> Ctrl: 修正用の入力値を復元
+        Ctrl ->> DSvc: findAll()
+        DSvc ->> DRep: findAll()
+        DRep -->> DSvc: List<Department>
+        DSvc -->> Ctrl: List<Department>
+        Ctrl ->> Model: employeeForm と departments を設定
+        Ctrl -->> View: return "input"
+        View -->> Admin: 登録画面を再表示
+    else 確定する
+        Admin ->> View: 登録を確定
+        View ->> Ctrl: POST /saveEmployee (EmployeeForm, draftId)
+        activate Ctrl
+        Ctrl ->> Svc: save(EmployeeForm)
+        activate Svc
+        Svc ->> Rep: save(Employee)
+        activate Rep
+        Rep -->> Svc: Employee (登録済)
+        deactivate Rep
+        Svc -->> Ctrl: Employee
+        deactivate Svc
+        Ctrl ->> Model: addAttribute("employee", Employee)
+        Ctrl -->> View: return "input_complete"
+        deactivate Ctrl
+        View -->> Admin: 登録完了画面を表示
+    end
+```
+
+<a id="section-11-5"></a>
+
+### 11.5 UC005: 社員情報を変更する
+
+#### 変更画面の初回表示と入力確認
 
 ```mermaid
 sequenceDiagram
@@ -2191,7 +2352,7 @@ sequenceDiagram
     View -->> Admin: 変更画面を表示
   
     Admin ->> View: 変更内容を入力、確認を指示
-    View ->> Ctrl: POST /changeConfirm (EmployeeForm)
+    View ->> Ctrl: POST /changeConfirm (EmployeeForm、再確認時はdraftIdも送信)
     activate Ctrl
     Ctrl ->> DSvc: findById(form.getDeptNo())
     activate DSvc
@@ -2202,30 +2363,59 @@ sequenceDiagram
     DSvc -->> Ctrl: Department
     deactivate DSvc
     Ctrl ->> Model: addAttribute("department", Department)
+    Ctrl ->> Ctrl: パスワードを除いた入力値をセッションに保持
+    Ctrl ->> Model: addAttribute("draftId", draftId)
     Ctrl -->> View: return "change_confirm"
     deactivate Ctrl
     View -->> Admin: 変更確認画面を表示
-  
-    Admin ->> View: 変更を確定
-    View ->> Ctrl: POST /changeEmployee (EmployeeForm)
-    activate Ctrl
-    Ctrl ->> Svc: update(EmployeeForm)
-    activate Svc
-    Svc ->> Rep: save(Employee)
-    activate Rep
-    Rep -->> Svc: Employee (更新済)
-    deactivate Rep
-    Svc -->> Ctrl: Employee
-    deactivate Svc
-    Ctrl ->> Model: addAttribute("employee", Employee)
-    Ctrl -->> View: return "change_complete"
-    deactivate Ctrl
-    View -->> Admin: 変更完了画面を表示
 ```
 
-<a id="section-10-6"></a>
+#### 確認画面からの修正と変更確定
 
-### 10.6 UC005: 社員情報を削除する
+```mermaid
+sequenceDiagram
+    actor Admin as 人事部管理者
+    participant View as Thymeleaf(画面)
+    participant Ctrl as EmployeeController
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Model as Model
+
+    alt 修正する
+        Admin ->> View: 修正を指示
+        View ->> Ctrl: GET /changeInput/{empNo} (draftId)
+        Ctrl ->> Ctrl: 修正用の入力値を復元
+        Ctrl ->> DSvc: findAll()
+        DSvc ->> DRep: findAll()
+        DRep -->> DSvc: List<Department>
+        DSvc -->> Ctrl: List<Department>
+        Ctrl ->> Model: employeeForm と departments を設定
+        Ctrl -->> View: return "change"
+        View -->> Admin: 変更画面を再表示
+    else 確定する
+        Admin ->> View: 変更を確定
+        View ->> Ctrl: POST /changeEmployee (EmployeeForm, draftId)
+        activate Ctrl
+        Ctrl ->> Svc: update(EmployeeForm)
+        activate Svc
+        Svc ->> Rep: save(Employee)
+        activate Rep
+        Rep -->> Svc: Employee (更新済)
+        deactivate Rep
+        Svc -->> Ctrl: Employee
+        deactivate Svc
+        Ctrl ->> Model: addAttribute("employee", Employee)
+        Ctrl -->> View: return "change_complete"
+        deactivate Ctrl
+        View -->> Admin: 変更完了画面を表示
+    end
+```
+
+<a id="section-11-6"></a>
+
+### 11.6 UC006: 社員情報を削除する
 
 ```mermaid
 sequenceDiagram
@@ -2271,9 +2461,9 @@ sequenceDiagram
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-11"></a>
+<a id="section-12"></a>
 
-## 11. コンポーネントテスト仕様（任意）
+## 12. コンポーネントテスト仕様（任意）
 
 本章では、余裕がある場合に実装するコンポーネントテスト（JUnit）の参考ケースを定義する。単体テストは必須課題ではないため、基本機能の実装とシステムテストを優先し、時間に余裕がある場合に取り組むこと。
 
@@ -2290,9 +2480,9 @@ sequenceDiagram
 3. テストクラスに `@ActiveProfiles("test")` が付与されていること
 4. `spring.jpa.hibernate.ddl-auto=validate` の検証エラーが発生していないこと
 
-<a id="section-11-1"></a>
+<a id="section-12-1"></a>
 
-### 11.1 Repository テストケース（任意） (EmployeeRepository)
+### 12.1 Repository テストケース（任意） (EmployeeRepository)
 
 
 | テストID | テスト対象メソッド          | テスト内容                             | 期待結果                                                   |
@@ -2301,49 +2491,51 @@ sequenceDiagram
 | CT-R-002 | findByLastNameContaining... | 氏名の一部（漢字）を指定して検索する。 | 氏または名にキーワードを含むすべての社員が取得できること。 |
 | CT-R-003 | findByDeptNo                | 存在する部署番号を指定して検索する。   | その部署に所属するすべての社員が取得できること。           |
 
-<a id="section-11-2"></a>
+<a id="section-12-2"></a>
 
-### 11.2 Controller テストケース（任意） (EmployeeController)
+### 12.2 Controller テストケース（任意） (EmployeeController)
 
 
 | テストID   | 機能     | テストケース                       | 期待結果                                                                                                 |
 | ---------- | -------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| CT-C-001   | トップ   | GET /index                         | index ビューが返されること。                                                                             |
-| CT-C-001-2 | 一覧     | GET /employeeList                  | 全社員リストが Model に設定され、employee_list ビューが返されること。                                    |
-| CT-C-002   | 検索画面 | GET /search                        | 部署リストが Model に設定され、search ビューが返されること。                                             |
-| CT-C-003   | 氏名検索 | GET /selectByEmpName (正常系)      | 検索キーワードに合致する社員リストが取得され、search_result ビューが返されること。                       |
-| CT-C-004   | 氏名検索 | GET /selectByEmpName (0件)         | 空のリストが返され、画面に「検索条件に一致する社員は見つかりませんでした。」と表示されること。           |
-| CT-C-005   | 番号検索 | GET /selectByEmpNo (正常系)        | 指定した社員の詳細情報が Model に設定され、employee_detail ビューが返されること。                        |
-| CT-C-005-2 | 詳細     | GET /detail/{id}                   | 指定した社員の詳細情報が Model に設定され、employee_detail ビューが返されること。                        |
-| CT-C-006   | 番号検索 | GET /selectByEmpNo (該当なし)      | search_result ビューが返され、画面に「検索条件に一致する社員は見つかりませんでした。」と表示されること。 |
-| CT-C-006-2 | 番号検索 | GET /selectByEmpNo (未送信・空文字・空白のみ（半角・全角）) | 社員を検索せず、部署リストとV013がModelに設定され、searchに「社員番号を入力してください。」と表示されること。 |
-| CT-C-007   | 登録画面 | GET /input                         | 部署リストが Model に設定され、input ビューが返されること。                                              |
-| CT-C-008   | 登録確認 | POST /inputConfirm (正常)          | 入力内容が保持され、input_confirm ビューが返されること。                                                 |
-| CT-C-009   | 登録確認 | POST /inputConfirm (必須エラー)    | 必須項目未入力時に、input ビューに戻りエラーが表示されること。                                           |
-| CT-C-010   | 登録確認 | POST /inputConfirm (サイズエラー)  | 文字数制限違反時に、input ビューに戻りエラーが表示されること。                                           |
-| CT-C-011   | 登録実行 | POST /saveEmployee                 | 社員情報が保存され、採番された社員番号とともに input_complete ビューが返されること。                     |
-| CT-C-012   | 削除確認 | GET /deleteConfirm/{id}            | 指定した社員情報が Model に設定され、delete_confirm ビューが返されること。                               |
-| CT-C-012-2 | 削除確認 | GET /deleteConfirm/{id} (該当なし) | search_result ビューが返され、削除できない旨のメッセージが表示されること。                               |
-| CT-C-013   | 削除実行 | POST /deleteEmployee               | 社員情報が削除され、delete_complete ビューが返されること。                                               |
-| CT-C-014   | 変更画面 | GET /changeInput/{id}              | 既存の社員情報と部署リストが Model に設定され、change ビューが返されること。                             |
-| CT-C-015   | 変更確認 | POST /changeConfirm (正常)         | 入力内容が保持され、change_confirm ビューが返されること。                                                |
-| CT-C-016   | 変更確認 | POST /changeConfirm (必須エラー)   | 必須項目未入力時に、change ビューに戻りエラーが表示されること。                                          |
-| CT-C-016-2 | 変更確認 | POST /changeConfirm (サイズエラー) | 文字数制限違反時に、change ビューに戻りエラーが表示されること。                                          |
-| CT-C-017   | 変更実行 | POST /changeEmployee               | 社員情報が変更され、change_complete ビューが返されること。                                               |
-| CT-C-018   | 部署検索 | GET /selectByDeptNo (正常系)       | 指定した部署に所属する社員リストが取得され、search_result ビューが返されること。                         |
-| CT-C-019 | 氏名検索 | GET /selectByEmpName (未送信・空文字・空白のみ) | 社員を検索せず、部署リストとV014がModelに設定され、searchに「社員名を入力してください。」と表示されること。 |
-| CT-C-020 | 部署検索 | GET /selectByDeptNo (未送信・空文字・空白のみ) | 社員を検索せず、部署リストとV015がModelに設定され、searchに「部署を選択してください。」と表示されること。 |
-| CT-C-021 | 氏名検索 | GET /selectByEmpName (11文字・256文字) | 長いキーワードも拒否・切り詰めをせず、そのまま検索へ渡してsearch_resultを表示すること。該当社員がなければ0件を表示すること。 |
+| CT-C-001   | トップ   | `GET /index`                         | index ビューが返されること。                                                                             |
+| CT-C-001-2 | 一覧     | `GET /employeeList`                  | 全社員リストが Model に設定され、employee_list ビューが返されること。                                    |
+| CT-C-005-2 | 詳細     | `GET /detail/{empNo}`                   | 指定した社員の詳細情報が Model に設定され、employee_detail ビューが返されること。                        |
+| CT-C-002   | 検索画面 | `GET /search`                        | 部署リストが Model に設定され、search ビューが返されること。                                             |
+| CT-C-005   | 社員番号検索 | `GET /selectByEmpNo` (正常系)        | 指定した社員の詳細情報が Model に設定され、employee_detail ビューが返されること。                        |
+| CT-C-006   | 社員番号検索 | `GET /selectByEmpNo` (該当なし)      | search_result ビューが返され、画面に「検索条件に一致する社員は見つかりませんでした。」と表示されること。 |
+| CT-C-006-2 | 社員番号検索 | `GET /selectByEmpNo` (未送信・空文字・空白のみ（半角・全角）) | 社員を検索せず、部署リストとV013がModelに設定され、searchに「社員番号を入力してください。」と表示されること。 |
+| CT-C-003   | 社員名検索 | `GET /selectByEmpName` (正常系)      | 検索キーワードに合致する社員リストが取得され、search_result ビューが返されること。                       |
+| CT-C-004   | 社員名検索 | `GET /selectByEmpName` (0件)         | 空のリストが返され、画面に「検索条件に一致する社員は見つかりませんでした。」と表示されること。           |
+| CT-C-019 | 社員名検索 | `GET /selectByEmpName` (未送信・空文字・空白のみ) | 社員を検索せず、部署リストとV014がModelに設定され、searchに「社員名を入力してください。」と表示されること。 |
+| CT-C-021 | 社員名検索 | `GET /selectByEmpName` (11文字・256文字) | 長いキーワードも拒否・切り詰めをせず、そのまま検索へ渡してsearch_resultを表示すること。該当社員がなければ0件を表示すること。 |
+| CT-C-023 | 社員名検索 | 前後に空白を含む条件を送信する | 空白を除去せず、入力値をそのまま検索に渡すこと。 |
+| CT-C-018   | 部署名検索 | `GET /selectByDeptNo` (正常系)       | 指定した部署に所属する社員リストが取得され、search_result ビューが返されること。                         |
+| CT-C-020 | 部署名検索 | `GET /selectByDeptNo` (未送信・空文字・空白のみ) | 社員を検索せず、部署リストとV015がModelに設定され、searchに「部署を選択してください。」と表示されること。 |
 | CT-C-022 | 検索分離 | 各検索URLへ他の検索条件も送信する | URLに対応する条件だけを使い、他の検索へ切り替わらないこと。対象項目が未入力なら対応するメッセージを表示すること。 |
-| CT-C-023 | 氏名検索 | 前後に空白を含む条件を送信する | 空白を除去せず、入力値をそのまま検索に渡すこと。 |
+| CT-C-007   | 登録画面 | `GET /input`                         | 部署リストが Model に設定され、input ビューが返されること。                                              |
+| CT-C-007-2 | 登録修正 | `GET /input`（draftId付き） | 登録確認時の入力値と部署一覧を表示し、パスワード欄は空にすること。 |
+| CT-C-008   | 登録確認 | `POST /inputConfirm` (正常)          | 入力内容が保持され、input_confirm ビューが返されること。                                                 |
+| CT-C-009   | 登録確認 | `POST /inputConfirm` (必須エラー)    | 必須項目未入力時に、input ビューに戻りエラーが表示されること。                                           |
+| CT-C-010   | 登録確認 | `POST /inputConfirm` (サイズエラー)  | 文字数制限違反時に、input ビューに戻りエラーが表示されること。                                           |
+| CT-C-011   | 登録実行 | `POST /saveEmployee`                 | 社員情報が保存され、採番された社員番号とともに input_complete ビューが返されること。                     |
+| CT-C-014   | 変更画面 | `GET /changeInput/{empNo}`              | 既存の社員情報と部署リストが Model に設定され、change ビューが返されること。                             |
+| CT-C-014-2 | 変更修正 | `GET /changeInput/{empNo}`（draftId付き） | 変更確認時の値を保持し、部署一覧を再取得すること。パスワード欄は空にすること。 |
+| CT-C-015   | 変更確認 | `POST /changeConfirm` (正常)         | 入力内容が保持され、change_confirm ビューが返されること。                                                |
+| CT-C-016   | 変更確認 | `POST /changeConfirm` (必須エラー)   | 必須項目未入力時に、change ビューに戻りエラーが表示されること。                                          |
+| CT-C-016-2 | 変更確認 | `POST /changeConfirm` (サイズエラー) | 文字数制限違反時に、change ビューに戻りエラーが表示されること。                                          |
+| CT-C-017   | 変更実行 | `POST /changeEmployee`               | 社員情報が変更され、change_complete ビューが返されること。                                               |
+| CT-C-012   | 削除確認 | `GET /deleteConfirm/{empNo}`            | 指定した社員情報が Model に設定され、delete_confirm ビューが返されること。                               |
+| CT-C-012-2 | 削除確認 | `GET /deleteConfirm/{empNo}` (該当なし) | search_result ビューが返され、削除できない旨のメッセージが表示されること。                               |
+| CT-C-013   | 削除実行 | `POST /deleteEmployee`               | 社員情報が削除され、delete_complete ビューが返されること。                                               |
 
 > ※ 未入力の判定は3つの検索メソッドがそれぞれ行うため、社員番号のケースだけで代表せず、全検索のメッセージ表示と「社員の検索を呼ばないこと」を個別に確認する。コンポーネントテストの実装は任意である。簡略実装の入力チェックは1.1.4節に従う。
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-12"></a>
+<a id="section-13"></a>
 
-## 12. 共通メッセージ一覧
+## 13. 共通メッセージ一覧
 
 システム内で使用する定型メッセージを以下に定義する。
 
@@ -2375,21 +2567,21 @@ sequenceDiagram
 | **V012**     | 部署は必須項目です                                                   | 部署の未選択                   |
 | **V013**     | 社員番号を入力してください。                                         | 社員番号検索の未入力           |
 | **V014**     | 社員名を入力してください。                                           | 社員名検索の未入力             |
-| **V015**     | 部署を選択してください。                                             | 部署検索の未選択               |
+| **V015**     | 部署を選択してください。                                             | 部署名検索の未選択               |
 
 <div style="page-break-before: always;"></div>
 
 ---
 
-<a id="section-13"></a>
+<a id="section-14"></a>
 
-## 13. 発展課題（任意）
+## 14. 発展課題（任意）
 
-本章の課題は必須ではない。基本機能（登録・変更・削除・検索）の実装とシステムテストを優先し、**時間に余裕がある場合**に取り組むこと。
+本章の課題は必須ではない。基本機能（一覧・詳細・検索・登録・変更・削除）の実装とシステムテストを優先し、**時間に余裕がある場合**に取り組むこと。
 
-<a id="section-13-1"></a>
+<a id="section-14-1"></a>
 
-### 13.1 二重ポスト（ダブルサブミット）対策
+### 14.1 二重ポスト（ダブルサブミット）対策
 
 #### 何が問題か
 
@@ -2408,9 +2600,9 @@ sequenceDiagram
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-13-2"></a>
+<a id="section-14-2"></a>
 
-### 13.2 社員一覧の並び替え（ソート）
+### 14.2 社員一覧の並び替え（ソート）
 
 本演習の基本仕様では、社員一覧の**表示順は保証していない**（データベースが返した順で表示する）。そのため、登録や削除を行うと一覧の並びが直感的でなくなることがある。
 

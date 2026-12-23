@@ -37,33 +37,18 @@ class EmployeeControllerSearchTest {
 	private DepartmentService departmentService;
 
 	@Test
-	@DisplayName("氏名キーワードで社員を検索する")
-	void testSelectByEmpName() throws Exception {
+	@DisplayName("社員詳細を直接表示する（GET /detail/{empNo}）")
+	void testShowDetail() throws Exception {
 		Department dept = new Department(100, "HR");
-		List<Employee> employees = List.of(
-				new Employee(10001, "Yamada", "Taro", "Yamada", "Taro", "password", 1, dept),
-				new Employee(10002, "Yamada", "Hanako", "Yamada", "Hanako", "password", 2, dept));
-		when(employeeService.findByEmpName("Yamada")).thenReturn(employees);
+		Employee employee = new Employee(10001, "Yamada", "Taro", "Yamada", "Taro", "password", 1, dept);
+		when(employeeService.findById(10001)).thenReturn(employee);
 
-		mockMvc.perform(get("/selectByEmpName").param("keyword", "Yamada"))
+		mockMvc.perform(get("/detail/10001"))
 				.andExpect(status().isOk())
-				.andExpect(view().name("search_result"))
-				.andExpect(model().attributeExists("employees"))
-				.andExpect(model().attribute("employees", hasSize(2)))
-				.andExpect(model().attribute("employees", hasItem(
-						hasProperty("department", hasProperty("deptName", is("HR"))))));
-	}
-
-	@Test
-	@DisplayName("氏名検索で該当なしの場合は空の検索結果を表示する")
-	void testSelectByEmpNameEmpty() throws Exception {
-		when(employeeService.findByEmpName("Unknown")).thenReturn(List.of());
-
-		mockMvc.perform(get("/selectByEmpName").param("keyword", "Unknown"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("search_result"))
-				.andExpect(model().attributeExists("employees"))
-				.andExpect(model().attribute("employees", hasSize(0)));
+				.andExpect(view().name("employee_detail"))
+				.andExpect(model().attributeExists("employee"))
+				.andExpect(model().attribute("employee", hasProperty("empNo", is(10001))))
+				.andExpect(model().attribute("employee", hasProperty("department", hasProperty("deptName", is("HR")))));
 	}
 
 	@Test
@@ -106,6 +91,36 @@ class EmployeeControllerSearchTest {
 	}
 
 	@Test
+	@DisplayName("氏名キーワードで社員を検索する")
+	void testSelectByEmpName() throws Exception {
+		Department dept = new Department(100, "HR");
+		List<Employee> employees = List.of(
+				new Employee(10001, "Yamada", "Taro", "Yamada", "Taro", "password", 1, dept),
+				new Employee(10002, "Yamada", "Hanako", "Yamada", "Hanako", "password", 2, dept));
+		when(employeeService.findByEmpName("Yamada")).thenReturn(employees);
+
+		mockMvc.perform(get("/selectByEmpName").param("keyword", "Yamada"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("search_result"))
+				.andExpect(model().attributeExists("employees"))
+				.andExpect(model().attribute("employees", hasSize(2)))
+				.andExpect(model().attribute("employees", hasItem(
+						hasProperty("department", hasProperty("deptName", is("HR"))))));
+	}
+
+	@Test
+	@DisplayName("氏名検索で該当なしの場合は空の検索結果を表示する")
+	void testSelectByEmpNameEmpty() throws Exception {
+		when(employeeService.findByEmpName("Unknown")).thenReturn(List.of());
+
+		mockMvc.perform(get("/selectByEmpName").param("keyword", "Unknown"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("search_result"))
+				.andExpect(model().attributeExists("employees"))
+				.andExpect(model().attribute("employees", hasSize(0)));
+	}
+
+	@Test
 	@DisplayName("部署番号で社員を検索する")
 	void testSelectByDeptNo() throws Exception {
 		Department dept = new Department(100, "HR");
@@ -118,21 +133,6 @@ class EmployeeControllerSearchTest {
 				.andExpect(view().name("search_result"))
 				.andExpect(model().attributeExists("employees"))
 				.andExpect(model().attribute("employees", hasSize(1)));
-	}
-
-	@Test
-	@DisplayName("社員詳細を直接表示する（GET /detail/{empNo}）")
-	void testShowDetail() throws Exception {
-		Department dept = new Department(100, "HR");
-		Employee employee = new Employee(10001, "Yamada", "Taro", "Yamada", "Taro", "password", 1, dept);
-		when(employeeService.findById(10001)).thenReturn(employee);
-
-		mockMvc.perform(get("/detail/10001"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("employee_detail"))
-				.andExpect(model().attributeExists("employee"))
-				.andExpect(model().attribute("employee", hasProperty("empNo", is(10001))))
-				.andExpect(model().attribute("employee", hasProperty("department", hasProperty("deptName", is("HR")))));
 	}
 
 

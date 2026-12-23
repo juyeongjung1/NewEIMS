@@ -20,7 +20,11 @@
                 </tbody>
             </table>
 
+            <form id="correction" th:action="@{/input}" method="get">
+                <input type="hidden" name="draftId" th:value="${draftId}">
+            </form>
             <form th:action="@{/saveEmployee}" th:object="${employeeForm}" method="post">
+                <input type="hidden" name="draftId" th:value="${draftId}">
                 <input type="hidden" th:field="*{lastName}">
                 <input type="hidden" th:field="*{firstName}">
                 <input type="hidden" th:field="*{lastKana}">
@@ -31,7 +35,7 @@
 
                 <div class="d-flex gap-2 justify-content-center">
                     <button type="submit" class="btn btn-success px-5">登録確定</button>
-                    <button type="submit" name="back" th:formaction="@{/input}" class="btn btn-outline-secondary">修正する</button>
+                    <button type="submit" form="correction" class="btn btn-outline-secondary">修正する</button>
                 </div>
             </form>
         </div>
