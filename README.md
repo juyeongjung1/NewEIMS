@@ -11,6 +11,7 @@
 | 目的 | 参照先 | 位置づけ |
 | --- | --- | --- |
 | 共通機能の仕様を読む・直す | [EIMS_Comprehensive_Exercise_Guide.md](EIMS_Comprehensive_Exercise_Guide.md) | 一覧・詳細・検索・登録・変更・削除の編集元。配布PDFと照合して使う |
+| シーケンス図を見比べる | [正常系](output/pdf/EIMS_シーケンス図_正常系.pdf)・[完成版](output/pdf/EIMS_シーケンス図_完成版.pdf) | 共通ガイドの第8章・第11章の抜粋。同じページで同じ操作を扱い、完成版では分岐とその理由を解説する |
 | 追加機能の仕様を読む・直す | [追加機能設計書.md](追加機能の設計書/追加機能設計書.md) | ログイン、退職者管理、権限、画面改善の編集元 |
 | 共通機能の解答を確認する | [EIMS_SpringBoot_Basic](EIMS_SpringBoot_Basic/) | 講師用の動作例・テストを含むMavenプロジェクト |
 | 追加機能の解答を確認する | [EIMS_SpringBoot_Additional](EIMS_SpringBoot_Additional/) | 共通機能に追加機能を組み込んだ解答プロジェクト |
@@ -82,7 +83,7 @@
 
 | ファイル・フォルダー | 内容 |
 | --- | --- |
-| `output/pdf/` | 共通ガイドのPDF生成先と、過去の差分整合表 |
+| `output/pdf/` | 共通ガイドとシーケンス図2冊のPDF生成先。抜粋2冊は共通ガイドと同時に生成し、個別配布用にここに置く。過去の差分整合表も格納 |
 | `outputs/` | 過去に作成したテスト結果・テストケースExcel。セッションIDや作成時の名称で分かれている |
 | `brain/.../scratch/` | 資料作成時の作業ファイル |
 | `.tmp-additional-design-doc/`、`tmp/`、各 `tmp/` | PDF生成・確認用の一時HTML、画像、ブラウザプロファイル等 |

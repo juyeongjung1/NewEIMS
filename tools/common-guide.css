@@ -105,6 +105,7 @@ table:has(th:nth-child(6)) :is(th,td) { padding: 1.5mm 1.2mm; }
 table:has(th:nth-child(6)):has(td code) th { white-space: nowrap; }
 table:has(th:nth-child(6)):has(td code) td:last-child { word-break: keep-all; overflow-wrap: anywhere; }
 :is(#section-12-1,#section-12-2) + table td:first-child { white-space: nowrap; }
+.sequence-index :is(th,td):last-child { width: 13%; text-align: center; }
 #section-12-2 + table th:nth-child(2) { width: 14%; }
 #section-13 + p + table th:last-child { width: 31%; }
 #section-13 + p + table :is(th,td) { padding-block: 1mm; text-wrap: balance; }
@@ -142,7 +143,21 @@ figcaption { margin-top: 1.5mm; font-size: 9pt; color: var(--muted); }
 .diagram-guide:has(> :is(#section-9-1,#section-9-2,#section-9-6)) { grid-template-columns: minmax(0, 1fr) 150mm; }
 .diagram-guide:has(> h3[id^="section-9-"]) > ol { line-height: 1.55; }
 .diagram-guide > :is(h2,h3,h4,p) { grid-column: 1 / -1; }
+.diagram-guide.with-branches, .diagram-guide:has(> :is(h4[id^="section-8-7-"], h4[id^="section-11-7-"])) {
+  --brand-dark: #135370;
+  --brand-soft: #edf6fa;
+  --line: #c4dce6;
+}
+.diagram-guide > p:has(> a[href^="#section-"]) { margin: 0 0 4mm; }
+.diagram-guide > p:has(> a[href^="#section-"]) > strong:first-child {
+  background: var(--brand-dark);
+  color: white;
+  padding: 0.5mm 2.5mm;
+  border-radius: 1mm;
+}
+.diagram-guide > p > a[href^="#section-"] { font-weight: bold; text-decoration: underline; white-space: nowrap; }
 .diagram-guide > svg { max-height: 218mm; justify-self: center; }
+.diagram-guide:has(> h4[id^="section-"]):not(:has(> h3)) > svg { max-height: 228mm; }
 .diagram-guide > ol {
   margin: 0;
   padding: 2mm 5mm;
