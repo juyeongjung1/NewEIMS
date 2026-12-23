@@ -55,6 +55,8 @@ a { color: #1d3994; text-decoration: none; }
 #TOC ul { list-style: none; margin: 0; padding: 0; }
 #TOC > ul > li { border-left: 4px solid var(--brand); padding-left: 5mm; margin: 0 0 3mm; font-size: 12.5pt; font-weight: 700; }
 #TOC > ul > li > a { color: var(--brand-dark); }
+#TOC > ul > li:has(> a[href="#section-8"]) { break-before: page; }
+#TOC > ul > li:nth-child(n+8) { line-height: 1.32; margin-bottom: 2mm; }
 #TOC ul ul li { font-size: 10.5pt; font-weight: 600; margin: 0.8mm 0 0 7mm; }
 #TOC ul ul li::before { content: "■"; color: var(--brand); font-size: 6pt; margin-right: 2mm; vertical-align: middle; }
 #TOC ul ul a { color: var(--ink); }
@@ -181,5 +183,23 @@ figcaption { margin-top: 1.5mm; font-size: 9pt; color: var(--muted); }
   font-weight: bold;
 }
 .diagram-guide li code { background: white; }
+/* 図の手順と第14章の実装例を行き来するリンク */
+.mermaid a[href^="#section-14-"], .implementation-hints a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  white-space: nowrap;
+}
+.diagram-guide:has(> [id^="section-11-"]) li a[href^="#section-14-"] {
+  display: block;
+  width: fit-content;
+  margin-top: 1mm;
+  font-size: 9.5pt;
+  font-weight: 700;
+}
+.implementation-hints { line-height: 1.55; }
+.implementation-hints h3 { margin: 0 0 3mm; }
+.implementation-hints h4 { margin: 3.5mm 0 2mm; }
+.implementation-hints :is(p,ol,table) { margin-block: 2.5mm; }
+.implementation-hints :is(th,td) { padding-block: 1mm; }
 /* クラス図の多重度が関連名やクラスの枠に重ならないようにする。 */
 .mermaid .edgeTerminals foreignObject { overflow: visible; transform: translateY(-17px); font: bold 16px "Noto Sans JP", sans-serif; }

@@ -60,8 +60,6 @@
   - [9.5 UC005: 社員情報を変更する](#section-9-5)
   - [9.6 UC006: 社員情報を削除する](#section-9-6)
   - [9.7 全体クラス図](#section-9-7)
-  - [9.8 未入力を判定する（isBlank）](#section-9-8)
-  - [9.9 画面に表示せずに値を渡す（hidden）](#section-9-9)
 - [10. URLマッピング一覧（インターフェース仕様）](#section-10)
 - [11. シーケンス図（設計レベル）](#section-11)
   - [11.1 UC001: 社員一覧を表示する](#section-11-1)
@@ -74,9 +72,15 @@
   - [12.1 Repository テストケース（任意） (EmployeeRepository)](#section-12-1)
   - [12.2 Controller テストケース（任意） (EmployeeController)](#section-12-2)
 - [13. 共通メッセージ一覧](#section-13)
-- [14. 発展課題（任意）](#section-14)
-  - [14.1 二重ポスト（ダブルサブミット）対策](#section-14-1)
-  - [14.2 社員一覧の並び替え（ソート）](#section-14-2)
+- [14. 実装に必要なヒント・例文](#section-14)
+  - [14.1 実装するクラスを探す](#section-14-1)
+  - [14.2 社員や部署を1件取得する（findById）](#section-14-2)
+  - [14.3 入力値をフォームで受け取る（EmployeeForm）](#section-14-3)
+  - [14.4 未入力を判定する（isBlank）](#section-14-4)
+  - [14.5 画面に表示せずに値を渡す（hidden）](#section-14-5)
+- [15. 発展課題（任意）](#section-15)
+  - [15.1 二重ポスト（ダブルサブミット）対策](#section-15-1)
+  - [15.2 社員一覧の並び替え（ソート）](#section-15-2)
 
 </div>
 
@@ -375,7 +379,7 @@
 
 - 入力方式（ラジオボタン／プルダウン）で値が制限される項目への**値域外・改ざん送信**（例：性別＝3、存在しない部署番号の送信）
 - **URL を直接操作した不正アクセス**（例：存在しない社員番号への直接遷移）
-- 完了画面の更新による**二重送信**（※二重ポストは 14章の発展課題で扱う）
+- 完了画面の更新による**二重送信**（[15.1 二重ポスト対策](#section-15-1)で扱う）
 
 <div style="page-break-before: always;"></div>
 
@@ -1983,7 +1987,7 @@ classDiagram
     Employee --> Department : 関連(ManyToOne)
 ```
 
-1. **EmployeeController が検索方法を選ぶ** 初回は `showSearch` が②から部署一覧を受け取り、`Model` に `departments` として入れ、`"search"` を返す。社員番号は `searchByEmpNo`、社員名は `searchByEmpName`、部署名は `searchByDeptNo` が受け取る。未入力なら部署一覧とメッセージを用意して検索画面に戻す（9.8節）。
+1. **EmployeeController が検索方法を選ぶ** 初回は `showSearch` が②から部署一覧を受け取り、`Model` に `departments` として入れ、`"search"` を返す。社員番号は `searchByEmpNo`、社員名は `searchByEmpName`、部署名は `searchByDeptNo` が受け取る。未入力なら部署一覧とメッセージを用意して検索画面に戻す（[14.4節の判定方法](#section-14-4)）。
 2. **部署の選択肢をそろえる** `DepartmentService` の `findAll()` を実装するのが `DepartmentServiceImpl` である。`DepartmentRepository` から取得した全部署を `List<Department>` として返す。
 3. **EmployeeService が社員を探す** `EmployeeServiceImpl` に3つの処理を書く。`findById` は社員番号から1人を、`findByEmpName` は氏か名に文字を含む社員を、`findByDeptNo` は同じ部署番号の社員を探す。
 4. **EmployeeRepository に検索条件を伝える** 社員番号には継承した `findById` を使い、③で `orElse(null)` を付ける。社員名には `findByLastNameContainingOrFirstNameContaining` を定義し、氏と名の両方の引数に同じ文字を渡す。部署名検索には部署番号を受ける `findByDeptNo` を定義する。
@@ -2070,7 +2074,7 @@ classDiagram
 ```
 
 1. **登録の4つの操作を受け取る** `showInputPage` が登録画面を開く。`confirmRegistration` は入力を検査して確認画面を返す。「修正する」は `backToInputPage` で入力に戻り、「登録確定」は `saveEmployee` で保存する。
-2. **EmployeeForm に入力値をまとめる** 氏・名・カナ・パスワード・性別・部署番号を受け取る。登録時の社員番号 `empNo` は未採番なので `null` のままにする。入力規則は5.8節、パスワードの判定は9.8節を参照する。
+2. **EmployeeForm に入力値をまとめる** 氏・名・カナ・パスワード・性別・部署番号を受け取る。登録時の社員番号 `empNo` は未採番なので `null` のままにする。入力規則は5.8節、パスワードの判定は[14.4節の例](#section-14-4-2)を参照する。
 3. **部署の一覧と1件を使い分ける** `DepartmentServiceImpl` が `DepartmentRepository` に問い合わせる。入力画面では `findAll()` で全部署を、確認画面では `findById(100)` で人事部1件を取得する。戻り値はそれぞれ `List<Department>` と `Department` である。
 4. **保存用の社員情報を作る** `EmployeeService` の `save(EmployeeForm)` を実装する。`EmployeeServiceImpl` でフォームの各項目を新しい `Employee` に写して⑤へ渡す。
 5. **社員を1人追加する** `EmployeeRepository` の `save` は `Employee` を受け取る。新しい行を追加すると、社員番号が付いた社員情報が戻る。④の戻り値もこの社員情報になる。
@@ -2159,7 +2163,7 @@ classDiagram
 ```
 
 1. **変更の4つの操作を受け取る** `changeInput` が変更画面を開く。`changeConfirm` は入力を検査して確認画面を返す。「修正する」は `backToChangeInput` で入力に戻り、「変更確定」は `changeEmployee` で更新する。
-2. **同じ社員を変更する** `EmployeeForm` の `empNo` に社員番号 `10002` を入れる。「確認画面へ」と「変更確定」では `hidden` で送り、「修正する」ではURLの一部として送る（9.9節）。
+2. **同じ社員を変更する** `EmployeeForm` の `empNo` に社員番号 `10002` を入れる。「確認画面へ」と「変更確定」では `hidden` で送り、「修正する」ではURLの一部として送る（[14.5節の送信項目](#section-14-5-1)）。
 3. **部署番号から異動先を表示する** `DepartmentService` の `findAll()` で候補を用意する。選び直した後は `findById(100)` を使い、`DepartmentServiceImpl` が `DepartmentRepository` から人事部を取得する。
 4. **同じ社員の情報を読み、更新する** `EmployeeService` の `findById(10002)` は現在の社員情報を返す。確定時の `update(EmployeeForm)` は、社員番号も含めてフォームの値を `Employee` に写し、更新後の社員情報を返す。
 5. **EmployeeRepository に保存する** `EmployeeServiceImpl` は登録時と同じ `save(Employee)` を呼ぶ。ここではすでに存在する社員番号を渡すため、その社員の行が更新される。
@@ -2230,7 +2234,7 @@ classDiagram
 
 ### 9.7 全体クラス図
 
-9.1〜9.6節で使ったクラスを1枚にまとめた。`EmployeeController` の `index()` はトップページの名前 `"index"` を返す。ここから操作を1つ選び、対応するメソッドと依頼先を探そう。
+9.1〜9.6節で使ったクラスを1枚にまとめた。`EmployeeController` の `index()` はトップページの名前 `"index"` を返す。ここから操作を1つ選び、対応するメソッドと依頼先を探そう。　[全体図の読み方は14.1節へ](#section-14-1)
 
 ```mermaid
 classDiagram
@@ -2358,128 +2362,6 @@ classDiagram
 
 <div style="page-break-before: always;"></div>
 
-#### 全体図の読み方　実装するクラスを探す
-
-図の線はクラス同士の関係を示す。部署名検索の実行順は11.3節で確認しよう。
-
-| 図の表記 | どこに何を書くか |
-| --- | --- |
-| **依存（DI）** | `EmployeeController` は `EmployeeService` を通して検索を依頼する。必要な実装をSpringがコンストラクターに渡す仕組みをDI（依存性の注入）と呼ぶ。 |
-| **実現** | `EmployeeService` に `findByDeptNo(Integer)` を宣言し、`EmployeeServiceImpl` にその処理を書く。全体図では、実装クラスのメソッドはインターフェース側にまとめて示している。 |
-| **操作** | `EmployeeRepository` が `Employee` を読み書きする。`findByDeptNo(100)` で人事部の社員を取り出す。部署を選ぶための一覧は `DepartmentRepository` から取得する。 |
-| **参照** | `EmployeeController` は、登録・変更のときに `EmployeeForm` から入力値を読み取る。画面入力用のクラスには部署番号を持たせる。 |
-| **関連** | `Employee` の `department` は所属先の `Department` を指す。社員から部署名をたどれるので、一覧に社員の氏名と所属部署名を並べられる。 |
-
-#### 1件検索の findById　見つからなければ null を返す
-
-| 実装クラス | 戻り値の型 | メソッド内に書く処理 |
-| --- | --- | --- |
-| `EmployeeServiceImpl` | `Employee` | `return employeeRepository.findById(empNo).orElse(null);` |
-| `DepartmentServiceImpl` | `Department` | `return departmentRepository.findById(deptNo).orElse(null);` |
-
-#### 同じ入力画面を開くとき、どの値を表示するか
-
-『Spring Boot 入門』53～54、151ページのフォームの例を使う。引数の `EmployeeForm employeeForm` で入力値をまとめて受け取る。`Model model` は、部署一覧などを画面へ渡すために使う。
-
-| 押したボタン | HTTP | メソッド | 入力欄に表示する値 |
-| --- | --- | --- | --- |
-| 新規登録 | GET | `showInputPage` | 空欄から入力を始める。 |
-| 登録確認の「修正する」 | POST | `backToInputPage` | 入力した氏名や部署を表示する。 |
-| 情報を変更する | GET | `changeInput` | 社員番号で検索した値を写す。 |
-| 変更確認の「修正する」 | POST | `backToChangeInput` | 変更後の値を表示する。 |
-
-> **入力チェック**　「確認画面へ」を押すと `@Valid` で入力を検査する（同書151～152ページ）。引数は `@Valid EmployeeForm employeeForm`、`BindingResult bindingResult` の順に並べる。
-
-<div style="page-break-before: always;"></div>
-
-<a id="section-9-8"></a>
-
-### 9.8 未入力を判定する（isBlank）
-
-#### 社員名検索　空白だけなら検索画面に戻す
-
-この演習ではJavaの `String` クラスの `isBlank()` を使う。`EmployeeController` の `searchByEmpName` で、`findByEmpName` を呼ぶ前に次の判定を入れる。
-
-```
-if (keyword == null || keyword.isBlank()) {
-    model.addAttribute("message", "社員名を入力してください。");
-    model.addAttribute("departments", departmentService.findAll());
-    return "search";
-}
-```
-
-1. **値が届いたか調べる。** `||` は「または」を表す。左側が `true` なら右側は実行されない。`null` を先に調べると、値がないときに `isBlank()` を呼ばずに済む。
-2. **検索できる文字があるか調べる。** `isBlank()` は空文字や半角・全角の空白だけのときに `true` を返す。`isEmpty()` では空白だけの文字列を見逃す。
-3. **未入力ならその場で戻る。** メッセージ（V014）と、プルダウンを作り直すための部署一覧を渡す。`return` で処理が終わるため、社員の検索は実行されない。
-
-`Integer` 型の社員番号 `empNo`（V013）と部署番号 `deptNo`（V015）は `== null` で未入力を判定する。
-
-#### 登録・変更　パスワードのエラーを出し分ける
-
-`@Valid` で `EmployeeForm` の必須（`@NotBlank`）と文字数（`@Size`、4～16文字）を検査する。`confirmRegistration` と `changeConfirm` の `if (bindingResult.hasErrors())` 内に次の処理を入れる。
-
-```
-String password = employeeForm.getPassword();
-if (password == null || password.isBlank()) {
-    model.addAttribute("passwordBlank", true);
-}
-```
-
-`input.html` と `change.html` では、`th:if="${passwordBlank}"` で必須エラーだけを表示する。文字数エラーを含む通常の `th:errors` には `th:unless="${passwordBlank}"` を付け、メッセージが重なるのを防ぐ。
-
-| 試す入力 | 期待する動き |
-| --- | --- |
-| 社員名に全角空白だけ | V014が表示され、部署も選び直せる。 |
-| 社員名に「 中田 」 | 前後の空白も含めて検索する。`isBlank()` は文字を取り除かない。 |
-| パスワードが空欄、または空白だけ | 必須エラー（V009）だけを表示する。 |
-| パスワードが `abc` | 文字数エラー（V010）だけを表示する。 |
-
-<div style="page-break-before: always;"></div>
-
-<a id="section-9-9"></a>
-
-### 9.9 画面に表示せずに値を渡す（hidden）
-
-#### 「修正する」で氏の欄に「山田」を表示する例
-
-`type="hidden"` は画面に入力欄を出さずに値を送る。`input_confirm.html` と `change_confirm.html` の「修正する」用のフォームで、`name` を `EmployeeForm` の項目名に合わせる。
-
-```
-<input type="hidden" name="lastName" th:value="${employeeForm.lastName}">
-```
-
-1. **確認画面を作る。** `th:value` がフォームから氏を取り出し、`value="山田"` になる。
-2. **「修正する」を押す。** Springが送られた「山田」を `EmployeeForm` の `lastName` に入れる。
-3. **登録・変更画面に戻る。** `th:field="*{lastName}"` で氏の欄に「山田」が表示される。
-
-#### ボタンごとに送る項目を決める
-
-「修正する」と「確定」にそれぞれ `form` を作り、`method="post"` を指定する。押したボタンと同じフォームの項目だけが送られる。
-
-修正用の6項目は `lastName`、`firstName`、`lastKana`、`firstKana`、`gender`、`deptNo`。
-
-| 画面とボタン | 送信先 | hidden にする項目 |
-| --- | --- | --- |
-| 登録「確認画面へ」 | `POST /inputConfirm` | なし。入力欄の値を送る。 |
-| 変更「確認画面へ」 | `POST /changeConfirm` | `empNo`。ほかは入力欄から送る。 |
-| 登録確認「修正する」 | `POST /input` | 上の6項目。 |
-| 変更確認「修正する」 | `POST /changeInput/{empNo}` | 上の6項目。社員番号はURLに入れる。 |
-| 登録確認「登録確定」 | `POST /saveEmployee` | 6項目と `password`。 |
-| 変更確認「変更確定」 | `POST /changeEmployee` | 6項目と `password`、`empNo`。 |
-| 削除確認「削除確定」 | `POST /deleteEmployee` | 削除する社員の `empNo`。 |
-
-`th:text` で表示した社員番号は送信されない。`change.html` と変更確定用のフォームで `th:object="${employeeForm}"` を指定し、次の1行を入れる。中田 結衣なら `empNo=10002` が届く。
-
-```
-<input type="hidden" th:field="*{empNo}">
-```
-
-削除確認では `<input type="hidden" name="empNo" th:value="${employee.empNo}">` と書く。
-
-> **動作確認**　2つのタブで別々の氏を入力し、「修正する」でそれぞれの氏が戻るか試す。`hidden` の値はブラウザで閲覧・変更できる。パスワードは演習専用のものを使う。
-
-<div style="page-break-before: always;"></div>
-
 ---
 
 <a id="section-10"></a>
@@ -2537,7 +2419,7 @@ if (password == null || password.isBlank()) {
 
 #### 操作別の早見表
 
-**正常系のみ**の図で処理の順序を追い、次のページの**エラーチェックあり**の図で、同じ操作の分岐と戻り先を確かめる。図の丸数字は右側の解説に対応する。表の「―」は、1ページで説明する操作を示す。
+**正常系のみ**の図で処理の順序を追い、次のページの**エラーチェックあり**の図で、同じ操作の分岐と戻り先を確かめる。表の「―」は、1ページで説明する操作を示す。図の丸数字は右側の解説に対応する。解説の「ヒント」を押すと、[第14章の実装例](#section-14)に移動できる。
 
 | 操作 | 正常系のみ | エラーチェックあり |
 | --- | --- | --- |
@@ -2591,7 +2473,7 @@ sequenceDiagram
 ```
 
 1. **操作を受け取る** ブラウザがURLにGETでアクセスすると、Springが対応する `showEmployeeList` を呼ぶ。Controllerはこのリクエストの受付と、次に表示する画面の選択を担当する。
-2. **全社員を読み出す** ControllerがServiceに一覧を依頼し、Serviceはデータベースへの読み書きを担当するRepositoryを呼ぶ。`findAll()` は全件を取得するメソッドで、結果は社員をまとめたリストになる。
+2. **全社員を読み出す** ControllerがServiceに一覧を依頼し、Serviceはデータベースへの読み書きを担当するRepositoryを呼ぶ。`findAll()` は全件を取得するメソッドで、結果は社員をまとめたリストになる。 [ヒント 14.1　社員一覧を取得するクラス](#section-14-1-1)
 3. **画面に渡すデータに名前を付ける** `Model` は今回の画面表示に使うデータの受け渡し先。`addAttribute` で、社員のリストを `employees` という名前で取り出せるようにする。
 4. **一覧を組み立てる** Thymeleafは `employee_list.html` で `employees` を1人ずつ取り出す。各行の氏名リンクには、その社員の番号を埋め込む。
 
@@ -2625,7 +2507,7 @@ sequenceDiagram
 ```
 
 1. **URLから社員番号を受け取る** 第10章の `/detail/{empNo}` にある `{empNo}` の部分に `10002` が入る。`showDetail` は `@PathVariable` でこの番号を受け取る。
-2. **1人分を取得する** `EmployeeServiceImpl` は `findById(empNo).orElse(null)` で社員を取り出す。戻り値の型は `Employee` である。ここでは社員番号 `10002` の中田 結衣が見つかる。
+2. **1人分を取得する** `EmployeeServiceImpl` は `findById(empNo).orElse(null)` で社員を取り出す。戻り値の型は `Employee` である。ここでは社員番号 `10002` の中田 結衣が見つかる。 [ヒント 14.2　社員を1人取得する例](#section-14-2)
 3. **1人分のデータを渡す** 一覧では複数形の `employees` を使った。詳細では社員1人を単数形の `employee` という名前で渡す。
 4. **同じ社員の次の操作につなぐ** `employee_detail.html` は氏名や部署を表示する。「情報を変更する」と「削除する」のリンクにも、この社員の番号を使う。
 
@@ -2663,7 +2545,7 @@ sequenceDiagram
 ```
 
 1. **検索の準備を始める** `GET /search` は `showSearch` が受け取る。まだ検索条件は送られていないので、社員の検索処理は呼ばない。
-2. **選択肢の元データを読む** 部署を扱うServiceとRepositoryの `findAll()` を順に呼ぶ。戻り値には「100と人事部」「400と総務部」のように、番号と名前の両方が入る。
+2. **選択肢の元データを読む** 部署を扱うServiceとRepositoryの `findAll()` を順に呼ぶ。戻り値には「100と人事部」「400と総務部」のように、番号と名前の両方が入る。 [ヒント 14.1　部署一覧を取得するクラス](#section-14-1-1)
 3. **検索画面に一覧を渡す** 部署一覧を `departments` としてModelに入れる。`return "search"` により、Thymeleafが `search.html` を使って画面を作る。
 4. **表示する名前と送信する値を決める** `th:each` で部署を1件ずつ取り出す。`th:text` は画面に見える部署名、`th:value` は送信する部署番号になる。人事部を選ぶと、部署名検索で `deptNo=100` が送られる。
 
@@ -2693,7 +2575,7 @@ sequenceDiagram
 ```
 
 1. **社員番号を送る** 「社員番号で検索」に `10002` と入力して「検索」を押す。送信するリクエストは `GET /selectByEmpNo?empNo=10002` になる。
-2. **社員を1人取得する** `EmployeeServiceImpl` が `findById(empNo).orElse(null)` で中田 結衣の `Employee` を取り出す。社員番号で特定できるため1人分の情報が返る。
+2. **社員を1人取得する** `EmployeeServiceImpl` が `findById(empNo).orElse(null)` で中田 結衣の `Employee` を取り出す。社員番号で特定できるため1人分の情報が返る。 [ヒント 14.2　findById の戻り値](#section-14-2)
 3. **詳細画面へ渡す** 11.2節と同じ `employee` という名前で社員1人分の情報を `Model` に入れる。
 4. **取得済みの情報を使う** `employee_detail.html` を使ってそのまま詳細を表示する。ここで `GET /detail/10002` を送り直す必要はない。
 
@@ -2739,9 +2621,9 @@ sequenceDiagram
     end
 ```
 
-1. **検索前に未入力を検出する** `empNo == null` なら、`message` に「社員番号を入力してください。」（V013）を入れる。別の欄に値があっても、社員の検索は呼ばない。
+1. **検索前に未入力を検出する** `empNo == null` なら、`message` に「社員番号を入力してください。」（V013）を入れる。別の欄に値があっても、社員の検索は呼ばない。 [ヒント 14.4　社員番号の未入力判定](#section-14-4)
 2. **入力画面を作り直す** `search` を返す前に、部署一覧を再取得して `departments` に入れる。検索画面全体を表示するため、社員番号の入力を促すときも部署の選択肢が必要になる。
-3. **検索後に該当者がいない場合** `findById(empNo).orElse(null)` の結果が `null` なら、空のリストを `employees` として渡す。`search_result.html` がE001を表示する。
+3. **検索後に該当者がいない場合** `findById(empNo).orElse(null)` の結果が `null` なら、空のリストを `employees` として渡す。`search_result.html` がE001を表示する。 [ヒント 14.2　社員が見つからない場合](#section-14-2-1)
 
 <a id="section-11-3-3"></a>
 
@@ -2768,7 +2650,7 @@ sequenceDiagram
 ```
 
 1. **社員名の一部を受け取る** 「氏名で検索」の「検索」を押すと、入力した「田」が `keyword` として届く。検索に使う文字数に上限はない。
-2. **氏と名を同時に検索する** `Containing` は「含む」、`Or` は「または」を表す。Repositoryの第1引数は氏、第2引数は名を調べるので、同じ「田」を2回渡す。
+2. **氏と名を同時に検索する** `Containing` は「含む」、`Or` は「または」を表す。Repositoryの第1引数は氏、第2引数は名を調べるので、同じ「田」を2回渡す。 [ヒント 14.1　社員名検索の依頼先](#section-14-1-1)
 3. **結果をリストで渡す** 「中田」のように氏に「田」を含む社員や、名に「田」を含む社員をまとめて `employees` として渡す。
 4. **一覧から詳細へ進む** `search_result.html` は、該当者が1人でも一覧を表示する。氏名を押すと11.2節の詳細表示へ進む。
 
@@ -2812,8 +2694,8 @@ sequenceDiagram
     end
 ```
 
-1. **空白だけの氏名を検出する** `keyword == null` を先に調べ、値があれば `isBlank()` を使う。未入力なら「社員名を入力してください。」（V014）を設定し、社員の検索を呼ばない。
-2. **再入力できる状態にする** `findAll()` で部署一覧を取り直し、`departments` に設定して `search` を返す。入力チェックのコードは9.8節で確認できる。
+1. **空白だけの氏名を検出する** `keyword == null` を先に調べ、値があれば `isBlank()` を使う。未入力なら「社員名を入力してください。」（V014）を設定し、社員の検索を呼ばない。 [ヒント 14.4　isBlank の使い方](#section-14-4-1)
+2. **再入力できる状態にする** `findAll()` で部署一覧を取り直し、`departments` に設定して `search` を返す。
 3. **検索後に0件と分かる場合** 文字があれば、前後の空白も含めて検索する。`employees` が空なら `search_result.html` がE001を表示する。V014は表示しない。
 
 <a id="section-11-3-4"></a>
@@ -2841,7 +2723,7 @@ sequenceDiagram
 ```
 
 1. **部署番号を送る** 人事部の選択肢には `th:value` で `100` が設定されている。「検索」を押すと `GET /selectByDeptNo?deptNo=100` を送る。
-2. **その部署の社員を探す** ここで呼ぶのは社員を扱うServiceとRepositoryである。`findByDeptNo(100)` で部署番号が100の社員をまとめて取得する。
+2. **その部署の社員を探す** ここで呼ぶのは社員を扱うServiceとRepositoryである。`findByDeptNo(100)` で部署番号が100の社員をまとめて取得する。 [ヒント 14.1　部署名検索の依頼先](#section-14-1-1)
 3. **社員のリストを渡す** 画面に並べるのは人事部に所属する社員である。社員名検索と同じ `employees` という名前で `Model` に入れる。
 4. **共通の結果画面を使う** `search_result.html` で社員の一覧を表示する。氏名を押すと、その人の詳細画面が開く。
 
@@ -2885,7 +2767,7 @@ sequenceDiagram
     end
 ```
 
-1. **部署の未選択を検出する** プルダウンの先頭の選択肢は値が空で、`deptNo` は `null` になる。「部署を選択してください。」（V015）を設定し、社員の検索を呼ばない。
+1. **部署の未選択を検出する** プルダウンの先頭の選択肢は値が空で、`deptNo` は `null` になる。「部署を選択してください。」（V015）を設定し、社員の検索を呼ばない。 [ヒント 14.4　部署の未選択判定](#section-14-4)
 2. **候補を表示し直す** 部署を扱うServiceの `findAll()` で選択肢をそろえ、`departments` に入れて `search` を返す。ここで社員の一覧を取得する必要はない。
 3. **所属社員が0人の場合** 部署を選択済みなら社員を検索する。結果の `employees` が空でも `search_result` を返し、画面側でE001を表示する。
 
@@ -2921,7 +2803,7 @@ sequenceDiagram
 ```
 
 1. **登録画面を開く** 「新規登録」を押すと `GET /input` が届き、`showInputPage` が呼ばれる。社員情報はこれから入力する。
-2. **入力欄を空にする** メソッドの引数に `EmployeeForm employeeForm` と書くと、Springがフォームを用意する。氏名も部署番号もまだ入っていない。
+2. **入力欄を空にする** メソッドの引数に `EmployeeForm employeeForm` と書くと、Springがフォームを用意する。氏名も部署番号もまだ入っていない。 [ヒント 14.3　空のフォームを用意する例](#section-14-3)
 3. **部署の選択肢を用意する** 新入社員の所属部署はこれから決める。`findAll()` で全部署を取得し、`departments` という名前で画面に渡す。
 4. **フォームと入力欄を結び付ける** `input.html` では `th:object` でフォームを指定し、`th:field` で氏の欄と `lastName` などを対応させる。ここではまだ社員を保存しない。
 
@@ -2951,8 +2833,8 @@ sequenceDiagram
 ```
 
 1. **入力をフォームにまとめる** 「確認画面へ」を押すと、Springが氏名、カナ、パスワード、性別、部署番号を `EmployeeForm` に入れる。
-2. **検査結果を確かめる** Springが `@Valid` で入力を調べ、結果を `BindingResult` に入れる。`bindingResult.hasErrors()` が `false` なので確認画面へ進む。
-3. **部署名を取得する** `deptNo=100` を使い、`findById(deptNo).orElse(null)` で `Department` を取得する。確認画面には人事部と表示できる。
+2. **検査結果を確かめる** Springが `@Valid` で入力を調べ、結果を `BindingResult` に入れる。`bindingResult.hasErrors()` が `false` なので確認画面へ進む。 [ヒント 14.3　入力チェックの引数の順序](#section-14-3-1)
+3. **部署名を取得する** `deptNo=100` を使い、`findById(deptNo).orElse(null)` で `Department` を取得する。確認画面には人事部と表示できる。 [ヒント 14.2　部署を1件取得する例](#section-14-2)
 4. **部署名を画面へ渡す** 取得した部署を `Model` に `department` という名前で入れる。画面は `${department.deptName}` から「人事部」を取り出せる。
 5. **保存前に内容を見せる** 氏名と部署名を表示し、パスワードは伏せ字にする。社員テーブルに追加するのは「登録確定」を押したときである。
 
@@ -2993,8 +2875,8 @@ sequenceDiagram
     end
 ```
 
-1. **入力エラーの有無を調べる** 氏が空欄なら `@Valid` による検査で `BindingResult` に必須エラー（V001）が入る。`hasErrors()` が `true` になり、確認画面には進まない。
-2. **パスワードのエラーを重ねない** 空欄や空白だけなら `passwordBlank` を設定し、V009だけを表示する。入力済みで長さが4～16文字を外れた場合はV010を表示する（9.8節）。
+1. **入力エラーの有無を調べる** 氏が空欄なら `@Valid` による検査で `BindingResult` に必須エラー（V001）が入る。`hasErrors()` が `true` になり、確認画面には進まない。 [ヒント 14.3　検査結果を受け取る例](#section-14-3-1)
+2. **パスワードのエラーを重ねない** 空欄や空白だけなら `passwordBlank` を設定し、V009だけを表示する。入力済みで長さが4～16文字を外れた場合はV010を表示する。 [ヒント 14.4　パスワードの判定例](#section-14-4-2)
 3. **選択肢を用意し直す** 部署が未選択ならV012も表示する。登録画面で選び直せるように、部署一覧を `departments` に入れる。
 4. **登録画面へ戻す** `input` を返し、氏の欄のそばに「氏は必須項目です」と表示する。パスワード以外の入力値を残し、修正してからもう一度「確認画面へ」を押してもらう。
 
@@ -3023,8 +2905,8 @@ sequenceDiagram
     Note over View,Ctrl: 人事部を選択<br/>パスワード欄は空
 ```
 
-1. **このタブの入力値を送る** 「修正する」用のフォームにある `hidden` から、氏・名・氏カナ・名カナ・性別・部署番号を送る。パスワードは送らない。
-2. **フォームで受け取る** Springは `name="lastName"` の値を `EmployeeForm` の `lastName` に入れる。`employeeForm.getLastName()` で「山田」を取り出せる。
+1. **このタブの入力値を送る** 「修正する」用のフォームにある `hidden` から、氏・名・氏カナ・名カナ・性別・部署番号を送る。パスワードは送らない。 [ヒント 14.5　修正用の hidden の書き方](#section-14-5)
+2. **フォームで受け取る** Springは `name="lastName"` の値を `EmployeeForm` の `lastName` に入れる。`employeeForm.getLastName()` で「山田」を取り出せる。 [ヒント 14.3　入力値を受け取る例](#section-14-3)
 3. **部署の選択肢を作る** 所属部署について届くのは部署番号 `100` だけ。ほかの部署に選び直せるように、`findAll()` で全部署を取得する。
 4. **入力を続ける** `input.html` に氏「山田」と部署「人事部」が表示される。パスワードを入れ直し、「確認画面へ」を押すと、登録 2 に進む。
 
@@ -3065,9 +2947,9 @@ sequenceDiagram
     end
 ```
 
-1. **戻った直後はエラーを出さない** `backToInputPage` は入力をやり直すための処理なので、`@Valid` を付けない。パスワード欄が空でも、この時点ではメッセージを出さない。
+1. **戻った直後はエラーを出さない** `backToInputPage` は入力をやり直すための処理なので、`@Valid` を付けない。パスワード欄が空でも、この時点ではメッセージを出さない。 [ヒント 14.3　入力を検査するタイミング](#section-14-3-1)
 2. **もう一度確認するときに検査する** 次のリクエストは `confirmRegistration` が受け取る。ここで `@Valid` が働き、パスワードが空欄なら `hasErrors()` が `true` になる。
-3. **必須のメッセージだけを出す** `passwordBlank` を `true` にする。文字数のメッセージは重ねず、「パスワードは必須項目です」（V009）を表示する。
+3. **必須のメッセージだけを出す** `passwordBlank` を `true` にする。文字数のメッセージは重ねず、「パスワードは必須項目です」（V009）を表示する。 [ヒント 14.4　必須エラーだけを出す例](#section-14-4-2)
 4. **同じ画面で入力し直す** 部署一覧を取り直して `input` を返し、氏の「山田」や選んだ人事部を残す。パスワードを入力し直すまで登録には進めない。
 
 <a id="section-11-4-4"></a>
@@ -3095,7 +2977,7 @@ sequenceDiagram
     Note over View,Ctrl: 「登録が完了しました」を表示
 ```
 
-1. **保存する値を送る** 確認画面には「修正する」と「登録確定」の2つのフォームがある。確定用フォームは非表示欄（`hidden`）にある入力値を、パスワードも含めてPOSTの本文で送る。
+1. **保存する値を送る** 確認画面には「修正する」と「登録確定」の2つのフォームがある。確定用フォームは非表示欄（`hidden`）にある入力値を、パスワードも含めてPOSTの本文で送る。 [ヒント 14.5　登録確定で送る項目](#section-14-5-1)
 2. **保存する形に変換する** Serviceは `EmployeeForm` の各項目を、社員テーブルの1行に対応する `Employee` にコピーする。この時点ではJavaのオブジェクトを作っただけである。
 3. **新しい社員番号を受け取る** 新規登録の `empNo` は `null` である。Repositoryの `save` で行を追加すると、データベースが社員番号を採番する。戻り値にはその番号が入る。
 4. **採番された社員を画面に渡す** `save` が返した `Employee` を `employee` という名前で `Model` に入れる。入力時には分からなかった社員番号も、この時点で決まっている。
@@ -3138,10 +3020,10 @@ sequenceDiagram
 ```
 
 1. **誰を変更するか決める** 社員詳細で「情報を変更する」を押す。`changeInput` はURLの `10002` を `@PathVariable` で受け取り、社員番号 `empNo` として使う。
-2. **現在の情報を読み出す** 社員を扱うServiceに `10002` を渡す。取得した社員情報には、氏名のほかに現在の部署番号 `400` が入っている。
-3. **編集用のフォームに値を写す** Springが用意した `EmployeeForm` に、社員番号、氏名、カナ、性別、部署番号を写す。パスワード欄は空から始めるので、登録済みのパスワードは写さない。
+2. **現在の情報を読み出す** 社員を扱うServiceに `10002` を渡す。取得した社員情報には、氏名のほかに現在の部署番号 `400` が入っている。 [ヒント 14.2　社員を1人取得する例](#section-14-2)
+3. **編集用のフォームに値を写す** Springが用意した `EmployeeForm` に、社員番号、氏名、カナ、性別、部署番号を写す。パスワード欄は空から始めるので、登録済みのパスワードは写さない。 [ヒント 14.3　初回に表示する値](#section-14-3)
 4. **変更先を選べるようにする** 部署を扱うServiceから全部署を取得する。社員情報だけでは、その社員が現在所属している部署しか分からないためである。
-5. **現在値を選択して表示する** `change.html` は、フォームの `deptNo` と同じ値の「総務部」を選択する。社員番号は画面に表示し、次の処理にも渡せるように非表示欄に保持する。
+5. **現在値を選択して表示する** `change.html` は、フォームの `deptNo` と同じ値の「総務部」を選択する。社員番号は画面に表示し、次の処理にも渡せるように非表示欄に保持する。 [ヒント 14.5　社員番号の引き継ぎ方](#section-14-5-2)
 
 <a id="section-11-5-2"></a>
 
@@ -3168,9 +3050,9 @@ sequenceDiagram
     Ctrl -->> View: ⑤ return "change_confirm"
 ```
 
-1. **社員番号と変更後の値を送る** `empNo` は `10002` のまま、`deptNo` は `100` になる。パスワードも入力してフォームをPOSTする。
-2. **検査結果を確かめる** Springが `@Valid` で入力を調べ、結果を `BindingResult` に入れる。`bindingResult.hasErrors()` が `false` なので確認画面へ進む。
-3. **変更先の名前を調べる** 部署番号 `100` で `Department` を取得する。変更画面で選んだ人事部の名前を表示するためである。
+1. **社員番号と変更後の値を送る** `empNo` は `10002` のまま、`deptNo` は `100` になる。パスワードも入力してフォームをPOSTする。 [ヒント 14.5　社員番号を送る例](#section-14-5-2)
+2. **検査結果を確かめる** Springが `@Valid` で入力を調べ、結果を `BindingResult` に入れる。`bindingResult.hasErrors()` が `false` なので確認画面へ進む。 [ヒント 14.3　入力チェックの引数の順序](#section-14-3-1)
+3. **変更先の名前を調べる** 部署番号 `100` で `Department` を取得する。変更画面で選んだ人事部の名前を表示するためである。 [ヒント 14.2　部署を1件取得する例](#section-14-2)
 4. **部署名を画面へ渡す** 取得した部署を `Model` に `department` という名前で入れる。画面は `${department.deptName}` から「人事部」を取り出せる。
 5. **更新前に内容を確認する** 確認画面の部署は人事部。社員情報を保存するのは「変更確定」のときなので、データベースの部署番号はまだ `400` である。
 
@@ -3211,8 +3093,8 @@ sequenceDiagram
     end
 ```
 
-1. **入力エラーの有無を調べる** `abc` は3文字なので、`@Size` で指定した最小の4文字に届かない。`BindingResult` に文字数エラー（V010）が入り、`hasErrors()` は `true` になる。
-2. **必須と文字数を区別する** `abc` が入力されているので、`passwordBlank` を設定せずにV010を表示する。空欄や空白だけの場合は `passwordBlank` を `true` にしてV009だけを表示する（9.8節）。
+1. **入力エラーの有無を調べる** `abc` は3文字なので、`@Size` で指定した最小の4文字に届かない。`BindingResult` に文字数エラー（V010）が入り、`hasErrors()` は `true` になる。 [ヒント 14.3　検査結果を受け取る例](#section-14-3-1)
+2. **必須と文字数を区別する** `abc` が入力されているので、`passwordBlank` を設定せずにV010を表示する。空欄や空白だけの場合は `passwordBlank` を `true` にしてV009だけを表示する。 [ヒント 14.4　パスワードの判定例](#section-14-4-2)
 3. **選び直した部署を残す** 部署一覧を取り直し、送信されたフォームの部署番号 `100` を使う。ここで社員を読み直すと部署が総務部に戻ってしまう。
 4. **変更画面で入力し直す** `change` を返し、該当項目にエラーを表示する。社員番号は `10002` のまま、パスワード欄は空にする。`update` は呼ばない。
 
@@ -3241,8 +3123,8 @@ sequenceDiagram
     Note over View,Ctrl: 人事部を選択<br/>パスワード欄は空
 ```
 
-1. **社員番号と入力内容を送る** 社員番号 `10002` はURLに入れる。変更後の氏名・カナ・性別・部署番号は、このタブの「修正する」用のフォームから `hidden` で送る。パスワードは送らない。
-2. **社員番号をフォームに入れる** `@PathVariable` で受け取った `10002` を `setEmpNo` で設定する。Springが受け取ったほかの6項目には、変更後の値が入っている。
+1. **社員番号と入力内容を送る** 社員番号 `10002` はURLに入れる。変更後の氏名・カナ・性別・部署番号は、このタブの「修正する」用のフォームから `hidden` で送る。パスワードは送らない。 [ヒント 14.5　修正用の hidden の書き方](#section-14-5)
+2. **社員番号をフォームに入れる** `@PathVariable` で受け取った `10002` を `setEmpNo` で設定する。Springが受け取ったほかの6項目には、変更後の値が入っている。 [ヒント 14.3　変更後の値を受け取る例](#section-14-3)
 3. **部署の選択肢を作る** `findAll()` で部署一覧を取得する。社員を読み直すと変更前の総務部に戻ってしまうので、社員の検索は行わない。
 4. **選んだ人事部を表示する** `change.html` は部署番号 `100` の人事部を選択する。パスワードを入れ直し、「確認画面へ」を押すと、変更 2 に進む。
 
@@ -3284,9 +3166,9 @@ sequenceDiagram
     end
 ```
 
-1. **戻った直後はエラーを出さない** `backToChangeInput` は入力をやり直すための処理なので、`@Valid` を付けない。パスワード欄が空でも、この時点ではメッセージを出さない。
+1. **戻った直後はエラーを出さない** `backToChangeInput` は入力をやり直すための処理なので、`@Valid` を付けない。パスワード欄が空でも、この時点ではメッセージを出さない。 [ヒント 14.3　入力を検査するタイミング](#section-14-3-1)
 2. **もう一度確認するときに検査する** 次のリクエストは `changeConfirm` が受け取る。ここで `@Valid` が働き、パスワードが空欄なら `hasErrors()` が `true` になる。
-3. **必須のメッセージだけを出す** `passwordBlank` を `true` にする。文字数のメッセージは重ねず、「パスワードは必須項目です」（V009）を表示する。
+3. **必須のメッセージだけを出す** `passwordBlank` を `true` にする。文字数のメッセージは重ねず、「パスワードは必須項目です」（V009）を表示する。 [ヒント 14.4　必須エラーだけを出す例](#section-14-4-2)
 4. **同じ画面で入力し直す** 部署一覧を取り直して `change` を返し、社員番号 `10002` と変更先の人事部を残す。パスワードを入力し直すまで更新には進めない。
 
 <a id="section-11-5-4"></a>
@@ -3314,7 +3196,7 @@ sequenceDiagram
     Note over View,Ctrl: 「変更が完了しました」を表示
 ```
 
-1. **確定した値を送る** 「変更確定」を押すと、確定用のフォームの `hidden` から、社員番号 `10002` とパスワードを含む7項目がPOSTの本文で届く。
+1. **確定した値を送る** 「変更確定」を押すと、確定用のフォームの `hidden` から、社員番号 `10002` とパスワードを含む7項目がPOSTの本文で届く。 [ヒント 14.5　変更確定で送る項目](#section-14-5-1)
 2. **更新対象を引き継ぐ** Serviceの `update` は、フォームから `Employee` にすべての入力項目を写す。社員番号 `10002` も写すので、誰の情報を変更するかが分かる。
 3. **既存の社員を更新する** この例では `10002` の行が存在するため、`save` で同じ行の部署番号が `400` から `100` に変わる。入力したパスワードも保存される。社員番号は変わらない。
 4. **更新した社員を画面に渡す** `update` が返した `Employee` を `employee` という名前で `Model` に入れる。この社員の部署番号は人事部の `100` になっている。
@@ -3350,9 +3232,9 @@ sequenceDiagram
 ```
 
 1. **社員番号を受け取る** 詳細画面の「削除する」を押すと、URLの `{empNo}` の位置に対象の番号が入る。`deleteConfirm` はこの番号を受け取る。
-2. **対象を読み出す** 社員番号で `findById` を呼ぶ。Serviceは対象の `Employee` を返す。ここでは社員情報を読み出すだけである。
+2. **対象を読み出す** 社員番号で `findById` を呼ぶ。Serviceは対象の `Employee` を返す。ここでは社員情報を読み出すだけである。 [ヒント 14.2　社員を1人取得する例](#section-14-2)
 3. **確認用の情報を渡す** 社員1人分の情報を `employee` として `Model` に入れる。確認画面では社員番号、氏名、所属部署などを表示する。
-4. **次の操作に番号を引き継ぐ** `delete_confirm.html` は社員番号を表示し、同じ番号を `hidden` にも入れる。これで「削除確定」を押したときに同じ番号を送れる。
+4. **次の操作に番号を引き継ぐ** `delete_confirm.html` は社員番号を表示し、同じ番号を `hidden` にも入れる。これで「削除確定」を押したときに同じ番号を送れる。 [ヒント 14.5　削除用の hidden の書き方](#section-14-5-2)
 
 <a id="section-11-6-1-check"></a>
 
@@ -3386,7 +3268,7 @@ sequenceDiagram
     end
 ```
 
-1. **確認時に対象がいない場合** 詳細画面に情報が残っていても、検索し直した結果が `null` なら対象は存在しない。削除確認画面を表示する処理には進まない。
+1. **確認時に対象がいない場合** 詳細画面に情報が残っていても、検索し直した結果が `null` なら対象は存在しない。削除確認画面を表示する処理には進まない。 [ヒント 14.2　社員が見つからない場合](#section-14-2-2)
 2. **結果画面に空のリストを渡す** `search_result.html` は `employees` の件数を調べる。表示する社員がいないため、空のリストを渡す。
 3. **検索の0件と区別する** `message` に「指定された社員情報は存在しないため、削除できません。」（E002）を設定する。画面では通常の0件メッセージ（E001）よりこちらを優先する。
 
@@ -3417,8 +3299,8 @@ sequenceDiagram
     Note over View,Ctrl: 「削除が完了しました」を表示
 ```
 
-1. **確定した番号を送る** 「削除確定」を押すと、確認画面の `hidden` にある社員番号 `empNo` がPOSTの本文で届く。
-2. **同じ社員を再確認する** 確認と確定は別のリクエストである。確定時も `findById` で今の状態を調べ、対象の `Employee` を取得する。
+1. **確定した番号を送る** 「削除確定」を押すと、確認画面の `hidden` にある社員番号 `empNo` がPOSTの本文で届く。 [ヒント 14.5　削除用の hidden の書き方](#section-14-5-2)
+2. **同じ社員を再確認する** 確認と確定は別のリクエストである。確定時も `findById` で今の状態を調べ、対象の `Employee` を取得する。 [ヒント 14.2　削除前に社員を確認する例](#section-14-2-2)
 3. **1人分の行を削除する** ServiceからRepositoryの `deleteById(empNo)` を呼ぶ。共通機能では指定した社員の行を社員テーブルから削除する。
 4. **完了画面を返す** 削除処理を終えてから `delete_complete.html` を表示する。画面には「削除が完了しました」と表示される。
 
@@ -3459,7 +3341,7 @@ sequenceDiagram
     end
 ```
 
-1. **番号が届いたときだけ探す** `empNo == null` のときは `findById` を呼ばない。番号があっても、すでに削除されていれば検索結果は `null` になる。
+1. **番号が届いたときだけ探す** `empNo == null` のときは `findById` を呼ばない。番号があっても、すでに削除されていれば検索結果は `null` になる。 [ヒント 14.2　削除前に社員を確認する例](#section-14-2-2)
 2. **どちらの場合も削除を止める** `deleteById` は呼ばず、空の社員リストを `employees` として設定する。削除完了画面にも進まない。
 3. **削除できない理由を表示する** `message` にE002の文言を入れ、`search_result` を返す。削除確認の時点で対象がいない場合と同じメッセージになる。
 
@@ -3577,15 +3459,281 @@ sequenceDiagram
 
 ---
 
+<div class="implementation-hints">
+
 <a id="section-14"></a>
 
-## 14. 発展課題（任意）
+## 14. 実装に必要なヒント・例文
 
-本章の課題は必須ではない。基本機能（一覧・詳細・検索・登録・変更・削除）の実装とシステムテストを優先し、**時間に余裕がある場合**に取り組むこと。
+操作名のリンクを押すと、第11章の該当するシーケンス図に戻れる。
 
 <a id="section-14-1"></a>
 
-### 14.1 二重ポスト（ダブルサブミット）対策
+### 14.1 実装するクラスを探す
+
+[9.7 全体クラス図](#section-9-7)で、`EmployeeController` から線をたどる。たとえば人事部の社員を探すときは、検索を依頼するクラス、検索処理を書くクラス、データベースを読み出すクラスを順に見つける。
+
+| 図の表記 | どこに何を書くか |
+| --- | --- |
+| **依存（DI）** | `EmployeeController` は `EmployeeService` を通して検索を依頼する。必要な実装をSpringがコンストラクターに渡す仕組みをDI（依存性の注入）と呼ぶ。 |
+| **実現** | `EmployeeService` に `findByDeptNo(Integer)` を宣言し、`EmployeeServiceImpl` にその処理を書く。全体図では、実装クラスのメソッドはインターフェース側にまとめて示している。 |
+| **操作** | `EmployeeRepository` が `Employee` を読み書きする。`findByDeptNo(100)` で人事部の社員を取り出す。部署を選ぶための一覧は `DepartmentRepository` から取得する。 |
+| **参照** | `EmployeeController` は、登録・変更のときに `EmployeeForm` から入力値を読み取る。画面入力用のクラスには部署番号を持たせる。 |
+| **関連** | `Employee` の `department` は所属先の `Department` を指す。社員から部署名をたどれるので、一覧に社員の氏名と所属部署名を並べられる。 |
+
+<a id="section-14-1-1"></a>
+
+#### 一覧と検索で呼び出すメソッド
+
+画面に並べたいものが社員なら `EmployeeService`、部署の選択肢なら `DepartmentService` を使う。
+
+| シーケンス図に戻る | EmployeeController のメソッド | Service に依頼する処理 |
+| --- | --- | --- |
+| [社員一覧](#section-11-1) | `showEmployeeList` | `employeeService.findAll()` |
+| [検索画面の表示](#section-11-3-1) | `showSearch` | `departmentService.findAll()` |
+| [社員番号検索](#section-11-3-2) | `searchByEmpNo` | `employeeService.findById(empNo)` （[14.2節](#section-14-2)） |
+| [社員名検索](#section-11-3-3) | `searchByEmpName` | `employeeService.findByEmpName(keyword)` |
+| [部署名検索](#section-11-3-4) | `searchByDeptNo` | `employeeService.findByDeptNo(deptNo)` |
+
+社員名で「田」を探すときは、`EmployeeServiceImpl` から `EmployeeRepository` の `findByLastNameContainingOrFirstNameContaining` を呼び、氏と名の両方に同じ `keyword` を渡す。
+
+部署名で「人事部」を選ぶと、部署番号 `100` が届く。`EmployeeServiceImpl` から `employeeRepository.findByDeptNo(deptNo)` を呼び、人事部の社員をまとめて取得する。
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-14-2"></a>
+
+### 14.2 社員や部署を1件取得する（findById）
+
+社員番号で1人、部署番号で1部署を探す。Serviceの実装クラスで `findById` の後ろに `.orElse(null)` を付けると、該当するデータが見つからない場合は `null` が返る。
+
+| 実装クラス | 戻り値の型 | メソッド内に書く処理 |
+| --- | --- | --- |
+| `EmployeeServiceImpl` | `Employee` | `return employeeRepository.findById(empNo).orElse(null);` |
+| `DepartmentServiceImpl` | `Department` | `return departmentRepository.findById(deptNo).orElse(null);` |
+
+`EmployeeServiceImpl` では、メソッドの戻り値の型を `Employee` と書く。
+
+```
+@Override
+public Employee findById(Integer empNo) {
+    return employeeRepository.findById(empNo).orElse(null);
+}
+```
+
+社員を取得する図　[社員詳細](#section-11-2)　[社員番号検索](#section-11-3-2)　[変更の初回表示](#section-11-5-1)　[削除確認](#section-11-6-1)
+
+部署を取得する図　[登録内容の確認](#section-11-4-2)　[変更内容の確認](#section-11-5-2)
+
+<a id="section-14-2-1"></a>
+
+#### 社員番号検索で該当者がいないとき
+
+`EmployeeController` の `searchByEmpNo` で、社員番号が入力されたことを確かめた後の処理を書く。社員が見つかれば詳細画面に進む。見つからなければ空のリストを結果画面に渡す。
+
+```
+Employee employee = employeeService.findById(empNo);
+if (employee != null) {
+    model.addAttribute("employee", employee);
+    return "employee_detail";
+}
+model.addAttribute("employees", new ArrayList<Employee>());
+return "search_result";
+```
+
+[社員番号検索のエラーチェックに戻る](#section-11-3-2-check)
+
+<a id="section-14-2-2"></a>
+
+#### 削除の確認時と確定時に社員を調べる理由
+
+`deleteConfirm` で社員が見つからなければ、検索結果画面にE002を表示する。確認画面を見ている間に別の担当者が同じ社員を削除することもある。そこで、`deleteEmployee` でも削除の直前に社員を探す。
+
+```
+if (empNo == null || employeeService.findById(empNo) == null) {
+    model.addAttribute("employees", new ArrayList<Employee>());
+    model.addAttribute("message", "指定された社員情報は存在しないため、削除できません。");
+    return "search_result";
+}
+```
+
+削除の図　[確認時に対象なし](#section-11-6-1-check)　[削除確定](#section-11-6-2)　[確定時に対象なし](#section-11-6-2-check)
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-14-3"></a>
+
+### 14.3 入力値をフォームで受け取る（EmployeeForm）
+
+『Spring Boot 入門』53～54、151ページのフォームの例を使う。引数の `EmployeeForm employeeForm` で入力値をまとめて受け取る。`Model model` は、部署一覧などを画面へ渡すために使う。
+
+| 操作（図に戻る） | HTTP | メソッド | 入力欄に表示する値 |
+| --- | --- | --- | --- |
+| [新規登録](#section-11-4-1) | GET | `showInputPage` | 空欄から入力を始める。 |
+| [登録確認の「修正する」](#section-11-4-3) | POST | `backToInputPage` | 入力した氏名や部署を表示する。 |
+| [情報を変更する](#section-11-5-1) | GET | `changeInput` | 社員番号で検索した値を写す。 |
+| [変更確認の「修正する」](#section-11-5-3) | POST | `backToChangeInput` | 変更後の値を表示する。 |
+
+#### 初回表示と「修正する」で同じURLを使う例
+
+同じ `/input` でも、SpringはGETかPOSTかで呼び出すメソッドを選ぶ。
+
+```
+@GetMapping("/input")
+public String showInputPage(EmployeeForm employeeForm, Model model) {
+    model.addAttribute("departments", departmentService.findAll());
+    return "input";
+}
+
+@PostMapping("/input")
+public String backToInputPage(EmployeeForm employeeForm, Model model) {
+    model.addAttribute("departments", departmentService.findAll());
+    return "input";
+}
+```
+
+どちらも部署の選択肢を作るために `departmentService.findAll()` を呼ぶ。初回はフォームが空で、「修正する」では[確認画面の6項目](#section-14-5)が入る。変更確認画面で「修正する」を押したときは、URLの社員番号を `employeeForm.setEmpNo(empNo);` で設定する。
+
+<a id="section-14-3-1"></a>
+
+#### 「確認画面へ」を押したときに入力を検査する
+
+「修正する」で戻ったときはパスワードを再入力するため、まだ検査しない。`confirmRegistration` と `changeConfirm` では、`@Valid` を付けたフォームのすぐ後ろに `BindingResult` を置いて検査結果を受け取る（『Spring Boot 入門』151～152ページ）。
+
+```
+@Valid EmployeeForm employeeForm, BindingResult bindingResult, Model model
+```
+
+| 図に戻る | 入力チェックを通過 | 入力に誤りがある | 修正後に再確認する |
+| --- | --- | --- | --- |
+| 登録 | [登録確認へ](#section-11-4-2) | [登録画面に戻る](#section-11-4-2-check) | [パスワードが空欄](#section-11-4-3-check) |
+| 変更 | [変更確認へ](#section-11-5-2) | [変更画面に戻る](#section-11-5-2-check) | [パスワードが空欄](#section-11-5-3-check) |
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-14-4"></a>
+
+### 14.4 未入力を判定する（isBlank）
+
+検索条件の型に合わせて判定する。社員番号と部署番号は `Integer`、社員名は `String` で受け取る。
+
+| 検索の図に戻る | 未入力と判定する条件 | メッセージ |
+| --- | --- | --- |
+| [社員番号](#section-11-3-2-check) | `empNo == null` | V013　社員番号を入力してください。 |
+| [社員名](#section-11-3-3-check) | `keyword == null \|\| keyword.isBlank()` | V014　社員名を入力してください。 |
+| [部署名](#section-11-3-4-check) | `deptNo == null` | V015　部署を選択してください。 |
+
+<a id="section-14-4-1"></a>
+
+#### 社員名検索　空白だけなら検索画面に戻す
+
+[社員名検索の手順1](#section-11-3-3-check)　`EmployeeController` の `searchByEmpName` で、`findByEmpName` の前に判定する。
+
+```
+if (keyword == null || keyword.isBlank()) {
+    model.addAttribute("message", "社員名を入力してください。");
+    model.addAttribute("departments", departmentService.findAll());
+    return "search";
+}
+```
+
+1. **`null` を先に調べる。** `||` は「または」。左側が `true` なら、右側の `isBlank()` は呼ばれない。
+2. **空白だけの入力も調べる。** `String` の `isBlank()` は空文字や半角・全角の空白だけのときに `true` を返す。`isEmpty()` では空白だけの入力を見逃す。
+3. **未入力なら戻る。** V014と部署一覧を渡して `return` するので、社員の検索は実行されない。
+
+<a id="section-14-4-2"></a>
+
+#### 登録・変更　パスワードのエラーを出し分ける
+
+`@Valid` で `EmployeeForm` の必須（`@NotBlank`）と文字数（`@Size`、4～16文字）を検査する。`confirmRegistration` と `changeConfirm` の `if (bindingResult.hasErrors())` 内に次の処理を入れる。
+
+```
+String password = employeeForm.getPassword();
+if (password == null || password.isBlank()) {
+    model.addAttribute("passwordBlank", true);
+}
+```
+
+`input.html` と `change.html` では、`th:if="${passwordBlank}"` で必須エラーだけを表示する。文字数エラーを含む通常の `th:errors` には `th:unless="${passwordBlank}"` を付け、メッセージが重なるのを防ぐ。
+
+| 試す入力 | 期待する動き |
+| --- | --- |
+| 社員名に全角空白だけ | V014が表示され、部署も選び直せる。 |
+| 社員名に「　中田　」 | 前後の空白も含めて検索する。`isBlank()` は文字を取り除かない。 |
+| パスワードが空欄、または空白だけ | 必須エラー（V009）だけを表示する。 |
+| パスワードが `abc` | 文字数エラー（V010）だけを表示する。 |
+
+入力確認の図　[登録](#section-11-4-2-check)　[変更](#section-11-5-2-check)　　　修正後の再確認の図　[登録](#section-11-4-3-check)　[変更](#section-11-5-3-check)
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-14-5"></a>
+
+### 14.5 画面に表示せずに値を渡す（hidden）
+
+#### 「修正する」で氏の欄に「山田」を表示する例
+
+`type="hidden"` は画面に入力欄を出さずに値を送る。`input_confirm.html` と `change_confirm.html` の「修正する」用のフォームで、`name` を `EmployeeForm` の項目名に合わせる。
+
+```
+<input type="hidden" name="lastName" th:value="${employeeForm.lastName}">
+```
+
+1. **確認画面を作る。** `th:value` がフォームから氏を取り出し、`value="山田"` になる。
+2. **「修正する」を押す。** Springが送られた「山田」を `EmployeeForm` の `lastName` に入れる。
+3. **登録・変更画面に戻る。** `th:field="*{lastName}"` で氏の欄に「山田」が表示される。
+
+<a id="section-14-5-1"></a>
+
+#### ボタンごとに送る項目を決める
+
+「修正する」と「確定」にそれぞれ `form` を作り、`method="post"` を指定する。押したボタンと同じフォームの項目だけが送られる。
+
+修正用の6項目は `lastName`、`firstName`、`lastKana`、`firstKana`、`gender`、`deptNo`。
+
+| ボタン（図に戻る） | 送信先 | hidden にする項目 |
+| --- | --- | --- |
+| [登録「確認画面へ」](#section-11-4-2) | `POST /inputConfirm` | なし。入力欄の値を送る。 |
+| [変更「確認画面へ」](#section-11-5-2) | `POST /changeConfirm` | `empNo`。ほかは入力欄から送る。 |
+| [登録確認「修正する」](#section-11-4-3) | `POST /input` | 上の6項目。 |
+| [変更確認「修正する」](#section-11-5-3) | `POST /changeInput/{empNo}` | 上の6項目。社員番号はURLに入れる。 |
+| [登録確認「登録確定」](#section-11-4-4) | `POST /saveEmployee` | 6項目と `password`。 |
+| [変更確認「変更確定」](#section-11-5-4) | `POST /changeEmployee` | 6項目と `password`、`empNo`。 |
+| [削除確認「削除確定」](#section-11-6-2) | `POST /deleteEmployee` | 削除する社員の `empNo`。 |
+
+<a id="section-14-5-2"></a>
+
+#### 変更・削除で社員番号を渡す
+
+`th:text` だけでは番号を送れない。[変更画面](#section-11-5-1)から[変更確認](#section-11-5-2)へ進むときも「変更確定」でも、`th:object="${employeeForm}"` のフォームに次の1行を入れる。中田 結衣なら `empNo=10002` が届く。
+
+```
+<input type="hidden" th:field="*{empNo}">
+```
+
+[削除確認](#section-11-6-1)から[削除確定](#section-11-6-2)に社員番号を渡すときは、次のように書く。
+
+```
+<input type="hidden" name="empNo" th:value="${employee.empNo}">
+```
+
+> **動作確認**　2つのタブで別々の氏を入力し、「修正する」でそれぞれの氏が戻るか試す。`hidden` の値はブラウザで閲覧・変更できる。パスワードは演習専用のものを使う。
+
+</div>
+
+<div style="page-break-before: always;"></div>
+
+---
+
+<a id="section-15"></a>
+
+## 15. 発展課題（任意）
+
+本章の課題は必須ではない。基本機能（一覧・詳細・検索・登録・変更・削除）の実装とシステムテストを優先し、**時間に余裕がある場合**に取り組むこと。
+
+<a id="section-15-1"></a>
+
+### 15.1 二重ポスト（ダブルサブミット）対策
 
 #### 何が問題か
 
@@ -3604,9 +3752,9 @@ sequenceDiagram
 
 <div style="page-break-before: always;"></div>
 
-<a id="section-14-2"></a>
+<a id="section-15-2"></a>
 
-### 14.2 社員一覧の並び替え（ソート）
+### 15.2 社員一覧の並び替え（ソート）
 
 本演習の基本仕様では、社員一覧の**表示順は保証していない**（データベースが返した順で表示する）。そのため、登録や削除を行うと一覧の並びが直感的でなくなることがある。
 
