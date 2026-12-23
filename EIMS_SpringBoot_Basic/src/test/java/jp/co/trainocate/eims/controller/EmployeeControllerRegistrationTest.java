@@ -11,7 +11,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -118,34 +117,25 @@ class EmployeeControllerRegistrationTest {
 	void testBackToInputPage() throws Exception {
 		when(departmentService.findAll()).thenReturn(departments());
 
-		when(departmentService.findById(100)).thenReturn(new Department(100, "営業部"));
-		MockHttpSession session = new MockHttpSession();
-		var confirmation = mockMvc.perform(post("/inputConfirm").session(session)
+		mockMvc.perform(post("/input")
 				.param("lastName", "Yamada")
 				.param("firstName", "Taro")
 				.param("lastKana", "Yamada")
 				.param("firstKana", "Taro")
-				.param("password", "password")
 				.param("gender", "1")
 				.param("deptNo", "100"))
-				.andExpect(view().name("input_confirm"))
-				.andExpect(model().attributeExists("draftId"))
-				.andExpect(content().string(containsString("method=\"get\"")))
-				.andReturn();
-		String draftId = (String) confirmation.getModelAndView().getModel().get("draftId");
+				.andExpect(status().isOk())
+				.andExpect(view().name("input"))
+				.andExpect(model().attribute("departments", hasSize(3)))
+				.andExpect(model().attribute("employeeForm", hasProperty("lastName", is("Yamada"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("firstName", is("Taro"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("lastKana", is("Yamada"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("firstKana", is("Taro"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("gender", is(1))))
+				.andExpect(model().attribute("employeeForm", hasProperty("deptNo", is(100))))
+				.andExpect(model().attribute("employeeForm", hasProperty("password", nullValue())));
+		verifyNoInteractions(employeeService);
 
-		// 修正画面を再読み込みしても入力値を保持する。
-		for (int i = 0; i < 2; i++) {
-			mockMvc.perform(get("/input").session(session).param("draftId", draftId))
-					.andExpect(model().attribute("employeeForm", hasProperty("password", nullValue())))
-					.andExpect(status().isOk())
-					.andExpect(view().name("input"))
-					.andExpect(model().attributeExists("departments"))
-					.andExpect(model().attribute("employeeForm", hasProperty("lastName", is("Yamada"))))
-					.andExpect(model().attribute("employeeForm", hasProperty("deptNo", is(100))));
-		}
-
-		mockMvc.perform(post("/input")).andExpect(status().isMethodNotAllowed());
 		mockMvc.perform(get("/inputConfirm")).andExpect(status().isMethodNotAllowed());
 		mockMvc.perform(get("/saveEmployee")).andExpect(status().isMethodNotAllowed());
 	}

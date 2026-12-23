@@ -17,7 +17,6 @@
         <h2 class="text-primary mb-4">社員情報登録</h2>
         <div class="bg-white p-4 rounded border mb-4">
             <form th:action="@{/inputConfirm}" th:object="${employeeForm}" method="post">
-                <input th:if="${draftId != null}" type="hidden" name="draftId" th:value="${draftId}">
                 <div class="mb-3">
                     <label class="form-label fw-bold">氏（漢字）</label>
                     <input type="text" th:field="*{lastName}" class="form-control w-50" placeholder="氏">

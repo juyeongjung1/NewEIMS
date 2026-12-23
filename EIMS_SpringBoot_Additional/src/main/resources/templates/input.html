@@ -11,7 +11,6 @@
             <h2 class="fw-bold text-primary mb-4"><i class="bi bi-person-plus me-2"></i>社員登録</h2>
 
             <form th:action="@{/inputConfirm}" th:object="${employeeForm}" method="post">
-                <input th:if="${draftId != null}" type="hidden" name="draftId" th:value="${draftId}">
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label fw-bold">氏</label>

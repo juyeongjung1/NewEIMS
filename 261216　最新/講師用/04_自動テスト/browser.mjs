@@ -51,16 +51,14 @@ export async function click(p, target) {
   const [response] = await Promise.all([p.waitForNavigation(),link.click()]);
   assert.equal(response?.status(),200, '遷移先 '+p.url()+' HTTP '+response?.status());
   if(target==='修正する') {
-    assert.equal(response.request().method(),'GET');
-    const {pathname,searchParams:query}=new URL(p.url());
-    assert.match(pathname,/^\/(input|changeInput\/\d+)$/);
-    assert.deepEqual([...query.keys()],['draftId']);
-    assert(query.get('draftId'));
-    const url=p.url();
-    const reload=await p.reload();
-    assert.equal(reload.status(),200);
-    assert.equal(p.url(),url);
-    assert.equal(await p.locator('input[name="draftId"]').inputValue(),query.get('draftId'));
+    const request=response.request();
+    assert.equal(request.method(),'POST');
+    const url=new URL(request.url());
+    assert.match(url.pathname,/^\/(input|changeInput\/\d+)$/);
+    assert.equal(url.search,'');
+    const fields=new URLSearchParams(request.postData());
+    assert.deepEqual([...fields.keys()].sort(),['deptNo','firstKana','firstName','gender','lastKana','lastName']);
+    assert.equal(await field(p,'password').inputValue(),'');
   }
 }
 export async function has(p,...values) {

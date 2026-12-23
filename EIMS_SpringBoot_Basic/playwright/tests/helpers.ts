@@ -74,11 +74,12 @@ export async function returnForCorrection(page: Page, path: string): Promise<voi
     page.waitForRequest(req => req.isNavigationRequest()),
     page.getByRole('button', { name: '修正する' }).click(),
   ]);
-  expect(request.method()).toBe('GET');
+  expect(request.method()).toBe('POST');
   const url = new URL(request.url());
   expect(url.pathname).toBe(path);
-  expect([...url.searchParams.keys()]).toEqual(['draftId']);
-  expect(url.searchParams.get('draftId')).toBeTruthy();
+  expect(url.search).toBe('');
+  const fields = new URLSearchParams(request.postData() ?? '');
+  expect([...fields.keys()].sort()).toEqual(['deptNo', 'firstKana', 'firstName', 'gender', 'lastKana', 'lastName']);
   await expect(page.locator('input[type="password"]')).toHaveValue('');
 }
 

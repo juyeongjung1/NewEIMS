@@ -198,7 +198,7 @@
   - 「氏」「名」「氏（カナ）」「名（カナ）」は、個別の項目として表示してよい。
   - パスワードは **「`********`（非表示）」** のように、実際の値が分からない形式でマスク表示すること。マスク文字の種類や文字数は問わない。
   - **「登録確定」ボタン** および **「修正する」ボタン** を配置すること。
-  - 「修正する」ではGETで入力画面を開く。プルダウン用の部署一覧を再取得し、パスワード以外の入力データが保持された状態で登録画面へ戻ること。パスワード欄は空欄にし、再入力を求める。
+  - 「修正する」では、パスワードを除く6項目を `hidden` でPOSTする。登録画面に入力値と部署一覧を表示し、パスワードは再入力してもらう。
 - **登録完了画面**:
   - 登録が正常に完了した旨のメッセージを表示する。
   - **「続けて登録する」ボタン** および **「メニューに戻る」ボタン** を配置すること。
@@ -262,7 +262,7 @@
   - 「氏」「名」「氏（カナ）」「名（カナ）」は、個別の項目として表示してよい。
   - パスワードは **「`********`（非表示）」** のように、実際の値が分からない形式でマスク表示すること。マスク文字の種類や文字数は問わない。
   - **「変更確定」ボタン** および **「修正する」ボタン** を配置すること。
-  - 「修正する」ではGETで入力画面を開く。プルダウン用の部署一覧を再取得し、パスワード以外の入力データが保持された状態で変更画面へ戻ること。パスワード欄は空欄にし、再入力を求める。
+  - 「修正する」では、社員番号をURLに入れ、パスワードを除く6項目を `hidden` でPOSTする。変更画面に変更後の値と部署一覧を表示し、パスワードは再入力してもらう。
 - **変更完了画面**:
   - 変更が正常に完了した旨のメッセージを表示する。
   - **「メニューに戻る」ボタン** および **「検索画面に戻る」ボタン** を配置すること。
@@ -785,7 +785,7 @@ flowchart TD
 
 > ※全体図では主な画面遷移を示します。戻る操作や入力エラー、削除対象がない場合の遷移は、4.3節の機能別UIフロー図で確認してください。
 >
-> ※「検索画面に戻る」「修正する」等による検索画面や入力画面への遷移は、ブラウザバック等ではなく必ずControllerへGETリクエストを送信し、毎回プルダウン用の部署一覧を再取得する設計とします。
+> 「検索画面に戻る」と登録・変更画面の初回表示ではGETを使う。確認画面の「修正する」では、入力した値をPOSTでControllerに送る。どちらも部署一覧を取得し直す。
 
 <div style="page-break-before: always;"></div>
 
@@ -1684,7 +1684,7 @@ sequenceDiagram
         Ctrl ->> Dept: 選択した部署の名前を取得
         Ctrl -->> UI: 氏名や部署名を確認画面に返す
         alt 「修正する」を選ぶ
-            UI ->> Ctrl: 控えからの復元を依頼
+            UI ->> Ctrl: パスワードを除く入力値を送信
             Ctrl ->> Dept: 部署一覧を再取得
             Ctrl -->> UI: パスワードを除いて登録画面に復元
         else 「登録確定」を選ぶ
@@ -1729,7 +1729,7 @@ sequenceDiagram
         Ctrl ->> Dept: 選択した部署の名前を取得
         Ctrl -->> UI: 氏名や部署名を確認画面に返す
         alt 「修正する」を選ぶ
-            UI ->> Ctrl: この社員の控えからの復元を依頼
+            UI ->> Ctrl: 社員番号と変更内容を送信（パスワードを除く）
             Ctrl ->> Dept: 部署一覧を再取得
             Ctrl -->> UI: パスワードを除いて変更画面に復元
         else 「変更確定」を選ぶ
@@ -1993,19 +1993,16 @@ classDiagram
 
 ### 9.4 UC004: 社員情報を登録する
 
-人事部に新入社員を1人登録する。入力中の `EmployeeForm` と、保存する `Employee` の使い分けに注目する。`showInputPage` の第1引数は控えのID `draftId` で、初回は指定しない。控えを扱う3つの補助メソッドは9.7節、確認画面から送る値は9.9節で確かめよう。
+人事部に新入社員を1人登録する。「新規登録」を押すと、Springが空の `EmployeeForm` を用意する。確認画面で「修正する」を押すと、今度は氏名や選んだ部署が入った `EmployeeForm` を受け取る。
 
 ```mermaid
 classDiagram
     class EmployeeController["① EmployeeController"] {
         <<Controller>>
-        -HttpSession session
-        +showInputPage(String, Model) String
-        +confirmRegistration(EmployeeForm, BindingResult, String, Model) String
-        +saveEmployee(EmployeeForm, String, Model) String
-        -prepareDraft(EmployeeForm, Model) void
-        -findDraft(String, Integer, Model) EmployeeForm
-        -discardDraft(String) void
+        +showInputPage(EmployeeForm, Model) String
+        +confirmRegistration(EmployeeForm, BindingResult, Model) String
+        +backToInputPage(EmployeeForm, Model) String
+        +saveEmployee(EmployeeForm, Model) String
     }
     class EmployeeForm["② EmployeeForm"] {
         <<Form>>
@@ -2072,7 +2069,7 @@ classDiagram
     DepartmentRepository ..> Department : 操作
 ```
 
-1. **登録の3つの操作を受け取る** `showInputPage` は入力画面、`confirmRegistration` は確認画面、`saveEmployee` は完了画面の名前を返す。確認時に入力エラーがあれば、`BindingResult` に入った検査結果を使って入力画面に戻す。
+1. **登録の4つの操作を受け取る** `showInputPage` が登録画面を開く。`confirmRegistration` は入力を検査して確認画面を返す。「修正する」は `backToInputPage` で入力に戻り、「登録確定」は `saveEmployee` で保存する。
 2. **EmployeeForm に入力値をまとめる** 氏・名・カナ・パスワード・性別・部署番号を受け取る。登録時の社員番号 `empNo` は未採番なので `null` のままにする。入力規則は5.8節、パスワードの判定は9.8節を参照する。
 3. **部署の一覧と1件を使い分ける** `DepartmentServiceImpl` が `DepartmentRepository` に問い合わせる。入力画面では `findAll()` で全部署を、確認画面では `findById(100)` で人事部1件を取得する。戻り値はそれぞれ `List<Department>` と `Department` である。
 4. **保存用の社員情報を作る** `EmployeeService` の `save(EmployeeForm)` を実装する。`EmployeeServiceImpl` でフォームの各項目を新しい `Employee` に写して⑤へ渡す。
@@ -2083,19 +2080,16 @@ classDiagram
 
 ### 9.5 UC005: 社員情報を変更する
 
-社員番号 `10002` の中田 結衣を総務部から人事部に変更する。`changeInput` の第1引数は社員番号、第2引数は「修正する」で戻るときの `draftId` である。この2つの値で、どの社員のどの控えを使うかを判定する（9.7節）。
+社員番号 `10002` の中田 結衣を総務部から人事部に変更する。初めて開いたときは、登録済みの「総務部」を表示する。「修正する」で戻ったときは、確認画面から届いた「人事部」を表示する。
 
 ```mermaid
 classDiagram
     class EmployeeController["① EmployeeController"] {
         <<Controller>>
-        -HttpSession session
-        +changeInput(Integer, String, Model) String
-        +changeConfirm(EmployeeForm, BindingResult, String, Model) String
-        +changeEmployee(EmployeeForm, String, Model) String
-        -prepareDraft(EmployeeForm, Model) void
-        -findDraft(String, Integer, Model) EmployeeForm
-        -discardDraft(String) void
+        +changeInput(Integer, EmployeeForm, Model) String
+        +changeConfirm(EmployeeForm, BindingResult, Model) String
+        +backToChangeInput(Integer, EmployeeForm, Model) String
+        +changeEmployee(EmployeeForm, Model) String
     }
     class EmployeeForm["② EmployeeForm"] {
         <<Form>>
@@ -2164,8 +2158,8 @@ classDiagram
     DepartmentRepository ..> Department : 操作
 ```
 
-1. **変更の3つの操作を受け取る** `changeInput` が変更画面を開く。`changeConfirm` は入力を検査し（9.8節）、エラーなら変更画面、問題がなければ確認画面を返す。`changeEmployee` が更新を依頼して完了画面を返す。
-2. **EmployeeForm に対象の番号を残す** 初回は現在の登録内容を写し、パスワード欄は空にする。修正時は本人の控えがあればそれを使う。どちらの場合も社員番号 `10002` を `hidden` で次の処理に渡す（9.9節）。
+1. **変更の4つの操作を受け取る** `changeInput` が変更画面を開く。`changeConfirm` は入力を検査して確認画面を返す。「修正する」は `backToChangeInput` で入力に戻り、「変更確定」は `changeEmployee` で更新する。
+2. **同じ社員を変更する** `EmployeeForm` の `empNo` に社員番号 `10002` を入れる。「確認画面へ」と「変更確定」では `hidden` で送り、「修正する」ではURLの一部として送る（9.9節）。
 3. **部署番号から異動先を表示する** `DepartmentService` の `findAll()` で候補を用意する。選び直した後は `findById(100)` を使い、`DepartmentServiceImpl` が `DepartmentRepository` から人事部を取得する。
 4. **同じ社員の情報を読み、更新する** `EmployeeService` の `findById(10002)` は現在の社員情報を返す。確定時の `update(EmployeeForm)` は、社員番号も含めてフォームの値を `Employee` に写し、更新後の社員情報を返す。
 5. **EmployeeRepository に保存する** `EmployeeServiceImpl` は登録時と同じ `save(Employee)` を呼ぶ。ここではすでに存在する社員番号を渡すため、その社員の行が更新される。
@@ -2247,7 +2241,6 @@ classDiagram
         <<Controller>>
         -EmployeeService employeeService
         -DepartmentService departmentService
-        -HttpSession session
         +index() String
         +showEmployeeList(Model) String
         +showDetail(Integer, Model) String
@@ -2255,17 +2248,16 @@ classDiagram
         +searchByEmpNo(Integer, Model) String
         +searchByEmpName(String, Model) String
         +searchByDeptNo(Integer, Model) String
-        +showInputPage(String, Model) String
-        +confirmRegistration(EmployeeForm, BindingResult, String, Model) String
-        +saveEmployee(EmployeeForm, String, Model) String
-        +changeInput(Integer, String, Model) String
-        +changeConfirm(EmployeeForm, BindingResult, String, Model) String
-        +changeEmployee(EmployeeForm, String, Model) String
+        +showInputPage(EmployeeForm, Model) String
+        +confirmRegistration(EmployeeForm, BindingResult, Model) String
+        +backToInputPage(EmployeeForm, Model) String
+        +saveEmployee(EmployeeForm, Model) String
+        +changeInput(Integer, EmployeeForm, Model) String
+        +changeConfirm(EmployeeForm, BindingResult, Model) String
+        +backToChangeInput(Integer, EmployeeForm, Model) String
+        +changeEmployee(EmployeeForm, Model) String
         +deleteConfirm(Integer, Model) String
         +deleteEmployee(Integer, Model) String
-        -prepareDraft(EmployeeForm, Model) void
-        -findDraft(String, Integer, Model) EmployeeForm
-        -discardDraft(String) void
     }
 
     %% =======================
@@ -2385,17 +2377,18 @@ classDiagram
 | `EmployeeServiceImpl` | `Employee` | `return employeeRepository.findById(empNo).orElse(null);` |
 | `DepartmentServiceImpl` | `Department` | `return departmentRepository.findById(deptNo).orElse(null);` |
 
-#### 登録・変更で共有する3つの補助メソッド
+#### 同じ入力画面を開くとき、どの値を表示するか
 
-次の3つは `EmployeeController` 内部で使うため、個別のURLは割り当てない。
+『Spring Boot 入門』53～54、151ページのフォームの例を使う。引数の `EmployeeForm employeeForm` で入力値をまとめて受け取る。`Model model` は、部署一覧などを画面へ渡すために使う。
 
-| メソッド | 呼び出す場面と役割 |
-| --- | --- |
-| `prepareDraft` | 入力チェックに通ったら、確認画面ごとに `draftId` を発行する。パスワードを除いた控えを `HttpSession` に保存し、IDを `Model` に入れる。 |
-| `findDraft` | 「修正する」で戻るときに、IDと社員番号（新規登録は `null`）が一致する控えを探す。一致すれば `EmployeeForm`、なければ `null` を返す。 |
-| `discardDraft` | 再確認時は入力エラーの有無を調べる前に、確定時は保存に成功した後に呼ぶ。指定されたIDの控えだけを消す。IDがなければ何もしない。 |
+| 押したボタン | HTTP | メソッド | 入力欄に表示する値 |
+| --- | --- | --- | --- |
+| 新規登録 | GET | `showInputPage` | 空欄から入力を始める。 |
+| 登録確認の「修正する」 | POST | `backToInputPage` | 入力した氏名や部署を表示する。 |
+| 情報を変更する | GET | `changeInput` | 社員番号で検索した値を写す。 |
+| 変更確認の「修正する」 | POST | `backToChangeInput` | 変更後の値を表示する。 |
 
-> **控えをどこに置くか**　`Model` は今回の画面にデータを渡す。`HttpSession` は次のリクエストまで控えを保持する。確認画面を2つ開いても `draftId` で控えを区別できる。
+> **入力チェック**　「確認画面へ」を押すと `@Valid` で入力を検査する（同書151～152ページ）。引数は `@Valid EmployeeForm employeeForm`、`BindingResult bindingResult` の順に並べる。
 
 <div style="page-break-before: always;"></div>
 
@@ -2405,7 +2398,7 @@ classDiagram
 
 #### 社員名検索　空白だけなら検索画面に戻す
 
-`EmployeeController` の `searchByEmpName` で、`findByEmpName` を呼ぶ前に次の判定を入れる。
+この演習ではJavaの `String` クラスの `isBlank()` を使う。`EmployeeController` の `searchByEmpName` で、`findByEmpName` を呼ぶ前に次の判定を入れる。
 
 ```
 if (keyword == null || keyword.isBlank()) {
@@ -2447,40 +2440,43 @@ if (password == null || password.isBlank()) {
 
 ### 9.9 画面に表示せずに値を渡す（hidden）
 
-#### 変更する社員の番号を送る
+#### 「修正する」で氏の欄に「山田」を表示する例
 
-`change.html` で社員番号を `th:text` で表示しても、その文字はフォームの送信項目に含まれない。変更する社員を特定できるよう、`th:object="${employeeForm}"` を指定したフォームの中に次の1行を加える。
+`type="hidden"` は画面に入力欄を出さずに値を送る。`input_confirm.html` と `change_confirm.html` の「修正する」用のフォームで、`name` を `EmployeeForm` の項目名に合わせる。
+
+```
+<input type="hidden" name="lastName" th:value="${employeeForm.lastName}">
+```
+
+1. **確認画面を作る。** `th:value` がフォームから氏を取り出し、`value="山田"` になる。
+2. **「修正する」を押す。** Springが送られた「山田」を `EmployeeForm` の `lastName` に入れる。
+3. **登録・変更画面に戻る。** `th:field="*{lastName}"` で氏の欄に「山田」が表示される。
+
+#### ボタンごとに送る項目を決める
+
+「修正する」と「確定」にそれぞれ `form` を作り、`method="post"` を指定する。押したボタンと同じフォームの項目だけが送られる。
+
+修正用の6項目は `lastName`、`firstName`、`lastKana`、`firstKana`、`gender`、`deptNo`。
+
+| 画面とボタン | 送信先 | hidden にする項目 |
+| --- | --- | --- |
+| 登録「確認画面へ」 | `POST /inputConfirm` | なし。入力欄の値を送る。 |
+| 変更「確認画面へ」 | `POST /changeConfirm` | `empNo`。ほかは入力欄から送る。 |
+| 登録確認「修正する」 | `POST /input` | 上の6項目。 |
+| 変更確認「修正する」 | `POST /changeInput/{empNo}` | 上の6項目。社員番号はURLに入れる。 |
+| 登録確認「登録確定」 | `POST /saveEmployee` | 6項目と `password`。 |
+| 変更確認「変更確定」 | `POST /changeEmployee` | 6項目と `password`、`empNo`。 |
+| 削除確認「削除確定」 | `POST /deleteEmployee` | 削除する社員の `empNo`。 |
+
+`th:text` で表示した社員番号は送信されない。`change.html` と変更確定用のフォームで `th:object="${employeeForm}"` を指定し、次の1行を入れる。中田 結衣なら `empNo=10002` が届く。
 
 ```
 <input type="hidden" th:field="*{empNo}">
 ```
 
-`th:field` はフォームの項目から送信名と値を作る。中田 結衣の例では、入力欄を画面に増やさずに `empNo=10002` を送り、`changeConfirm` が `EmployeeForm` で受け取れる。
+削除確認では `<input type="hidden" name="empNo" th:value="${employee.empNo}">` と書く。
 
-#### 「修正する」と「確定」のフォームを分ける
-
-ボタンを押すと、そのボタンがあるフォームの項目だけが送られる。次の表に従って配置する。
-
-| 画面とボタン | 送信先 | hidden にする項目 |
-| --- | --- | --- |
-| 登録「確認画面へ」 | `POST /inputConfirm` | 修正から戻ったときの `draftId` のみ。 |
-| 変更「確認画面へ」 | `POST /changeConfirm` | 常に `empNo`。修正から戻ったときは `draftId` も加える。 |
-| 登録確認「修正する」 | `GET /input` | `draftId` のみ。 |
-| 変更確認「修正する」 | `GET /changeInput/{empNo}` | `draftId` のみ。社員番号はURLのパスに入れる。 |
-| 登録確認「登録確定」 | `POST /saveEmployee` | `draftId` と下記の7項目。社員番号は保存時に決まる。 |
-| 変更確認「変更確定」 | `POST /changeEmployee` | `draftId` と下記の7項目に `empNo` を加える。 |
-| 削除確認「削除確定」 | `POST /deleteEmployee` | 対象の `empNo` のみ。 |
-
-確定用の7項目は `lastName`、`firstName`、`lastKana`、`firstKana`、`password`、`gender`、`deptNo`。`input_confirm.html` と `change_confirm.html` に、上の `th:field` の例と同じ形で1項目ずつ書く。
-
-| 確認画面 | name と th:value で送信名と値を指定する例 |
-| --- | --- |
-| 登録・変更の両フォーム | `<input type="hidden" name="draftId" th:value="${draftId}">` |
-| 削除（`delete_confirm.html`） | `<input type="hidden" name="empNo" th:value="${employee.empNo}">` |
-
-`draftId` は `Model` から受け取る。`input.html` と `change.html` では上の例に `th:if="${draftId != null}"` を付け、IDがあるときだけ送る。
-
-> **動作確認**　「修正する」でURLの `?` の後が `draftId` だけになり、パスワード欄が空になるか確かめる。`hidden` の値はブラウザで閲覧・変更できるため、演習専用のパスワードを使う。
+> **動作確認**　2つのタブで別々の氏を入力し、「修正する」でそれぞれの氏が戻るか試す。`hidden` の値はブラウザで閲覧・変更できる。パスワードは演習専用のものを使う。
 
 <div style="page-break-before: always;"></div>
 
@@ -2501,29 +2497,35 @@ if (password == null || password.isBlank()) {
 | UC003        | 社員番号で検索   | GET  | `/selectByEmpNo`         | `searchByEmpNo`               | `employee_detail`（該当あり）／`search_result`（該当なし・0件）／`search`（社員番号が未入力のとき） |
 | UC003        | 社員名で検索     | GET  | `/selectByEmpName`       | `searchByEmpName`               | `search_result`／`search`（未入力時） |
 | UC003        | 部署名で検索     | GET  | `/selectByDeptNo`        | `searchByDeptNo`               | `search_result`／`search`（未入力時）  |
-| UC004        | 登録初回・修正   | GET  | `/input`                 | `showInputPage`        | `input`                                |
+| UC004        | 登録画面表示     | GET  | `/input`                 | `showInputPage`        | `input`                                |
 | UC004        | 登録確認処理     | POST | `/inputConfirm`          | `confirmRegistration`  | `input_confirm` (エラー時は `input`)   |
+| UC004        | 登録内容の修正   | POST | `/input`                 | `backToInputPage`      | `input`                                |
 | UC004        | 登録確定処理     | POST | `/saveEmployee`          | `saveEmployee`         | `input_complete`                       |
 
 <div style="page-break-before: always;"></div>
 
 | ユースケース | 機能・アクション | HTTP | URLパス                  | コントローラーメソッド | 遷移先ビュー名                         |
 | ------------ | ---------------- | ---- | ------------------------ | ---------------------- | -------------------------------------- |
-| UC005        | 変更初回・修正   | GET  | `/changeInput/{empNo}`   | `changeInput`          | `change`                               |
+| UC005        | 変更画面表示     | GET  | `/changeInput/{empNo}`   | `changeInput`          | `change`                               |
 | UC005        | 変更確認処理     | POST | `/changeConfirm`         | `changeConfirm`        | `change_confirm` (エラー時は `change`) |
+| UC005        | 変更内容の修正   | POST | `/changeInput/{empNo}`   | `backToChangeInput`    | `change`                               |
 | UC005        | 変更確定処理     | POST | `/changeEmployee`        | `changeEmployee`       | `change_complete`                      |
 | UC006        | 削除確認表示     | GET  | `/deleteConfirm/{empNo}` | `deleteConfirm`        | `delete_confirm`／`search_result`（対象なし） |
 | UC006        | 削除確定処理     | POST | `/deleteEmployee`        | `deleteEmployee`       | `delete_complete`／`search_result`（社員番号または対象なし） |
 
-> **画面の表示・検索・「修正する」はGET**
+> **初回表示と検索はGET**
 >
-> 初回は登録画面に空のフォームを、変更画面に対象社員の登録内容を表示する。パスワード欄は初回・修正時・入力エラー時とも空欄にする。
+> 「新規登録」は `GET /input` で空の登録画面を開く。「情報を変更する」は `GET /changeInput/10002` のように社員番号を指定し、登録済みの内容を表示する。
 >
-> 「修正する」では、初回と同じURLパスに確認画面ごとの `draftId` だけをクエリで付ける。セッションIDはCookieでのみ送る。同じセッションの控えから氏名・カナ・性別・部署を復元し、部署一覧を再取得する。変更時は社員番号も照合する。控えがない場合や社員番号が一致しない場合は初回と同じ表示にする。
+> **「修正する」は同じURLにPOST**
 >
-> **入力確認と確定はPOST**
+> 同じ `/input` でも、初回は `@GetMapping("/input")` の `showInputPage` が、「修正する」では `@PostMapping("/input")` の `backToInputPage` が呼ばれる。
 >
-> 登録・変更の入力確認では、パスワードを含むフォームをリクエスト本文で送信する。パスワードは修正用の控えに保存しない。修正画面を再読み込みしても控えは残り、再確認時または確定後に該当する控えを破棄する。登録・変更・削除の確定はデータベースを書き換えるため、POSTを使う。
+> 登録でも変更でも、確認画面で見ていた氏名・カナ・性別・部署番号の6項目をPOSTの本文で送る。部署一覧を取り直し、パスワード欄は空にする。
+>
+> **「確認画面へ」と「確定」もPOST**
+>
+> 登録・変更の「確認画面へ」はパスワードを含む入力内容を検査する。データベースに書き込むのは「登録確定」「変更確定」「削除確定」を押したときだけである。
 
 <div style="page-break-before: always;"></div>
 
@@ -2546,12 +2548,12 @@ if (password == null || password.isBlank()) {
 | 社員名検索 | [氏と名の部分一致検索](#section-11-3-3) | [空白だけの入力と0件](#section-11-3-3-check) |
 | 部署名検索 | [部署番号で社員を検索](#section-11-3-4) | [未選択と所属社員なし](#section-11-3-4-check) |
 | 登録 1　初回表示 | [空のフォームと部署一覧](#section-11-4-1) | ― |
-| 登録 2　入力確認 | [部署名を取得し控えを作る](#section-11-4-2) | [入力チェックとエラー表示](#section-11-4-2-check) |
-| 登録 3　修正する | [登録用の控えを復元](#section-11-4-3) | [控えなし・変更用の控え](#section-11-4-3-check) |
+| 登録 2　入力確認 | [選んだ部署名を表示](#section-11-4-2) | [入力チェックとエラー表示](#section-11-4-2-check) |
+| 登録 3　修正する | [氏名や部署を入力欄に戻す](#section-11-4-3) | [再確認時のパスワード未入力](#section-11-4-3-check) |
 | 登録 4　確定 | [採番して1人追加](#section-11-4-4) | ― |
 | 変更 1　初回表示 | [現在の社員情報と部署一覧](#section-11-5-1) | ― |
-| 変更 2　入力確認 | [変更先の部署名と控え](#section-11-5-2) | [入力エラーと選択の保持](#section-11-5-2-check) |
-| 変更 3　修正する | [本人の控えを復元](#section-11-5-3) | [控えなし・社員番号の不一致](#section-11-5-3-check) |
+| 変更 2　入力確認 | [変更先の部署名を表示](#section-11-5-2) | [入力エラーと選択の保持](#section-11-5-2-check) |
+| 変更 3　修正する | [変更後の値を入力欄に戻す](#section-11-5-3) | [再確認時のパスワード未入力](#section-11-5-3-check) |
 | 変更 4　確定 | [同じ社員番号で更新](#section-11-5-4) | ― |
 | 削除 1　確認 | [社員情報を表示](#section-11-6-1) | [確認時に対象なし](#section-11-6-1-check) |
 | 削除 2　確定 | [再確認して1人削除](#section-11-6-2) | [社員番号なし・対象なし](#section-11-6-2-check) |
@@ -2908,8 +2910,7 @@ sequenceDiagram
 
     Admin ->> View: 「新規登録」を押す
     View ->> Ctrl: ① GET /input
-    Ctrl ->> Ctrl: findDraft(null, null, model)
-    Ctrl ->> Model: ② addAttribute("employeeForm", new EmployeeForm())
+    Note over View,Ctrl: ② Spring が空の<br/>EmployeeForm を用意
     Ctrl ->> DSvc: ③ findAll()
     DSvc ->> DRep: findAll()
     DRep -->> DSvc: List<Department>
@@ -2919,8 +2920,8 @@ sequenceDiagram
     View -->> Admin: 空の入力欄と部署の選択肢を表示
 ```
 
-1. **空のフォームで始める** 「新規登録」を押すと `GET /input` が届く。初回は修正用のID `draftId` を送らないので、`findDraft` は `null` を返す。
-2. **入力を受ける入れ物を作る** `EmployeeForm` は氏名、カナ、パスワード、性別、部署番号などをまとめるクラスである。新しい空のフォームを `employeeForm` としてModelに入れる。社員番号はまだない。
+1. **登録画面を開く** 「新規登録」を押すと `GET /input` が届き、`showInputPage` が呼ばれる。社員情報はこれから入力する。
+2. **入力欄を空にする** メソッドの引数に `EmployeeForm employeeForm` と書くと、Springがフォームを用意する。氏名も部署番号もまだ入っていない。
 3. **部署の選択肢を用意する** 新入社員の所属部署はこれから決める。`findAll()` で全部署を取得し、`departments` という名前で画面に渡す。
 4. **フォームと入力欄を結び付ける** `input.html` では `th:object` でフォームを指定し、`th:field` で氏の欄と `lastName` などを対応させる。ここではまだ社員を保存しない。
 
@@ -2937,27 +2938,22 @@ sequenceDiagram
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
-    participant Session as HttpSession
 
-    View ->> Ctrl: ① POST /inputConfirm<br/>（EmployeeForm、再確認時は draftId）
-    Ctrl ->> Ctrl: discardDraft(draftId)
+    View ->> Ctrl: ① POST /inputConfirm<br/>（EmployeeForm）
     Ctrl ->> Ctrl: ② bindingResult.hasErrors() は false
     Ctrl ->> DSvc: ③ findById(100)
     DSvc ->> DRep: findById(100)
     DRep -->> DSvc: 部署の検索結果
     DSvc ->> DSvc: orElse(null) で値を取り出す
     DSvc -->> Ctrl: 人事部の Department
-    Ctrl ->> Model: department に人事部を設定
-    Ctrl ->> Ctrl: ④ prepareDraft(employeeForm, model)
-    Ctrl ->> Session: パスワードを除いた控えを保存
-    Ctrl ->> Model: draftId を設定
+    Ctrl ->> Model: ④ addAttribute("department", 人事部)
     Ctrl -->> View: ⑤ return "input_confirm"
 ```
 
-1. **入力をフォームにまとめる** 「確認画面へ」を押すと、Springは氏名などを `EmployeeForm` に入れ、`@Valid` で検査する。
-2. **入力チェックを通過する** 初回は破棄する控えがない。再確認時は前の控えを破棄する。`hasErrors()` が `false` なら確認画面の準備に進む。
+1. **入力をフォームにまとめる** 「確認画面へ」を押すと、Springが氏名、カナ、パスワード、性別、部署番号を `EmployeeForm` に入れる。
+2. **検査結果を確かめる** Springが `@Valid` で入力を調べ、結果を `BindingResult` に入れる。`bindingResult.hasErrors()` が `false` なので確認画面へ進む。
 3. **部署名を取得する** `deptNo=100` を使い、`findById(deptNo).orElse(null)` で `Department` を取得する。確認画面には人事部と表示できる。
-4. **修正用の控えを作る** `prepareDraft` がパスワードを除いたコピーを `HttpSession` に保存する。`draftId` は次のリクエストでこの控えを探すためのIDである。
+4. **部署名を画面へ渡す** 取得した部署を `Model` に `department` という名前で入れる。画面は `${department.deptName}` から「人事部」を取り出せる。
 5. **保存前に内容を見せる** 氏名と部署名を表示し、パスワードは伏せ字にする。社員テーブルに追加するのは「登録確定」を押したときである。
 
 <a id="section-11-4-2-check"></a>
@@ -2973,11 +2969,10 @@ sequenceDiagram
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
-    participant Session as HttpSession
 
     View ->> Ctrl: POST /inputConfirm
-    Ctrl ->> Ctrl: ① discardDraft(draftId)
-    alt bindingResult.hasErrors() が true
+    Ctrl ->> Ctrl: ① bindingResult.hasErrors()
+    alt 入力エラーあり
         opt パスワードが未入力または空白だけ
             Ctrl ->> Model: ② passwordBlank を true に設定
         end
@@ -2994,95 +2989,92 @@ sequenceDiagram
         DSvc ->> DSvc: orElse(null) で値を取り出す
         DSvc -->> Ctrl: 人事部の Department
         Ctrl ->> Model: department に人事部を設定
-        Ctrl ->> Ctrl: prepareDraft(employeeForm, model)
-        Ctrl ->> Session: パスワードを除いた控えを保存
-        Ctrl ->> Model: draftId を設定
         Ctrl -->> View: return "input_confirm"
     end
 ```
 
-1. **前の控えを破棄して検査結果を調べる** 再確認時は `draftId` で前の控えを破棄する。氏が空欄なら `BindingResult` に必須エラー（V001）が入っているため、`hasErrors()` は `true` になる。
+1. **入力エラーの有無を調べる** 氏が空欄なら `@Valid` による検査で `BindingResult` に必須エラー（V001）が入る。`hasErrors()` が `true` になり、確認画面には進まない。
 2. **パスワードのエラーを重ねない** 空欄や空白だけなら `passwordBlank` を設定し、V009だけを表示する。入力済みで長さが4～16文字を外れた場合はV010を表示する（9.8節）。
 3. **選択肢を用意し直す** 部署が未選択ならV012も表示する。登録画面で選び直せるように、部署一覧を `departments` に入れる。
-4. **登録画面へ戻す** `input` を返し、指摘した欄のそばにメッセージを表示する。パスワード以外の入力値を残し、再入力を促す。新しい控えの作成にも社員の保存にも進まない。
+4. **登録画面へ戻す** `input` を返し、氏の欄のそばに「氏は必須項目です」と表示する。パスワード以外の入力値を残し、修正してからもう一度「確認画面へ」を押してもらう。
 
 <a id="section-11-4-3"></a>
 
-#### 登録 3　「修正する」で入力内容を復元する（showInputPage）【正常系のみ】
+#### 登録 3　「修正する」で登録画面に戻る（backToInputPage）【正常系のみ】
 
-確認画面で「修正する」を選んだときの操作。登録 2 で作った控えから選択済みの人事部を復元し、入力を続ける。　[次の図へ](#section-11-4-3-check)　[早見表に戻る](#section-11)
+氏を「山田」、所属部署を「人事部」として確認画面を開いた。「修正する」を押して、この2つの値がどのように登録画面に戻るかを追う。　[次の図へ](#section-11-4-3-check)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
     participant View as 画面
     participant Ctrl as EmployeeController
-    participant Session as HttpSession
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
 
-    View ->> Ctrl: ① GET /input<br/>（draftId）
-    Ctrl ->> Ctrl: ② findDraft(draftId, null, model)
-    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
-    Session -->> Ctrl: 新規登録の控え
-    Ctrl ->> Model: ③ draftId を設定
-    Ctrl ->> Model: 控えを employeeForm に設定
-    Ctrl ->> DSvc: ④ findAll()
+    View ->> Ctrl: ① POST /input<br/>（パスワードを除く6項目）
+    Note over View,Ctrl: ② Spring が6項目を<br/>EmployeeForm に入れる
+    Ctrl ->> DSvc: ③ findAll()
     DSvc ->> DRep: findAll()
-    DRep -->> DSvc: 部署一覧
+    DRep -->> DSvc: List<Department>
     DSvc -->> Ctrl: 部署一覧
-    Ctrl ->> Model: departments に部署一覧を設定
-    Ctrl -->> View: return "input"
-    Note over View,Ctrl: 人事部を選択して表示
+    Ctrl ->> Model: addAttribute("departments", 部署一覧)
+    Ctrl -->> View: ④ return "input"
+    Note over View,Ctrl: 人事部を選択<br/>パスワード欄は空
 ```
 
-1. **控えのIDだけを送る** 「修正する」を押すと、`/input` の後の `?` に続けて `draftId` だけを送る。氏名などの入力内容はサーバー上の控えから復元する。
-2. **同じセッションから取り出す** `findDraft` の第2引数 `null` は、社員番号がまだ付いていない新規登録の控えを探すという意味である。
-3. **同じ控えのIDを引き継ぐ** 氏名などをフォームに復元し、`draftId` を非表示欄（`hidden`）に入れる。次の「確認画面へ」でこのIDを送り、古い控えを破棄できるようにする。
-4. **再入力して確認し直す** 部署一覧を取得すると、控えの部署番号に対応する人事部が選ばれる。パスワードを再入力し、登録 2 に戻る。
+1. **このタブの入力値を送る** 「修正する」用のフォームにある `hidden` から、氏・名・氏カナ・名カナ・性別・部署番号を送る。パスワードは送らない。
+2. **フォームで受け取る** Springは `name="lastName"` の値を `EmployeeForm` の `lastName` に入れる。`employeeForm.getLastName()` で「山田」を取り出せる。
+3. **部署の選択肢を作る** 所属部署について届くのは部署番号 `100` だけ。ほかの部署に選び直せるように、`findAll()` で全部署を取得する。
+4. **入力を続ける** `input.html` に氏「山田」と部署「人事部」が表示される。パスワードを入れ直し、「確認画面へ」を押すと、登録 2 に進む。
 
 <a id="section-11-4-3-check"></a>
 
-#### 登録 3　「修正する」で入力内容を復元する（showInputPage）【エラーチェックあり】
+#### 登録 3　「修正する」で登録画面に戻る（backToInputPage）【エラーチェックあり】
 
-「修正する」で送られたIDに対応する新規登録の控えがないとき、何を入力欄に表示するかを確認する。　[前の図へ](#section-11-4-3)　[早見表に戻る](#section-11)
+「修正する」で戻った直後と、その後にパスワードを空欄のまま「確認画面へ」を押したときを比べる。　[前の図へ](#section-11-4-3)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
     participant View as 画面
     participant Ctrl as EmployeeController
-    participant Session as HttpSession
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
 
-    View ->> Ctrl: GET /input<br/>（draftId）
-    Ctrl ->> Ctrl: ① findDraft(draftId, null, model)
-    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
-    Session -->> Ctrl: 控え、または null
-    alt 新規登録の控えがある
-        Ctrl ->> Model: draftId を設定
-        Ctrl ->> Model: 控えを employeeForm に設定
-    else 控えがない、または変更用の控え
-        Ctrl ->> Model: ② 新しい空の employeeForm を設定
-    end
-    Ctrl ->> DSvc: ③ findAll()
+    View ->> Ctrl: ① POST /input<br/>「修正する」
+    Ctrl ->> DSvc: findAll()
     DSvc ->> DRep: findAll()
     DRep -->> DSvc: 部署一覧
     DSvc -->> Ctrl: 部署一覧
     Ctrl ->> Model: departments に部署一覧を設定
-    Ctrl -->> View: return "input"
+    Ctrl -->> View: return "input"（パスワード欄は空）
+    View ->> Ctrl: ② POST /inputConfirm<br/>再び「確認画面へ」
+    Ctrl ->> Ctrl: bindingResult.hasErrors()
+    alt パスワードが未入力
+        Ctrl ->> Model: ③ passwordBlank を true に設定
+        Ctrl ->> DSvc: findAll()
+        DSvc ->> DRep: findAll()
+        DRep -->> DSvc: 部署一覧
+        DSvc -->> Ctrl: 部署一覧
+        Ctrl ->> Model: departments に部署一覧を設定
+        Ctrl -->> View: ④ return "input"（V009を表示）
+    else 全項目が正しい
+        Note over Ctrl,Model: 登録 2 と同じ手順で部署名を用意
+        Ctrl -->> View: return "input_confirm"
+    end
 ```
 
-1. **控えの有無と種類を調べる** 再確認や確定で控えが破棄されていれば、以前のIDからは復元できない。社員番号の付いた変更用の控えも対象外になる。
-2. **空のフォームを用意する** `findDraft` が `null` を返したら、登録 1 と同じ新しい `EmployeeForm` を使う。ほかの確認画面の値は流用しない。
-3. **もう一度入力できるようにする** 部署の候補を取り直して `input` を返す。初回と同じ空の画面なので、氏名などを入力し直す。控えがないこと自体に入力エラーは表示しない。
+1. **戻った直後はエラーを出さない** `backToInputPage` は入力をやり直すための処理なので、`@Valid` を付けない。パスワード欄が空でも、この時点ではメッセージを出さない。
+2. **もう一度確認するときに検査する** 次のリクエストは `confirmRegistration` が受け取る。ここで `@Valid` が働き、パスワードが空欄なら `hasErrors()` が `true` になる。
+3. **必須のメッセージだけを出す** `passwordBlank` を `true` にする。文字数のメッセージは重ねず、「パスワードは必須項目です」（V009）を表示する。
+4. **同じ画面で入力し直す** 部署一覧を取り直して `input` を返し、氏の「山田」や選んだ人事部を残す。パスワードを入力し直すまで登録には進めない。
 
 <a id="section-11-4-4"></a>
 
 #### 登録 4　「登録確定」で新しい社員を保存する（saveEmployee）
 
-確認画面の「登録確定」を押したときに、初めて社員テーブルに行を追加する。修正用の控えと、確定時に送るフォームの役割を区別して読む。　[早見表に戻る](#section-11)
+「登録確定」を押したときに、初めて社員テーブルに行を追加する。保存した社員にどこで社員番号が付くのかを追う。　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3090,27 +3082,24 @@ sequenceDiagram
     participant Ctrl as EmployeeController
     participant Svc as EmployeeServiceImpl
     participant Rep as EmployeeRepository
-    participant Session as HttpSession
     participant Model as Model
 
-    View ->> Ctrl: ① POST /saveEmployee<br/>（EmployeeForm、draftId）
+    View ->> Ctrl: ① POST /saveEmployee<br/>（EmployeeForm）
     Ctrl ->> Svc: ② save(employeeForm)
     Svc ->> Svc: Employee に入力値を転記
     Svc ->> Rep: ③ save(employee)
     Rep -->> Svc: 社員番号が付いた Employee
     Svc -->> Ctrl: 登録済みの社員
-    Ctrl ->> Ctrl: ④ discardDraft(draftId)
-    Ctrl ->> Session: removeAttribute("employeeDraft:" + draftId)
-    Ctrl ->> Model: ⑤ addAttribute("employee", 登録済みの社員)
-    Ctrl -->> View: return "input_complete"
+    Ctrl ->> Model: ④ addAttribute("employee", 登録済みの社員)
+    Ctrl -->> View: ⑤ return "input_complete"
     Note over View,Ctrl: 「登録が完了しました」を表示
 ```
 
 1. **保存する値を送る** 確認画面には「修正する」と「登録確定」の2つのフォームがある。確定用フォームは非表示欄（`hidden`）にある入力値を、パスワードも含めてPOSTの本文で送る。
 2. **保存する形に変換する** Serviceは `EmployeeForm` の各項目を、社員テーブルの1行に対応する `Employee` にコピーする。この時点ではJavaのオブジェクトを作っただけである。
 3. **新しい社員番号を受け取る** 新規登録の `empNo` は `null` である。Repositoryの `save` で行を追加すると、データベースが社員番号を採番する。戻り値にはその番号が入る。
-4. **使い終えた控えを消す** 保存が終わったら `discardDraft` が今回のIDの控えだけをセッションから取り除く。
-5. **完了を知らせる** 保存後の社員をModelに入れ、`input_complete.html` を表示する。「続けて登録する」を押すと、登録 1 の空の画面を開く。
+4. **採番された社員を画面に渡す** `save` が返した `Employee` を `employee` という名前で `Model` に入れる。入力時には分からなかった社員番号も、この時点で決まっている。
+5. **完了を知らせる** `input_complete.html` を表示する。「続けて登録する」を押すと、登録 1 の空の画面を開く。
 
 <a id="section-11-5"></a>
 
@@ -3133,14 +3122,12 @@ sequenceDiagram
     participant Model as Model
 
     View ->> Ctrl: ① GET /changeInput/10002
-    Ctrl ->> Ctrl: findDraft(null, 10002, model)
     Ctrl ->> Svc: ② findById(10002)
     Svc ->> Rep: findById(10002)
     Rep -->> Svc: 社員の検索結果
     Svc ->> Svc: orElse(null) で値を取り出す
     Svc -->> Ctrl: 中田 結衣の Employee（部署番号400）
     Ctrl ->> Ctrl: ③ EmployeeForm に現在の値を転記
-    Ctrl ->> Model: employeeForm を設定
     Ctrl ->> DSvc: ④ findAll()
     DSvc ->> DRep: findAll()
     DRep -->> DSvc: List<Department>
@@ -3150,9 +3137,9 @@ sequenceDiagram
     Note over View,Ctrl: 現在の総務部を選択して表示
 ```
 
-1. **誰を変更するか決める** 社員詳細の「情報を変更する」を押すと、URLの一部として社員番号が届く。初回は `draftId` を送らず、この番号を使って登録済みの社員情報を読み出す。
+1. **誰を変更するか決める** 社員詳細で「情報を変更する」を押す。`changeInput` はURLの `10002` を `@PathVariable` で受け取り、社員番号 `empNo` として使う。
 2. **現在の情報を読み出す** 社員を扱うServiceに `10002` を渡す。取得した社員情報には、氏名のほかに現在の部署番号 `400` が入っている。
-3. **編集用のフォームを作る** 社員番号、氏名、カナ、性別、部署番号を `EmployeeForm` に写す。登録済みのパスワードは画面に戻さないため、フォームに写さない。
+3. **編集用のフォームに値を写す** Springが用意した `EmployeeForm` に、社員番号、氏名、カナ、性別、部署番号を写す。パスワード欄は空から始めるので、登録済みのパスワードは写さない。
 4. **変更先を選べるようにする** 部署を扱うServiceから全部署を取得する。社員情報だけでは、その社員が現在所属している部署しか分からないためである。
 5. **現在値を選択して表示する** `change.html` は、フォームの `deptNo` と同じ値の「総務部」を選択する。社員番号は画面に表示し、次の処理にも渡せるように非表示欄に保持する。
 
@@ -3169,34 +3156,29 @@ sequenceDiagram
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
-    participant Session as HttpSession
 
-    View ->> Ctrl: ① POST /changeConfirm<br/>（EmployeeForm、再確認時は draftId）
-    Ctrl ->> Ctrl: discardDraft(draftId)
+    View ->> Ctrl: ① POST /changeConfirm<br/>（EmployeeForm）
     Ctrl ->> Ctrl: ② bindingResult.hasErrors() は false
     Ctrl ->> DSvc: ③ findById(100)
     DSvc ->> DRep: findById(100)
     DRep -->> DSvc: 部署の検索結果
     DSvc ->> DSvc: orElse(null) で値を取り出す
     DSvc -->> Ctrl: 人事部の Department
-    Ctrl ->> Model: department に人事部を設定
-    Ctrl ->> Ctrl: ④ prepareDraft(employeeForm, model)
-    Ctrl ->> Session: 社員番号を含み、パスワードを除いた控えを保存
-    Ctrl ->> Model: draftId を設定
+    Ctrl ->> Model: ④ addAttribute("department", 人事部)
     Ctrl -->> View: ⑤ return "change_confirm"
 ```
 
 1. **社員番号と変更後の値を送る** `empNo` は `10002` のまま、`deptNo` は `100` になる。パスワードも入力してフォームをPOSTする。
-2. **入力チェックを通過する** Springが `@Valid` で入力を検査する。Controllerは前の控えを破棄してから検査結果を確認し、次に進む。初回は控えがないため、破棄するものはない。
+2. **検査結果を確かめる** Springが `@Valid` で入力を調べ、結果を `BindingResult` に入れる。`bindingResult.hasErrors()` が `false` なので確認画面へ進む。
 3. **変更先の名前を調べる** 部署番号 `100` で `Department` を取得する。変更画面で選んだ人事部の名前を表示するためである。
-4. **本人の修正用データを残す** `prepareDraft` は社員番号と変更途中の値を控えに残し、パスワードを除く。`draftId` が控えを識別する。
+4. **部署名を画面へ渡す** 取得した部署を `Model` に `department` という名前で入れる。画面は `${department.deptName}` から「人事部」を取り出せる。
 5. **更新前に内容を確認する** 確認画面の部署は人事部。社員情報を保存するのは「変更確定」のときなので、データベースの部署番号はまだ `400` である。
 
 <a id="section-11-5-2-check"></a>
 
 #### 変更 2　入力を検査し、変更後の部署名を表示する（changeConfirm）【エラーチェックあり】
 
-「確認画面へ」を押したとき、入力チェックの結果によって返す画面が変わる。人事部に変更してパスワード欄を空にした場合を例に、処理がどこで止まるかを追う。　[前の図へ](#section-11-5-2)　[早見表に戻る](#section-11)
+「確認画面へ」を押したとき、入力チェックの結果によって返す画面が変わる。人事部に変更してパスワードに `abc` と入力した場合を例に、処理がどこで止まるかを追う。　[前の図へ](#section-11-5-2)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3205,11 +3187,10 @@ sequenceDiagram
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
-    participant Session as HttpSession
 
     View ->> Ctrl: POST /changeConfirm
-    Ctrl ->> Ctrl: ① discardDraft(draftId)
-    alt bindingResult.hasErrors() が true
+    Ctrl ->> Ctrl: ① bindingResult.hasErrors()
+    alt 入力エラーあり
         opt パスワードが未入力または空白だけ
             Ctrl ->> Model: ② passwordBlank を true に設定
         end
@@ -3226,93 +3207,87 @@ sequenceDiagram
         DSvc ->> DSvc: orElse(null) で値を取り出す
         DSvc -->> Ctrl: 人事部の Department
         Ctrl ->> Model: department に人事部を設定
-        Ctrl ->> Ctrl: prepareDraft(employeeForm, model)
-        Ctrl ->> Session: 社員番号を含み、パスワードを除いた控えを保存
-        Ctrl ->> Model: draftId を設定
         Ctrl -->> View: return "change_confirm"
     end
 ```
 
-1. **再確認時に古い控えを消す** `@Valid` の検査結果を `BindingResult` で調べる前に、送られた `draftId` の控えを破棄する。入力エラーがあれば、新しい控えは作らない。
-2. **必須と文字数を区別する** 空欄や空白だけなら `passwordBlank` を設定し、V009だけを表示する。入力があり4文字未満または16文字を超えた場合はV010を表示する（9.8節）。
+1. **入力エラーの有無を調べる** `abc` は3文字なので、`@Size` で指定した最小の4文字に届かない。`BindingResult` に文字数エラー（V010）が入り、`hasErrors()` は `true` になる。
+2. **必須と文字数を区別する** `abc` が入力されているので、`passwordBlank` を設定せずにV010を表示する。空欄や空白だけの場合は `passwordBlank` を `true` にしてV009だけを表示する（9.8節）。
 3. **選び直した部署を残す** 部署一覧を取り直し、送信されたフォームの部署番号 `100` を使う。ここで社員を読み直すと部署が総務部に戻ってしまう。
 4. **変更画面で入力し直す** `change` を返し、該当項目にエラーを表示する。社員番号は `10002` のまま、パスワード欄は空にする。`update` は呼ばない。
 
 <a id="section-11-5-3"></a>
 
-#### 変更 3　「修正する」で変更途中の値に戻る（changeInput）【正常系のみ】
+#### 変更 3　「修正する」で変更画面に戻る（backToChangeInput）【正常系のみ】
 
-確認画面で「修正する」を選んだときの操作。変更 2 で作った控えから変更先の人事部を復元し、入力を続ける。　[次の図へ](#section-11-5-3-check)　[早見表に戻る](#section-11)
+総務部から人事部に変えた後で、もう一度入力し直す。社員番号は `10002` のまま、部署には変更先の人事部が選ばれている。　[次の図へ](#section-11-5-3-check)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
     participant View as 画面
     participant Ctrl as EmployeeController
-    participant Session as HttpSession
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
 
-    View ->> Ctrl: ① GET /changeInput/10002<br/>（draftId）
-    Ctrl ->> Ctrl: ② findDraft(draftId, 10002, model)
-    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
-    Session -->> Ctrl: 社員番号10002の控え
-    Ctrl ->> Model: ③ draftId を設定
-    Ctrl ->> Model: 控えを employeeForm に設定
-    Ctrl ->> DSvc: ④ findAll()
+    View ->> Ctrl: ① POST /changeInput/10002<br/>（パスワードを除く6項目）
+    Ctrl ->> Ctrl: ② employeeForm.setEmpNo(empNo)
+    Ctrl ->> DSvc: ③ findAll()
     DSvc ->> DRep: findAll()
-    DRep -->> DSvc: 部署一覧
+    DRep -->> DSvc: List<Department>
     DSvc -->> Ctrl: 部署一覧
-    Ctrl ->> Model: departments に部署一覧を設定
-    Ctrl -->> View: return "change"
-    Note over View,Ctrl: 人事部を選択して表示
+    Ctrl ->> Model: addAttribute("departments", 部署一覧)
+    Ctrl -->> View: ④ return "change"
+    Note over View,Ctrl: 人事部を選択<br/>パスワード欄は空
 ```
 
-1. **社員番号と控えのIDを渡す** `/changeInput/10002` の `10002` は変更する社員の番号。`?` の後の `draftId` は今回の控えのIDである。
-2. **同じ社員の控えを探す** `findDraft` がセッションから控えを取り出す。URLと控えの社員番号はいずれも `10002` である。
-3. **控えのIDと変更途中の情報を戻す** `draftId` を非表示欄（`hidden`）に入れ、次の確認に引き継ぐ。控えを `employeeForm` として使うので、変更先の部署番号 `100` が残る。
-4. **入力を続ける** 部署一覧を取得し、人事部を選択して表示する。パスワードを再入力して「確認画面へ」を押し、変更 2 で再確認する。
+1. **社員番号と入力内容を送る** 社員番号 `10002` はURLに入れる。変更後の氏名・カナ・性別・部署番号は、このタブの「修正する」用のフォームから `hidden` で送る。パスワードは送らない。
+2. **社員番号をフォームに入れる** `@PathVariable` で受け取った `10002` を `setEmpNo` で設定する。Springが受け取ったほかの6項目には、変更後の値が入っている。
+3. **部署の選択肢を作る** `findAll()` で部署一覧を取得する。社員を読み直すと変更前の総務部に戻ってしまうので、社員の検索は行わない。
+4. **選んだ人事部を表示する** `change.html` は部署番号 `100` の人事部を選択する。パスワードを入れ直し、「確認画面へ」を押すと、変更 2 に進む。
 
 <a id="section-11-5-3-check"></a>
 
-#### 変更 3　「修正する」で変更途中の値に戻る（changeInput）【エラーチェックあり】
+#### 変更 3　「修正する」で変更画面に戻る（backToChangeInput）【エラーチェックあり】
 
-修正用のIDが届いても、その控えが見つからない場合や、社員番号が一致しない場合の表示を確認する。　[前の図へ](#section-11-5-3)　[早見表に戻る](#section-11)
+「修正する」で戻った直後と、その後にパスワードを空欄のまま「確認画面へ」を押したときを比べる。　[前の図へ](#section-11-5-3)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
     participant View as 画面
     participant Ctrl as EmployeeController
-    participant Session as HttpSession
-    participant Svc as EmployeeServiceImpl
     participant DSvc as DepartmentServiceImpl
     participant DRep as DepartmentRepository
     participant Model as Model
 
-    View ->> Ctrl: GET /changeInput/10002<br/>（draftId）
-    Ctrl ->> Ctrl: ① findDraft(draftId, 10002, model)
-    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
-    Session -->> Ctrl: 控え、または null
-    alt 控えがあり社員番号も一致
-        Ctrl ->> Model: draftId を設定
-        Ctrl ->> Model: 控えを employeeForm に設定
-    else 控えがない、または社員番号が不一致
-        Ctrl ->> Svc: ② findById(10002)
-        Svc -->> Ctrl: 現在の Employee（部署番号400）
-        Ctrl ->> Ctrl: パスワードを除いた登録内容を転記
-        Ctrl ->> Model: 作成した employeeForm を設定
-    end
-    Ctrl ->> DSvc: ③ findAll()
+    View ->> Ctrl: ① POST /changeInput/10002<br/>「修正する」
+    Ctrl ->> Ctrl: employeeForm.setEmpNo(empNo)
+    Ctrl ->> DSvc: findAll()
     DSvc ->> DRep: findAll()
     DRep -->> DSvc: 部署一覧
     DSvc -->> Ctrl: 部署一覧
     Ctrl ->> Model: departments に部署一覧を設定
-    Ctrl -->> View: return "change"
+    Ctrl -->> View: return "change"（パスワード欄は空）
+    View ->> Ctrl: ② POST /changeConfirm<br/>再び「確認画面へ」
+    Ctrl ->> Ctrl: bindingResult.hasErrors()
+    alt パスワードが未入力
+        Ctrl ->> Model: ③ passwordBlank を true に設定
+        Ctrl ->> DSvc: findAll()
+        DSvc ->> DRep: findAll()
+        DRep -->> DSvc: 部署一覧
+        DSvc -->> Ctrl: 部署一覧
+        Ctrl ->> Model: departments に部署一覧を設定
+        Ctrl -->> View: ④ return "change"（V009を表示）
+    else 全項目が正しい
+        Note over Ctrl,Model: 変更 2 と同じ手順で部署名を用意
+        Ctrl -->> View: return "change_confirm"
+    end
 ```
 
-1. **別の社員の入力を使わない** IDに対応する控えが見つからない場合や、控えの社員番号が `10002` と異なる場合、`findDraft` は `null` を返す。新規登録の控えも使えない。
-2. **本人の保存済みの情報を使う** 変更 1 と同じ手順で社員を読み直す。まだ変更を確定していなければ、この例では部署番号が `400` の総務部に戻る。
-3. **変更画面を作り直す** 部署一覧を再取得し、保存済みの部署を選んで表示する。パスワード欄は空にする。別の社員のIDを次の確認に引き継がない。
+1. **戻った直後はエラーを出さない** `backToChangeInput` は入力をやり直すための処理なので、`@Valid` を付けない。パスワード欄が空でも、この時点ではメッセージを出さない。
+2. **もう一度確認するときに検査する** 次のリクエストは `changeConfirm` が受け取る。ここで `@Valid` が働き、パスワードが空欄なら `hasErrors()` が `true` になる。
+3. **必須のメッセージだけを出す** `passwordBlank` を `true` にする。文字数のメッセージは重ねず、「パスワードは必須項目です」（V009）を表示する。
+4. **同じ画面で入力し直す** 部署一覧を取り直して `change` を返し、社員番号 `10002` と変更先の人事部を残す。パスワードを入力し直すまで更新には進めない。
 
 <a id="section-11-5-4"></a>
 
@@ -3326,26 +3301,23 @@ sequenceDiagram
     participant Ctrl as EmployeeController
     participant Svc as EmployeeServiceImpl
     participant Rep as EmployeeRepository
-    participant Session as HttpSession
     participant Model as Model
 
-    View ->> Ctrl: ① POST /changeEmployee<br/>（EmployeeForm、draftId）
+    View ->> Ctrl: ① POST /changeEmployee<br/>（EmployeeForm）
     Ctrl ->> Svc: ② update(employeeForm)
     Svc ->> Svc: 社員番号と入力値を Employee に転記
     Svc ->> Rep: ③ save(employee)
     Rep -->> Svc: 更新後の Employee
     Svc -->> Ctrl: 社員番号10002・部署番号100
-    Ctrl ->> Ctrl: ④ discardDraft(draftId)
-    Ctrl ->> Session: removeAttribute("employeeDraft:" + draftId)
-    Ctrl ->> Model: ⑤ addAttribute("employee", 更新後の社員)
-    Ctrl -->> View: return "change_complete"
+    Ctrl ->> Model: ④ addAttribute("employee", 更新後の社員)
+    Ctrl -->> View: ⑤ return "change_complete"
     Note over View,Ctrl: 「変更が完了しました」を表示
 ```
 
-1. **確定した値を送る** 「変更確定」を押すと、確認画面の非表示欄から社員番号と入力値がPOSTで送られる。`draftId` は保存後に消す控えを特定するために使う。
+1. **確定した値を送る** 「変更確定」を押すと、確定用のフォームの `hidden` から、社員番号 `10002` とパスワードを含む7項目がPOSTの本文で届く。
 2. **更新対象を引き継ぐ** Serviceの `update` は、フォームから `Employee` にすべての入力項目を写す。社員番号 `10002` も写すので、誰の情報を変更するかが分かる。
 3. **既存の社員を更新する** この例では `10002` の行が存在するため、`save` で同じ行の部署番号が `400` から `100` に変わる。入力したパスワードも保存される。社員番号は変わらない。
-4. **確定した控えを消す** 保存が終わったら、`discardDraft` が今回の `draftId` を使って、修正用の控えをセッションから取り除く。
+4. **更新した社員を画面に渡す** `update` が返した `Employee` を `employee` という名前で `Model` に入れる。この社員の部署番号は人事部の `100` になっている。
 5. **結果を確認する** 完了画面を表示する。社員番号 `10002` で再検索すると、同じ社員の所属部署が「人事部」に変わったことを確認できる。
 
 <a id="section-11-6"></a>
@@ -3546,13 +3518,13 @@ sequenceDiagram
 | CT-C-020 | 部署名検索 | `GET /selectByDeptNo` (未送信・空文字・空白のみ) | 社員を検索せず、部署リストとV015がModelに設定され、searchに「部署を選択してください。」と表示されること。 |
 | CT-C-022 | 検索分離 | 各検索URLへ他の検索条件も送信する | URLに対応する条件だけを使い、他の検索へ切り替わらないこと。対象項目が未入力なら対応するメッセージを表示すること。 |
 | CT-C-007   | 登録画面 | `GET /input`                         | 部署リストが Model に設定され、input ビューが返されること。                                              |
-| CT-C-007-2 | 登録修正 | `GET /input`（draftId付き） | 再読み込みしても入力値と部署一覧を表示し、パスワード欄は空にすること。 |
+| CT-C-007-2 | 登録修正 | `POST /input` | 送信した6項目と部署一覧を表示する。パスワード欄は空で、入力エラーは表示しないこと。 |
 | CT-C-008   | 登録確認 | `POST /inputConfirm` (正常)          | 入力内容が保持され、input_confirm ビューが返されること。                                                 |
 | CT-C-009   | 登録確認 | `POST /inputConfirm` (必須エラー)    | 必須項目未入力時に、input ビューに戻りエラーが表示されること。                                           |
 | CT-C-010   | 登録確認 | `POST /inputConfirm` (サイズエラー)  | 文字数制限違反時に、input ビューに戻りエラーが表示されること。                                           |
 | CT-C-011   | 登録実行 | `POST /saveEmployee`                 | 社員情報が保存され、採番された社員番号とともに input_complete ビューが返されること。                     |
 | CT-C-014   | 変更画面 | `GET /changeInput/{empNo}`              | 既存の社員情報と部署リストが Model に設定され、change ビューが返されること。                             |
-| CT-C-014-2 | 変更修正 | `GET /changeInput/{empNo}`（draftId付き） | 同じ社員の変更内容を復元し、部署一覧を再取得すること。パスワード欄は空にすること。 |
+| CT-C-014-2 | 変更修正 | `POST /changeInput/{empNo}` | URLの社員番号、送信した6項目と部署一覧を表示する。社員を再検索せず、パスワード欄は空にすること。 |
 | CT-C-015   | 変更確認 | `POST /changeConfirm` (正常)         | 入力内容が保持され、change_confirm ビューが返されること。                                                |
 | CT-C-016   | 変更確認 | `POST /changeConfirm` (必須エラー)   | 必須項目未入力時に、change ビューに戻りエラーが表示されること。                                          |
 | CT-C-016-2 | 変更確認 | `POST /changeConfirm` (サイズエラー) | 文字数制限違反時に、change ビューに戻りエラーが表示されること。                                          |

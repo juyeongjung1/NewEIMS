@@ -9,7 +9,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -213,22 +212,12 @@ class CaseControllerTest {
     @Test void tc021() throws Exception { invalid(true,false); }
     @Test void tc027() throws Exception { invalid(true,true); }
 
-    String confirmDraft(MockHttpSession session, boolean edit) throws Exception {
-        when(departments.findById(100)).thenReturn(hr);
-        var request = edit ? current("/changeConfirm") : form("/inputConfirm",false);
-        var result = page(request.session(session),edit ? "change_confirm" : "input_confirm")
-            .andExpect(model().attributeExists("draftId")).andReturn();
-        return (String) result.getModelAndView().getModel().get("draftId");
-    }
-
     @Test void tc015() throws Exception {
         var saved = new Employee(20001,"山田","太郎","ヤマダ","タロウ","passwords",1,hr);
         when(employees.save(any())).thenReturn(saved);
-        var session = new MockHttpSession();
-        var draftId = confirmDraft(session,false);
-        page(form("/saveEmployee",false).session(session).param("draftId",draftId),"input_complete")
+        page(form("/saveEmployee",false),"input_complete")
             .andExpect(model().attribute("employee",saved));
-        page(get("/input").session(session).param("draftId",draftId),"input")
+        page(get("/input"),"input")
             .andExpect(model().attribute("employeeForm",hasProperty("lastName",nullValue())));
         verify(employees).save(any());
     }
@@ -243,52 +232,42 @@ class CaseControllerTest {
 
     @Test void tc022() throws Exception {
         when(employees.update(any())).thenReturn(yamada);
-        var session = new MockHttpSession();
-        var draftId = confirmDraft(session,true);
-        page(current("/changeEmployee").session(session).param("draftId",draftId),"change_complete")
+        page(current("/changeEmployee"),"change_complete")
             .andExpect(model().attribute("employee",yamada));
-        when(employees.findById(10001)).thenReturn(yamada);
-        page(get("/changeInput/10001").session(session).param("draftId",draftId),"change")
-            .andExpect(model().attributeDoesNotExist("draftId"));
-        verify(employees).findById(10001);
         verify(employees).update(any());
+        when(employees.findById(10001)).thenReturn(yamada);
+        page(get("/changeInput/10001"),"change")
+            .andExpect(model().attribute("employeeForm",hasProperty("empNo",is(10001))))
+            .andExpect(model().attribute("employeeForm",hasProperty("firstName",is("陽翔"))));
+        verify(employees).findById(10001);
     }
 
     @Test void tc043() throws Exception {
         when(departments.findAll()).thenReturn(depts);
-        var session = new MockHttpSession();
-        var draftId = confirmDraft(session,false);
-        var otherTab = confirmDraft(session,false);
-        page(get("/input").param("draftId",draftId),"input")
-            .andExpect(model().attribute("employeeForm",hasProperty("lastName",nullValue())));
-        page(get("/input").session(session).param("draftId",draftId),"input").andExpect(model().attribute("departments",depts))
+        page(post("/input").param("lastName","山田").param("firstName","太郎")
+            .param("lastKana","ヤマダ").param("firstKana","タロウ")
+            .param("gender","1").param("deptNo","100"),"input")
+            .andExpect(model().attribute("departments",depts))
             .andExpect(model().attribute("employeeForm",hasProperty("lastName",is("山田"))))
+            .andExpect(model().attribute("employeeForm",hasProperty("firstName",is("太郎"))))
+            .andExpect(model().attribute("employeeForm",hasProperty("deptNo",is(100))))
             .andExpect(model().attribute("employeeForm",hasProperty("password",nullValue())))
-            .andExpect(content().string(containsString("type=\"password\"")))
-            .andExpect(content().string(not(containsString("value=\"passwords\""))));
-        // 再確認でエラーになっても、使った控えだけを破棄する。
-        page(post("/inputConfirm").session(session).param("draftId",draftId),"input");
-        page(get("/input").session(session).param("draftId",draftId),"input")
-            .andExpect(model().attribute("employeeForm",hasProperty("lastName",nullValue())));
-        page(get("/input").session(session).param("draftId",otherTab),"input")
-            .andExpect(model().attribute("employeeForm",hasProperty("lastName",is("山田"))));
+            .andExpect(model().hasNoErrors());
+        verifyNoInteractions(employees);
     }
 
     @Test void tc044() throws Exception {
         when(departments.findAll()).thenReturn(depts);
-        var session = new MockHttpSession();
-        var draftId = confirmDraft(session,true);
-        when(employees.findById(10002)).thenReturn(nakata);
-        page(get("/changeInput/10002").session(session).param("draftId",draftId),"change")
-            .andExpect(model().attribute("employeeForm",hasProperty("lastName",is("中田"))))
-            .andExpect(model().attributeDoesNotExist("draftId"));
-        page(get("/changeInput/10001").session(session).param("draftId",draftId),"change").andExpect(model().attribute("departments",depts))
+        page(post("/changeInput/10001").param("lastName","山田").param("firstName","陽翔")
+            .param("lastKana","ヤマダ").param("firstKana","ヒナタ")
+            .param("gender","1").param("deptNo","100"),"change")
+            .andExpect(model().attribute("departments",depts))
             .andExpect(model().attribute("employeeForm",hasProperty("empNo",is(10001))))
-            .andExpect(content().string(containsString("type=\"password\"")))
             .andExpect(model().attribute("employeeForm",hasProperty("firstName",is("陽翔"))))
+            .andExpect(model().attribute("employeeForm",hasProperty("deptNo",is(100))))
             .andExpect(model().attribute("employeeForm",hasProperty("password",nullValue())))
-            .andExpect(content().string(not(containsString("value=\"password\""))));
-        verify(employees,never()).findById(10001);
+            .andExpect(model().hasNoErrors());
+        verifyNoInteractions(employees);
     }
 
     @Test void tc016() throws Exception {

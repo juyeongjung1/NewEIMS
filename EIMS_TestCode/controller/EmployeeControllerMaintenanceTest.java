@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -181,35 +180,29 @@ class EmployeeControllerMaintenanceTest {
 	}
 
 	@Test
-	@DisplayName("変更確認から「修正する」（GET /changeInput/{empNo}）：入力値を保持して change に戻る")
+	@DisplayName("変更確認から「修正する」（POST /changeInput/{empNo}）：入力値を保持して change に戻る")
 	void testBackToChangeInput_ReturnsChangeWithDepartments() throws Exception {
 		Mockito.when(departmentService.findAll()).thenReturn(deptList);
 
-		Mockito.when(departmentService.findById(100)).thenReturn(new Department(100, "営業部"));
-		MockHttpSession session = new MockHttpSession();
-		var confirmation = mockMvc.perform(post("/changeConfirm").session(session)
-				.param("empNo", "10001")
+		mockMvc.perform(post("/changeInput/10001")
 				.param("lastName", "山田")
 				.param("firstName", "陽翔")
 				.param("lastKana", "ヤマダ")
 				.param("firstKana", "ヒナタ")
-				.param("password", "password")
 				.param("gender", "1")
 				.param("deptNo", "100"))
-				.andExpect(view().name("change_confirm"))
-				.andExpect(model().attributeExists("draftId"))
-				.andExpect(content().string(containsString("method=\"get\"")))
-				.andReturn();
-		String draftId = (String) confirmation.getModelAndView().getModel().get("draftId");
-
-		mockMvc.perform(get("/changeInput/10001").session(session).param("draftId", draftId))
-				.andExpect(model().attribute("employeeForm", hasProperty("password", nullValue())))
 				.andExpect(status().isOk())
 				.andExpect(view().name("change"))
-				.andExpect(model().attributeExists("departments"))
 				.andExpect(model().attribute("departments", hasSize(3)))
-				// 「修正する」で戻る際、入力値が保持されている（employeeForm に反映）
-				.andExpect(model().attribute("employeeForm", hasProperty("empNo", is(10001))));
+				.andExpect(model().attribute("employeeForm", hasProperty("empNo", is(10001))))
+				.andExpect(model().attribute("employeeForm", hasProperty("lastName", is("山田"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("firstName", is("陽翔"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("lastKana", is("ヤマダ"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("firstKana", is("ヒナタ"))))
+				.andExpect(model().attribute("employeeForm", hasProperty("gender", is(1))))
+				.andExpect(model().attribute("employeeForm", hasProperty("deptNo", is(100))))
+				.andExpect(model().attribute("employeeForm", hasProperty("password", nullValue())));
+		Mockito.verifyNoInteractions(employeeService);
 	}
 
 	@Test

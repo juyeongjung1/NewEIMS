@@ -20,24 +20,27 @@
                 </tbody>
             </table>
 
-            <form id="correction" th:action="@{/input}" method="get">
-                <input type="hidden" name="draftId" th:value="${draftId}">
-            </form>
-            <form th:action="@{/saveEmployee}" th:object="${employeeForm}" method="post">
-                <input type="hidden" name="draftId" th:value="${draftId}">
-                <input type="hidden" th:field="*{lastName}">
-                <input type="hidden" th:field="*{firstName}">
-                <input type="hidden" th:field="*{lastKana}">
-                <input type="hidden" th:field="*{firstKana}">
-                <input type="hidden" th:field="*{password}">
-                <input type="hidden" th:field="*{gender}">
-                <input type="hidden" th:field="*{deptNo}">
-
-                <div class="d-flex gap-2 justify-content-center">
+            <div class="d-flex gap-2 justify-content-center">
+                <form th:action="@{/saveEmployee}" th:object="${employeeForm}" method="post">
+                    <input type="hidden" th:field="*{lastName}">
+                    <input type="hidden" th:field="*{firstName}">
+                    <input type="hidden" th:field="*{lastKana}">
+                    <input type="hidden" th:field="*{firstKana}">
+                    <input type="hidden" th:field="*{password}">
+                    <input type="hidden" th:field="*{gender}">
+                    <input type="hidden" th:field="*{deptNo}">
                     <button type="submit" class="btn btn-success px-5">登録確定</button>
-                    <button type="submit" form="correction" class="btn btn-outline-secondary">修正する</button>
-                </div>
-            </form>
+                </form>
+                <form th:action="@{/input}" method="post">
+                    <input type="hidden" name="lastName" th:value="${employeeForm.lastName}">
+                    <input type="hidden" name="firstName" th:value="${employeeForm.firstName}">
+                    <input type="hidden" name="lastKana" th:value="${employeeForm.lastKana}">
+                    <input type="hidden" name="firstKana" th:value="${employeeForm.firstKana}">
+                    <input type="hidden" name="gender" th:value="${employeeForm.gender}">
+                    <input type="hidden" name="deptNo" th:value="${employeeForm.deptNo}">
+                    <button type="submit" class="btn btn-outline-secondary">修正する</button>
+                </form>
+            </div>
         </div>
     </div>
 </body>
