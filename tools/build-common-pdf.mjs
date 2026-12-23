@@ -136,69 +136,7 @@ try {
     height: svg.getBoundingClientRect().height,
   })));
   writeFileSync(join(temporary, "diagrams.json"), JSON.stringify(diagnostics, null, 2));
-  const pdfOptions = { format: "A4", printBackground: true, preferCSSPageSize: true, outline: true, tagged: true };
-  await page.pdf({ ...pdfOptions, path: output });
+  await page.pdf({ path: output, format: "A4", printBackground: true, preferCSSPageSize: true,
+    outline: true, tagged: true });
   console.log(`共通仕様PDFを生成しました。図: ${figures}件、出力: ${output}`);
-
-  // 講義用の抜粋には早見表で選んだ版の図と解説だけを載せる。共通の操作は両版で同じ図を使う。
-  const guide = await page.evaluateHandle(() => document.body);
-  for (const edition of ["正常系", "完成版"]) {
-    await page.evaluate(({ guide, edition }) => {
-      const body = document.createElement("body");
-      const complete = edition === "完成版";
-      document.title = `EIMS シーケンス図（${edition}）`;
-      let pageNumber = 0;
-      for (const chapter of ["section-8", "section-11"]) {
-        const source = guide.querySelector(`#${chapter}`);
-        const title = source.cloneNode(true);
-        title.append(`　${edition}`);
-        const intro = document.createElement("p");
-        intro.textContent = complete
-          ? "青い「完成版」の図では、正常系に分岐を加えた。右の解説で、処理が止まる条件や戻り先を確認しよう。「共通」の図は正常系と同じ手順である。"
-          : "表のリンクから図を開き、矢印の丸数字と右の解説を順に照らし合わせよう。入力チェックがある操作では、すべての項目がチェックを通過した場合を追う。";
-        const original = guide.querySelector(`#${chapter} ~ table`);
-        const table = original.cloneNode(true);
-        table.classList.add("sequence-index");
-        table.tHead.rows[0].cells[1].textContent = "図を開く";
-        table.tHead.rows[0].cells[2].textContent = "ページ";
-        body.append(title, source.nextElementSibling.cloneNode(true), intro, table);
-        pageNumber++;
-        if (chapter === "section-8") {
-          const scope = document.createElement("p");
-          scope.textContent = "この冊子では、共通ガイドの第8章（分析）と第11章（設計）を抜粋した。両版の同じページを開くと、同じ操作を見比べられる。";
-          intro.before(scope);
-          if (complete) {
-            const reading = original.nextElementSibling;
-            body.append(reading.cloneNode(true), reading.nextElementSibling.cloneNode(true));
-          }
-        }
-        const exercise = guide.querySelector(`#${chapter} ~ blockquote`).cloneNode(true);
-        if (chapter === "section-8" && !complete) exercise.querySelector("p + p").remove();
-        body.append(exercise);
-        for (const row of table.tBodies[0].rows) {
-          const [normal, full] = row.querySelectorAll("a");
-          const diagram = guide.querySelector(normal.hash).closest(".diagram-guide").cloneNode(true);
-          if (complete && normal.hash !== full.hash) {
-            const expanded = guide.querySelector(full.hash).closest(".diagram-guide");
-            for (const part of ["p", "svg", "ol"]) {
-              diagram.querySelector(part).replaceWith(expanded.querySelector(part).cloneNode(true));
-            }
-            diagram.classList.add("with-branches");
-            normal.textContent = full.textContent;
-          } else {
-            diagram.querySelector("p > strong").textContent = complete ? "共通" : "正常系";
-          }
-          row.cells[2].textContent = ++pageNumber;
-          const back = diagram.querySelector("p > a");
-          back.setAttribute("href", `#${chapter}`);
-          back.textContent = "早見表に戻る";
-          body.append(diagram);
-        }
-      }
-      document.body.replaceWith(body);
-    }, { guide, edition });
-    const path = join(dirname(output), `EIMS_シーケンス図_${edition}.pdf`);
-    await page.pdf({ ...pdfOptions, path });
-    console.log(`シーケンス図の${edition}を生成しました。出力: ${path}`);
-  }
 } finally { await browser.close(); }

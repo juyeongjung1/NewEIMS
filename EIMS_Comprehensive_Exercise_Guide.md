@@ -70,7 +70,6 @@
   - [11.4 UC004: 社員情報を登録する](#section-11-4)
   - [11.5 UC005: 社員情報を変更する](#section-11-5)
   - [11.6 UC006: 社員情報を削除する](#section-11-6)
-  - [11.7 完成版（正常系と異常系）](#section-11-7)
 - [12. コンポーネントテスト仕様（任意）](#section-12)
   - [12.1 Repository テストケース（任意） (EmployeeRepository)](#section-12-1)
   - [12.2 Controller テストケース（任意） (EmployeeController)](#section-12-2)
@@ -2536,26 +2535,26 @@ if (password == null || password.isBlank()) {
 
 #### 操作別の早見表
 
-11.1～11.6節の**正常系**で上から順に呼び出しを追い、11.7節の**完成版**で分岐を確かめる。表のリンクから図に移動できる。丸数字と右側の解説を照らし合わせよう。
+**正常系のみ**の図で処理の順序を追い、次のページの**エラーチェックあり**の図で、同じ操作の分岐と戻り先を確かめる。図の丸数字は右側の解説に対応する。表の「―」は、1ページで説明する操作を示す。
 
-| 操作 | 正常系で追う処理 | 完成版で確かめる分岐 |
+| 操作 | 正常系のみ | エラーチェックあり |
 | --- | --- | --- |
-| 一覧 | [全社員を画面へ渡す](#section-11-1) | [正常系と共通](#section-11-1) |
-| 詳細 | [社員番号で1人を取得](#section-11-2) | [正常系と共通](#section-11-2) |
-| 検索画面の表示 | [部署の選択肢を作る](#section-11-3-1) | [正常系と共通](#section-11-3-1) |
-| 社員番号検索 | [社員1人を詳細画面へ](#section-11-3-2) | [未入力と該当者なし](#section-11-7-1) |
-| 社員名検索 | [氏と名の部分一致検索](#section-11-3-3) | [空白だけの入力と0件](#section-11-7-2) |
-| 部署名検索 | [部署番号で社員を検索](#section-11-3-4) | [未選択と所属社員なし](#section-11-7-3) |
-| 登録 1　初回表示 | [空のフォームと部署一覧](#section-11-4-1) | [正常系と共通](#section-11-4-1) |
-| 登録 2　入力確認 | [部署名を取得し控えを作る](#section-11-4-2) | [入力チェックとエラー表示](#section-11-7-4) |
-| 登録 3　修正する | [登録用の控えを復元](#section-11-4-3) | [控えなし・変更用の控え](#section-11-7-5) |
-| 登録 4　確定 | [採番して1人追加](#section-11-4-4) | [正常系と共通](#section-11-4-4) |
-| 変更 1　初回表示 | [現在の社員情報と部署一覧](#section-11-5-1) | [正常系と共通](#section-11-5-1) |
-| 変更 2　入力確認 | [変更先の部署名と控え](#section-11-5-2) | [入力エラーと選択の保持](#section-11-7-6) |
-| 変更 3　修正する | [本人の控えを復元](#section-11-5-3) | [控えなし・社員番号の不一致](#section-11-7-7) |
-| 変更 4　確定 | [同じ社員番号で更新](#section-11-5-4) | [正常系と共通](#section-11-5-4) |
-| 削除 1　確認 | [社員情報を表示](#section-11-6-1) | [確認時に対象なし](#section-11-7-8) |
-| 削除 2　確定 | [再確認して1人削除](#section-11-6-2) | [社員番号なし・対象なし](#section-11-7-9) |
+| 一覧 | [全社員を画面へ渡す](#section-11-1) | ― |
+| 詳細 | [社員番号で1人を取得](#section-11-2) | ― |
+| 検索画面の表示 | [部署の選択肢を作る](#section-11-3-1) | ― |
+| 社員番号検索 | [社員1人を詳細画面へ](#section-11-3-2) | [未入力と該当者なし](#section-11-3-2-check) |
+| 社員名検索 | [氏と名の部分一致検索](#section-11-3-3) | [空白だけの入力と0件](#section-11-3-3-check) |
+| 部署名検索 | [部署番号で社員を検索](#section-11-3-4) | [未選択と所属社員なし](#section-11-3-4-check) |
+| 登録 1　初回表示 | [空のフォームと部署一覧](#section-11-4-1) | ― |
+| 登録 2　入力確認 | [部署名を取得し控えを作る](#section-11-4-2) | [入力チェックとエラー表示](#section-11-4-2-check) |
+| 登録 3　修正する | [登録用の控えを復元](#section-11-4-3) | [控えなし・変更用の控え](#section-11-4-3-check) |
+| 登録 4　確定 | [採番して1人追加](#section-11-4-4) | ― |
+| 変更 1　初回表示 | [現在の社員情報と部署一覧](#section-11-5-1) | ― |
+| 変更 2　入力確認 | [変更先の部署名と控え](#section-11-5-2) | [入力エラーと選択の保持](#section-11-5-2-check) |
+| 変更 3　修正する | [本人の控えを復元](#section-11-5-3) | [控えなし・社員番号の不一致](#section-11-5-3-check) |
+| 変更 4　確定 | [同じ社員番号で更新](#section-11-5-4) | ― |
+| 削除 1　確認 | [社員情報を表示](#section-11-6-1) | [確認時に対象なし](#section-11-6-1-check) |
+| 削除 2　確定 | [再確認して1人削除](#section-11-6-2) | [社員番号なし・対象なし](#section-11-6-2-check) |
 
 > **登録・変更を最初に読むとき**　そのまま確定する場合は1 → 2 → 4と進む。「修正する」を試すときは2 → 3 → 2と進み、再確認してから4へ進む。
 
@@ -2563,7 +2562,7 @@ if (password == null || password.isBlank()) {
 
 ### 11.1 UC001: 社員一覧を表示する
 
-**正常系・完成版 共通**　「社員一覧」を押すと、社員のリストがどこから届き、どの名前で画面に渡されるかを追う。　[早見表に戻る](#section-11)
+「社員一覧」を押すと、社員のリストがどこから届き、どの名前で画面に渡されるかを追う。　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -2598,7 +2597,7 @@ sequenceDiagram
 
 ### 11.2 UC002: 社員詳細を表示する
 
-**正常系・完成版 共通**　社員一覧と検索結果一覧では、同じ形式の氏名リンクを使う。配布データの中田 結衣を例に、氏名を押してから詳細が表示されるまでを追う。　[早見表に戻る](#section-11)
+社員一覧と検索結果一覧では、同じ形式の氏名リンクを使う。配布データの中田 結衣を例に、氏名を押してから詳細が表示されるまでを追う。　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -2636,7 +2635,7 @@ sequenceDiagram
 
 #### 検索画面を開く　showSearch(Model)
 
-**正常系・完成版 共通**　「社員検索」または「検索画面へ」を押してから、検索条件を入力できるようになるまでを示す。この時点で必要なデータは、プルダウンに並べる部署一覧だけである。　[早見表に戻る](#section-11)
+「社員検索」または「検索画面へ」を押してから、検索条件を入力できるようになるまでを示す。この時点で必要なデータは、プルダウンに並べる部署一覧だけである。　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -2668,9 +2667,9 @@ sequenceDiagram
 
 <a id="section-11-3-2"></a>
 
-#### 社員番号検索　searchByEmpNo(Integer, Model)
+#### 社員番号検索 searchByEmpNo(Integer, Model)【正常系のみ】
 
-**正常系**　社員番号 `10002` の中田 結衣が見つかり、そのまま詳細が表示される流れを追う。　[完成版を見る](#section-11-7-1)
+社員番号 `10002` の中田 結衣が見つかり、そのまま詳細が表示される流れを追う。　[次の図へ](#section-11-3-2-check)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -2696,430 +2695,11 @@ sequenceDiagram
 3. **詳細画面へ渡す** 11.2節と同じ `employee` という名前で社員1人分の情報を `Model` に入れる。
 4. **取得済みの情報を使う** `employee_detail.html` を使ってそのまま詳細を表示する。ここで `GET /detail/10002` を送り直す必要はない。
 
-<a id="section-11-3-3"></a>
+<a id="section-11-3-2-check"></a>
 
-#### 社員名検索　searchByEmpName(String, Model)
+#### 社員番号検索 searchByEmpNo(Integer, Model)【エラーチェックあり】
 
-**正常系**　画面の「氏名で検索」に「田」と入力する。氏または名に「田」が含まれる社員を検索する。　[完成版を見る](#section-11-7-2)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Svc as EmployeeServiceImpl
-    participant Rep as EmployeeRepository
-    participant Model as Model
-
-    View ->> Ctrl: ① GET /selectByEmpName<br/>（keyword=田）
-    Ctrl ->> Svc: ② findByEmpName(keyword)
-    Svc ->> Rep: findByLastNameContainingOrFirstNameContaining<br/>(keyword, keyword)
-    Rep -->> Svc: List<Employee>
-    Svc -->> Ctrl: 「田」を含む社員のリスト
-    Ctrl ->> Model: ③ employees に社員のリストを設定
-    Ctrl -->> View: ④ return "search_result"
-    Note over View,Ctrl: 該当する社員を一覧表示
-```
-
-1. **社員名の一部を受け取る** 「氏名で検索」の「検索」を押すと、入力した「田」が `keyword` として届く。検索に使う文字数に上限はない。
-2. **氏と名を同時に検索する** `Containing` は「含む」、`Or` は「または」を表す。Repositoryの第1引数は氏、第2引数は名を調べるので、同じ「田」を2回渡す。
-3. **結果をリストで渡す** 「中田」のように氏に「田」を含む社員や、名に「田」を含む社員をまとめて `employees` として渡す。
-4. **一覧から詳細へ進む** `search_result.html` は、該当者が1人でも一覧を表示する。氏名を押すと11.2節の詳細表示へ進む。
-
-<a id="section-11-3-4"></a>
-
-#### 部署名検索　searchByDeptNo(Integer, Model)
-
-**正常系**　「人事部」を選んだときに、部署番号 `100` を使ってその部署の社員を検索する。　[完成版を見る](#section-11-7-3)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Svc as EmployeeServiceImpl
-    participant Rep as EmployeeRepository
-    participant Model as Model
-
-    View ->> Ctrl: ① GET /selectByDeptNo<br/>（deptNo=100）
-    Ctrl ->> Svc: ② findByDeptNo(deptNo)
-    Svc ->> Rep: findByDeptNo(deptNo)
-    Rep -->> Svc: List<Employee>
-    Svc -->> Ctrl: 人事部の社員リスト
-    Ctrl ->> Model: ③ employees に社員のリストを設定
-    Ctrl -->> View: ④ return "search_result"
-    Note over View,Ctrl: 該当する社員を一覧表示
-```
-
-1. **部署番号を送る** 人事部の選択肢には `th:value` で `100` が設定されている。「検索」を押すと `GET /selectByDeptNo?deptNo=100` を送る。
-2. **その部署の社員を探す** ここで呼ぶのは社員を扱うServiceとRepositoryである。`findByDeptNo(100)` で部署番号が100の社員をまとめて取得する。
-3. **社員のリストを渡す** 画面に並べるのは人事部に所属する社員である。社員名検索と同じ `employees` という名前で `Model` に入れる。
-4. **共通の結果画面を使う** `search_result.html` で社員の一覧を表示する。氏名を押すと、その人の詳細画面が開く。
-
-<a id="section-11-4"></a>
-
-### 11.4 UC004: 社員情報を登録する
-
-<a id="section-11-4-1"></a>
-
-#### 登録 1　空の登録画面を開く（showInputPage）
-
-**正常系・完成版 共通**　新入社員を人事部に登録する例で、ボタンを押すたびに何が起こるかを追う。まず、氏名を入力するための空のフォームと、所属部署を選ぶための一覧を用意する。　[早見表に戻る](#section-11)
-
-```mermaid
-sequenceDiagram
-    actor Admin as 人事部管理者
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant DSvc as DepartmentServiceImpl
-    participant DRep as DepartmentRepository
-    participant Model as Model
-
-    Admin ->> View: 「新規登録」を押す
-    View ->> Ctrl: ① GET /input
-    Ctrl ->> Ctrl: findDraft(null, null, model)
-    Ctrl ->> Model: ② addAttribute("employeeForm", new EmployeeForm())
-    Ctrl ->> DSvc: ③ findAll()
-    DSvc ->> DRep: findAll()
-    DRep -->> DSvc: List<Department>
-    DSvc -->> Ctrl: 部署一覧
-    Ctrl ->> Model: addAttribute("departments", 部署一覧)
-    Ctrl -->> View: ④ return "input"
-    View -->> Admin: 空の入力欄と部署の選択肢を表示
-```
-
-1. **空のフォームで始める** 「新規登録」を押すと `GET /input` が届く。初回は修正用のID `draftId` を送らないので、`findDraft` は `null` を返す。
-2. **入力を受ける入れ物を作る** `EmployeeForm` は氏名、カナ、パスワード、性別、部署番号などをまとめるクラスである。新しい空のフォームを `employeeForm` としてModelに入れる。社員番号はまだない。
-3. **部署の選択肢を用意する** 新入社員の所属部署はこれから決める。`findAll()` で全部署を取得し、`departments` という名前で画面に渡す。
-4. **フォームと入力欄を結び付ける** `input.html` では `th:object` でフォームを指定し、`th:field` で氏の欄と `lastName` などを対応させる。ここではまだ社員を保存しない。
-
-<a id="section-11-4-2"></a>
-
-#### 登録 2　入力内容を検査し、確認画面を作る（confirmRegistration）
-
-**正常系**　「確認画面へ」を押し、所属先に人事部を選んだ内容を確認する。そのまま確定する場合は「登録 4」へ、入力し直す場合は「登録 3」へ進む。　[完成版を見る](#section-11-7-4)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant DSvc as DepartmentServiceImpl
-    participant DRep as DepartmentRepository
-    participant Model as Model
-    participant Session as HttpSession
-
-    View ->> Ctrl: ① POST /inputConfirm<br/>（EmployeeForm、再確認時は draftId）
-    Ctrl ->> Ctrl: discardDraft(draftId)
-    Ctrl ->> Ctrl: ② bindingResult.hasErrors() は false
-    Ctrl ->> DSvc: ③ findById(100)
-    DSvc ->> DRep: findById(100)
-    DRep -->> DSvc: 部署の検索結果
-    DSvc ->> DSvc: orElse(null) で値を取り出す
-    DSvc -->> Ctrl: 人事部の Department
-    Ctrl ->> Model: department に人事部を設定
-    Ctrl ->> Ctrl: ④ prepareDraft(employeeForm, model)
-    Ctrl ->> Session: パスワードを除いた控えを保存
-    Ctrl ->> Model: draftId を設定
-    Ctrl -->> View: ⑤ return "input_confirm"
-```
-
-1. **入力をフォームにまとめる** 「確認画面へ」を押すと、Springは氏名などを `EmployeeForm` に入れ、`@Valid` で検査する。
-2. **入力チェックを通過する** 初回は破棄する控えがない。再確認時は前の控えを破棄する。`hasErrors()` が `false` なら確認画面の準備に進む。
-3. **部署名を取得する** `deptNo=100` を使い、`findById(deptNo).orElse(null)` で `Department` を取得する。確認画面には人事部と表示できる。
-4. **修正用の控えを作る** `prepareDraft` がパスワードを除いたコピーを `HttpSession` に保存する。`draftId` は次のリクエストでこの控えを探すためのIDである。
-5. **保存前に内容を見せる** 氏名と部署名を表示し、パスワードは伏せ字にする。社員テーブルに追加するのは「登録確定」を押したときである。
-
-<a id="section-11-4-3"></a>
-
-#### 登録 3　「修正する」で入力内容を復元する（showInputPage）
-
-**正常系**　確認画面で「修正する」を選んだときの操作。登録 2 で作った控えから選択済みの人事部を復元し、入力を続ける。　[完成版を見る](#section-11-7-5)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Session as HttpSession
-    participant DSvc as DepartmentServiceImpl
-    participant DRep as DepartmentRepository
-    participant Model as Model
-
-    View ->> Ctrl: ① GET /input<br/>（draftId）
-    Ctrl ->> Ctrl: ② findDraft(draftId, null, model)
-    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
-    Session -->> Ctrl: 新規登録の控え
-    Ctrl ->> Model: ③ draftId を設定
-    Ctrl ->> Model: 控えを employeeForm に設定
-    Ctrl ->> DSvc: ④ findAll()
-    DSvc ->> DRep: findAll()
-    DRep -->> DSvc: 部署一覧
-    DSvc -->> Ctrl: 部署一覧
-    Ctrl ->> Model: departments に部署一覧を設定
-    Ctrl -->> View: return "input"
-    Note over View,Ctrl: 人事部を選択して表示
-```
-
-1. **控えのIDだけを送る** 「修正する」を押すと、`/input` の後の `?` に続けて `draftId` だけを送る。氏名などの入力内容はサーバー上の控えから復元する。
-2. **同じセッションから取り出す** `findDraft` の第2引数 `null` は、社員番号がまだ付いていない新規登録の控えを探すという意味である。
-3. **同じ控えのIDを引き継ぐ** 氏名などをフォームに復元し、`draftId` を非表示欄（`hidden`）に入れる。次の「確認画面へ」でこのIDを送り、古い控えを破棄できるようにする。
-4. **再入力して確認し直す** 部署一覧を取得すると、控えの部署番号に対応する人事部が選ばれる。パスワードを再入力し、登録 2 に戻る。
-
-<a id="section-11-4-4"></a>
-
-#### 登録 4　「登録確定」で新しい社員を保存する（saveEmployee）
-
-**正常系・完成版 共通**　確認画面の「登録確定」を押したときに、初めて社員テーブルに行を追加する。修正用の控えと、確定時に送るフォームの役割を区別して読む。　[早見表に戻る](#section-11)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Svc as EmployeeServiceImpl
-    participant Rep as EmployeeRepository
-    participant Session as HttpSession
-    participant Model as Model
-
-    View ->> Ctrl: ① POST /saveEmployee<br/>（EmployeeForm、draftId）
-    Ctrl ->> Svc: ② save(employeeForm)
-    Svc ->> Svc: Employee に入力値を転記
-    Svc ->> Rep: ③ save(employee)
-    Rep -->> Svc: 社員番号が付いた Employee
-    Svc -->> Ctrl: 登録済みの社員
-    Ctrl ->> Ctrl: ④ discardDraft(draftId)
-    Ctrl ->> Session: removeAttribute("employeeDraft:" + draftId)
-    Ctrl ->> Model: ⑤ addAttribute("employee", 登録済みの社員)
-    Ctrl -->> View: return "input_complete"
-    Note over View,Ctrl: 「登録が完了しました」を表示
-```
-
-1. **保存する値を送る** 確認画面には「修正する」と「登録確定」の2つのフォームがある。確定用フォームは非表示欄（`hidden`）にある入力値を、パスワードも含めてPOSTの本文で送る。
-2. **保存する形に変換する** Serviceは `EmployeeForm` の各項目を、社員テーブルの1行に対応する `Employee` にコピーする。この時点ではJavaのオブジェクトを作っただけである。
-3. **新しい社員番号を受け取る** 新規登録の `empNo` は `null` である。Repositoryの `save` で行を追加すると、データベースが社員番号を採番する。戻り値にはその番号が入る。
-4. **使い終えた控えを消す** 保存が終わったら `discardDraft` が今回のIDの控えだけをセッションから取り除く。
-5. **完了を知らせる** 保存後の社員をModelに入れ、`input_complete.html` を表示する。「続けて登録する」を押すと、登録 1 の空の画面を開く。
-
-<a id="section-11-5"></a>
-
-### 11.5 UC005: 社員情報を変更する
-
-<a id="section-11-5-1"></a>
-
-#### 変更 1　現在の社員情報を入力欄に表示する（changeInput）
-
-**正常系・完成版 共通**　社員番号 `10002` の中田 結衣を総務部から人事部へ異動させる。変更画面では、本人の現在の登録内容と、異動先として選べる全部署の情報が必要になる。　[早見表に戻る](#section-11)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Svc as EmployeeServiceImpl
-    participant Rep as EmployeeRepository
-    participant DSvc as DepartmentServiceImpl
-    participant DRep as DepartmentRepository
-    participant Model as Model
-
-    View ->> Ctrl: ① GET /changeInput/10002
-    Ctrl ->> Ctrl: findDraft(null, 10002, model)
-    Ctrl ->> Svc: ② findById(10002)
-    Svc ->> Rep: findById(10002)
-    Rep -->> Svc: 社員の検索結果
-    Svc ->> Svc: orElse(null) で値を取り出す
-    Svc -->> Ctrl: 中田 結衣の Employee（部署番号400）
-    Ctrl ->> Ctrl: ③ EmployeeForm に現在の値を転記
-    Ctrl ->> Model: employeeForm を設定
-    Ctrl ->> DSvc: ④ findAll()
-    DSvc ->> DRep: findAll()
-    DRep -->> DSvc: List<Department>
-    DSvc -->> Ctrl: 部署一覧
-    Ctrl ->> Model: departments を設定
-    Ctrl -->> View: ⑤ return "change"
-    Note over View,Ctrl: 現在の総務部を選択して表示
-```
-
-1. **誰を変更するか決める** 社員詳細の「情報を変更する」を押すと、URLの一部として社員番号が届く。初回は `draftId` を送らず、この番号を使って登録済みの社員情報を読み出す。
-2. **現在の情報を読み出す** 社員を扱うServiceに `10002` を渡す。取得した社員情報には、氏名のほかに現在の部署番号 `400` が入っている。
-3. **編集用のフォームを作る** 社員番号、氏名、カナ、性別、部署番号を `EmployeeForm` に写す。登録済みのパスワードは画面に戻さないため、フォームに写さない。
-4. **変更先を選べるようにする** 部署を扱うServiceから全部署を取得する。社員情報だけでは、その社員が現在所属している部署しか分からないためである。
-5. **現在値を選択して表示する** `change.html` は、フォームの `deptNo` と同じ値の「総務部」を選択する。社員番号は画面に表示し、次の処理にも渡せるように非表示欄に保持する。
-
-<a id="section-11-5-2"></a>
-
-#### 変更 2　入力を検査し、変更後の部署名を表示する（changeConfirm）
-
-**正常系**　「確認画面へ」を押し、異動先に人事部を選んだ内容を確認する。そのまま確定する場合は「変更 4」へ、入力し直す場合は「変更 3」へ進む。　[完成版を見る](#section-11-7-6)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant DSvc as DepartmentServiceImpl
-    participant DRep as DepartmentRepository
-    participant Model as Model
-    participant Session as HttpSession
-
-    View ->> Ctrl: ① POST /changeConfirm<br/>（EmployeeForm、再確認時は draftId）
-    Ctrl ->> Ctrl: discardDraft(draftId)
-    Ctrl ->> Ctrl: ② bindingResult.hasErrors() は false
-    Ctrl ->> DSvc: ③ findById(100)
-    DSvc ->> DRep: findById(100)
-    DRep -->> DSvc: 部署の検索結果
-    DSvc ->> DSvc: orElse(null) で値を取り出す
-    DSvc -->> Ctrl: 人事部の Department
-    Ctrl ->> Model: department に人事部を設定
-    Ctrl ->> Ctrl: ④ prepareDraft(employeeForm, model)
-    Ctrl ->> Session: 社員番号を含み、パスワードを除いた控えを保存
-    Ctrl ->> Model: draftId を設定
-    Ctrl -->> View: ⑤ return "change_confirm"
-```
-
-1. **社員番号と変更後の値を送る** `empNo` は `10002` のまま、`deptNo` は `100` になる。パスワードも入力してフォームをPOSTする。
-2. **入力チェックを通過する** Springが `@Valid` で入力を検査する。Controllerは前の控えを破棄してから検査結果を確認し、次に進む。初回は控えがないため、破棄するものはない。
-3. **変更先の名前を調べる** 部署番号 `100` で `Department` を取得する。変更画面で選んだ人事部の名前を表示するためである。
-4. **本人の修正用データを残す** `prepareDraft` は社員番号と変更途中の値を控えに残し、パスワードを除く。`draftId` が控えを識別する。
-5. **更新前に内容を確認する** 確認画面の部署は人事部。社員情報を保存するのは「変更確定」のときなので、データベースの部署番号はまだ `400` である。
-
-<a id="section-11-5-3"></a>
-
-#### 変更 3　「修正する」で変更途中の値に戻る（changeInput）
-
-**正常系**　確認画面で「修正する」を選んだときの操作。変更 2 で作った控えから変更先の人事部を復元し、入力を続ける。　[完成版を見る](#section-11-7-7)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Session as HttpSession
-    participant DSvc as DepartmentServiceImpl
-    participant DRep as DepartmentRepository
-    participant Model as Model
-
-    View ->> Ctrl: ① GET /changeInput/10002<br/>（draftId）
-    Ctrl ->> Ctrl: ② findDraft(draftId, 10002, model)
-    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
-    Session -->> Ctrl: 社員番号10002の控え
-    Ctrl ->> Model: ③ draftId を設定
-    Ctrl ->> Model: 控えを employeeForm に設定
-    Ctrl ->> DSvc: ④ findAll()
-    DSvc ->> DRep: findAll()
-    DRep -->> DSvc: 部署一覧
-    DSvc -->> Ctrl: 部署一覧
-    Ctrl ->> Model: departments に部署一覧を設定
-    Ctrl -->> View: return "change"
-    Note over View,Ctrl: 人事部を選択して表示
-```
-
-1. **社員番号と控えのIDを渡す** `/changeInput/10002` の `10002` は変更する社員の番号。`?` の後の `draftId` は今回の控えのIDである。
-2. **同じ社員の控えを探す** `findDraft` がセッションから控えを取り出す。URLと控えの社員番号はいずれも `10002` である。
-3. **控えのIDと変更途中の情報を戻す** `draftId` を非表示欄（`hidden`）に入れ、次の確認に引き継ぐ。控えを `employeeForm` として使うので、変更先の部署番号 `100` が残る。
-4. **入力を続ける** 部署一覧を取得し、人事部を選択して表示する。パスワードを再入力して「確認画面へ」を押し、変更 2 で再確認する。
-
-<a id="section-11-5-4"></a>
-
-#### 変更 4　「変更確定」で対象の社員を更新する（changeEmployee）
-
-**正常系・完成版 共通**　登録と変更は、どちらも最後に `EmployeeRepository.save` を呼び出す。ここでは既存の社員番号がフォームから保存先まで引き継がれることに注目する。　[早見表に戻る](#section-11)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Svc as EmployeeServiceImpl
-    participant Rep as EmployeeRepository
-    participant Session as HttpSession
-    participant Model as Model
-
-    View ->> Ctrl: ① POST /changeEmployee<br/>（EmployeeForm、draftId）
-    Ctrl ->> Svc: ② update(employeeForm)
-    Svc ->> Svc: 社員番号と入力値を Employee に転記
-    Svc ->> Rep: ③ save(employee)
-    Rep -->> Svc: 更新後の Employee
-    Svc -->> Ctrl: 社員番号10002・部署番号100
-    Ctrl ->> Ctrl: ④ discardDraft(draftId)
-    Ctrl ->> Session: removeAttribute("employeeDraft:" + draftId)
-    Ctrl ->> Model: ⑤ addAttribute("employee", 更新後の社員)
-    Ctrl -->> View: return "change_complete"
-    Note over View,Ctrl: 「変更が完了しました」を表示
-```
-
-1. **確定した値を送る** 「変更確定」を押すと、確認画面の非表示欄から社員番号と入力値がPOSTで送られる。`draftId` は保存後に消す控えを特定するために使う。
-2. **更新対象を引き継ぐ** Serviceの `update` は、フォームから `Employee` にすべての入力項目を写す。社員番号 `10002` も写すので、誰の情報を変更するかが分かる。
-3. **既存の社員を更新する** この例では `10002` の行が存在するため、`save` で同じ行の部署番号が `400` から `100` に変わる。入力したパスワードも保存される。社員番号は変わらない。
-4. **確定した控えを消す** 保存が終わったら、`discardDraft` が今回の `draftId` を使って、修正用の控えをセッションから取り除く。
-5. **結果を確認する** 完了画面を表示する。社員番号 `10002` で再検索すると、同じ社員の所属部署が「人事部」に変わったことを確認できる。
-
-<a id="section-11-6"></a>
-
-### 11.6 UC006: 社員情報を削除する
-
-<a id="section-11-6-1"></a>
-
-#### 削除 1　「削除する」で対象の社員を確認する（deleteConfirm）
-
-**正常系**　詳細画面から削除確認画面を開く。削除する社員の情報を読み出し、本人の氏名と社員番号を確認する。　[完成版を見る](#section-11-7-8)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Svc as EmployeeServiceImpl
-    participant Rep as EmployeeRepository
-    participant Model as Model
-
-    View ->> Ctrl: ① GET /deleteConfirm/{empNo}
-    Ctrl ->> Svc: ② findById(empNo)
-    Svc ->> Rep: findById(empNo)
-    Rep -->> Svc: 社員の検索結果
-    Svc ->> Svc: orElse(null) で値を取り出す
-    Svc -->> Ctrl: 対象の Employee
-    Ctrl ->> Model: ③ employee に対象社員を設定
-    Ctrl -->> View: ④ return "delete_confirm"
-    Note over View,Ctrl: 社員番号と氏名を表示
-```
-
-1. **社員番号を受け取る** 詳細画面の「削除する」を押すと、URLの `{empNo}` の位置に対象の番号が入る。`deleteConfirm` はこの番号を受け取る。
-2. **対象を読み出す** 社員番号で `findById` を呼ぶ。Serviceは対象の `Employee` を返す。ここでは社員情報を読み出すだけである。
-3. **確認用の情報を渡す** 社員1人分の情報を `employee` として `Model` に入れる。確認画面では社員番号、氏名、所属部署などを表示する。
-4. **次の操作に番号を引き継ぐ** `delete_confirm.html` は社員番号を表示し、同じ番号を `hidden` にも入れる。これで「削除確定」を押したときに同じ番号を送れる。
-
-<a id="section-11-6-2"></a>
-
-#### 削除 2　「削除確定」で存在を再確認して削除する（deleteEmployee）
-
-**正常系**　削除確認画面で「削除確定」を押す。確認した社員の番号を使って、対象が現在も存在することを確かめ、削除する。　[完成版を見る](#section-11-7-9)
-
-```mermaid
-sequenceDiagram
-    participant View as 画面
-    participant Ctrl as EmployeeController
-    participant Svc as EmployeeServiceImpl
-    participant Rep as EmployeeRepository
-
-    View ->> Ctrl: ① POST /deleteEmployee<br/>（empNo）
-    Ctrl ->> Svc: ② findById(empNo)
-    Svc ->> Rep: findById(empNo)
-    Rep -->> Svc: 社員の検索結果
-    Svc ->> Svc: orElse(null) で値を取り出す
-    Svc -->> Ctrl: 対象の Employee
-    Ctrl ->> Svc: ③ deleteById(empNo)
-    Svc ->> Rep: deleteById(empNo)
-    Rep -->> Svc: 削除処理が終了
-    Svc -->> Ctrl: 処理が終了
-    Ctrl -->> View: ④ return "delete_complete"
-    Note over View,Ctrl: 「削除が完了しました」を表示
-```
-
-1. **確定した番号を送る** 「削除確定」を押すと、確認画面の `hidden` にある社員番号 `empNo` がPOSTの本文で届く。
-2. **同じ社員を再確認する** 確認と確定は別のリクエストである。確定時も `findById` で今の状態を調べ、対象の `Employee` を取得する。
-3. **1人分の行を削除する** ServiceからRepositoryの `deleteById(empNo)` を呼ぶ。共通機能では指定した社員の行を社員テーブルから削除する。
-4. **完了画面を返す** 削除処理を終えてから `delete_complete.html` を表示する。画面には「削除が完了しました」と表示される。
-
-<a id="section-11-7"></a>
-
-### 11.7 完成版（正常系と異常系）
-
-<a id="section-11-7-1"></a>
-
-#### UC003　社員番号検索　searchByEmpNo(Integer, Model)
-
-**完成版**　社員を検索する前に番号の有無を調べ、検索した後に該当者の有無を調べる。それぞれの判定で、どの画面を表示するかを追う。　[正常系を見る](#section-11-3-2)
+社員を検索する前に番号の有無を調べ、検索した後に該当者の有無を調べる。それぞれの判定で、どの画面を表示するかを追う。　[前の図へ](#section-11-3-2)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3161,11 +2741,40 @@ sequenceDiagram
 2. **入力画面を作り直す** `search` を返す前に、部署一覧を再取得して `departments` に入れる。検索画面全体を表示するため、社員番号の入力を促すときも部署の選択肢が必要になる。
 3. **検索後に該当者がいない場合** `findById(empNo).orElse(null)` の結果が `null` なら、空のリストを `employees` として渡す。`search_result.html` がE001を表示する。
 
-<a id="section-11-7-2"></a>
+<a id="section-11-3-3"></a>
 
-#### UC003　社員名検索　searchByEmpName(String, Model)
+#### 社員名検索 searchByEmpName(String, Model)【正常系のみ】
 
-**完成版**　空白だけの入力と、検索できる文字を含む場合を区別する。前後に空白がある文字列は、そのまま検索に使う。　[正常系を見る](#section-11-3-3)
+画面の「氏名で検索」に「田」と入力する。氏または名に「田」が含まれる社員を検索する。　[次の図へ](#section-11-3-3-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Model as Model
+
+    View ->> Ctrl: ① GET /selectByEmpName<br/>（keyword=田）
+    Ctrl ->> Svc: ② findByEmpName(keyword)
+    Svc ->> Rep: findByLastNameContainingOrFirstNameContaining<br/>(keyword, keyword)
+    Rep -->> Svc: List<Employee>
+    Svc -->> Ctrl: 「田」を含む社員のリスト
+    Ctrl ->> Model: ③ employees に社員のリストを設定
+    Ctrl -->> View: ④ return "search_result"
+    Note over View,Ctrl: 該当する社員を一覧表示
+```
+
+1. **社員名の一部を受け取る** 「氏名で検索」の「検索」を押すと、入力した「田」が `keyword` として届く。検索に使う文字数に上限はない。
+2. **氏と名を同時に検索する** `Containing` は「含む」、`Or` は「または」を表す。Repositoryの第1引数は氏、第2引数は名を調べるので、同じ「田」を2回渡す。
+3. **結果をリストで渡す** 「中田」のように氏に「田」を含む社員や、名に「田」を含む社員をまとめて `employees` として渡す。
+4. **一覧から詳細へ進む** `search_result.html` は、該当者が1人でも一覧を表示する。氏名を押すと11.2節の詳細表示へ進む。
+
+<a id="section-11-3-3-check"></a>
+
+#### 社員名検索 searchByEmpName(String, Model)【エラーチェックあり】
+
+空白だけの入力と、検索できる文字を含む場合を区別する。前後に空白がある文字列は、そのまま検索に使う。　[前の図へ](#section-11-3-3)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3205,11 +2814,40 @@ sequenceDiagram
 2. **再入力できる状態にする** `findAll()` で部署一覧を取り直し、`departments` に設定して `search` を返す。入力チェックのコードは9.8節で確認できる。
 3. **検索後に0件と分かる場合** 文字があれば、前後の空白も含めて検索する。`employees` が空なら `search_result.html` がE001を表示する。V014は表示しない。
 
-<a id="section-11-7-3"></a>
+<a id="section-11-3-4"></a>
 
-#### UC003　部署名検索　searchByDeptNo(Integer, Model)
+#### 部署名検索 searchByDeptNo(Integer, Model)【正常系のみ】
 
-**完成版**　部署が未選択のときと、選んだ部署の所属社員が0人のときで、どの処理まで進むかを比べる。　[正常系を見る](#section-11-3-4)
+「人事部」を選んだときに、部署番号 `100` を使ってその部署の社員を検索する。　[次の図へ](#section-11-3-4-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Model as Model
+
+    View ->> Ctrl: ① GET /selectByDeptNo<br/>（deptNo=100）
+    Ctrl ->> Svc: ② findByDeptNo(deptNo)
+    Svc ->> Rep: findByDeptNo(deptNo)
+    Rep -->> Svc: List<Employee>
+    Svc -->> Ctrl: 人事部の社員リスト
+    Ctrl ->> Model: ③ employees に社員のリストを設定
+    Ctrl -->> View: ④ return "search_result"
+    Note over View,Ctrl: 該当する社員を一覧表示
+```
+
+1. **部署番号を送る** 人事部の選択肢には `th:value` で `100` が設定されている。「検索」を押すと `GET /selectByDeptNo?deptNo=100` を送る。
+2. **その部署の社員を探す** ここで呼ぶのは社員を扱うServiceとRepositoryである。`findByDeptNo(100)` で部署番号が100の社員をまとめて取得する。
+3. **社員のリストを渡す** 画面に並べるのは人事部に所属する社員である。社員名検索と同じ `employees` という名前で `Model` に入れる。
+4. **共通の結果画面を使う** `search_result.html` で社員の一覧を表示する。氏名を押すと、その人の詳細画面が開く。
+
+<a id="section-11-3-4-check"></a>
+
+#### 部署名検索 searchByDeptNo(Integer, Model)【エラーチェックあり】
+
+部署が未選択のときと、選んだ部署の所属社員が0人のときで、どの処理まで進むかを比べる。　[前の図へ](#section-11-3-4)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3249,11 +2887,84 @@ sequenceDiagram
 2. **候補を表示し直す** 部署を扱うServiceの `findAll()` で選択肢をそろえ、`departments` に入れて `search` を返す。ここで社員の一覧を取得する必要はない。
 3. **所属社員が0人の場合** 部署を選択済みなら社員を検索する。結果の `employees` が空でも `search_result` を返し、画面側でE001を表示する。
 
-<a id="section-11-7-4"></a>
+<a id="section-11-4"></a>
 
-#### UC004　登録 2　入力内容を検査し、確認画面を作る（confirmRegistration）
+### 11.4 UC004: 社員情報を登録する
 
-**完成版**　「確認画面へ」を押したとき、入力チェックの結果によって返す画面が変わる。氏を空欄にした場合を例に、処理がどこで止まるかを追う。　[正常系を見る](#section-11-4-2)
+<a id="section-11-4-1"></a>
+
+#### 登録 1　空の登録画面を開く（showInputPage）
+
+新入社員を人事部に登録する例で、ボタンを押すたびに何が起こるかを追う。まず、氏名を入力するための空のフォームと、所属部署を選ぶための一覧を用意する。　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    actor Admin as 人事部管理者
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Model as Model
+
+    Admin ->> View: 「新規登録」を押す
+    View ->> Ctrl: ① GET /input
+    Ctrl ->> Ctrl: findDraft(null, null, model)
+    Ctrl ->> Model: ② addAttribute("employeeForm", new EmployeeForm())
+    Ctrl ->> DSvc: ③ findAll()
+    DSvc ->> DRep: findAll()
+    DRep -->> DSvc: List<Department>
+    DSvc -->> Ctrl: 部署一覧
+    Ctrl ->> Model: addAttribute("departments", 部署一覧)
+    Ctrl -->> View: ④ return "input"
+    View -->> Admin: 空の入力欄と部署の選択肢を表示
+```
+
+1. **空のフォームで始める** 「新規登録」を押すと `GET /input` が届く。初回は修正用のID `draftId` を送らないので、`findDraft` は `null` を返す。
+2. **入力を受ける入れ物を作る** `EmployeeForm` は氏名、カナ、パスワード、性別、部署番号などをまとめるクラスである。新しい空のフォームを `employeeForm` としてModelに入れる。社員番号はまだない。
+3. **部署の選択肢を用意する** 新入社員の所属部署はこれから決める。`findAll()` で全部署を取得し、`departments` という名前で画面に渡す。
+4. **フォームと入力欄を結び付ける** `input.html` では `th:object` でフォームを指定し、`th:field` で氏の欄と `lastName` などを対応させる。ここではまだ社員を保存しない。
+
+<a id="section-11-4-2"></a>
+
+#### 登録 2　入力内容を検査し、確認画面を作る（confirmRegistration）【正常系のみ】
+
+「確認画面へ」を押し、所属先に人事部を選んだ内容を確認する。そのまま確定する場合は「登録 4」へ、入力し直す場合は「登録 3」へ進む。　[次の図へ](#section-11-4-2-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Model as Model
+    participant Session as HttpSession
+
+    View ->> Ctrl: ① POST /inputConfirm<br/>（EmployeeForm、再確認時は draftId）
+    Ctrl ->> Ctrl: discardDraft(draftId)
+    Ctrl ->> Ctrl: ② bindingResult.hasErrors() は false
+    Ctrl ->> DSvc: ③ findById(100)
+    DSvc ->> DRep: findById(100)
+    DRep -->> DSvc: 部署の検索結果
+    DSvc ->> DSvc: orElse(null) で値を取り出す
+    DSvc -->> Ctrl: 人事部の Department
+    Ctrl ->> Model: department に人事部を設定
+    Ctrl ->> Ctrl: ④ prepareDraft(employeeForm, model)
+    Ctrl ->> Session: パスワードを除いた控えを保存
+    Ctrl ->> Model: draftId を設定
+    Ctrl -->> View: ⑤ return "input_confirm"
+```
+
+1. **入力をフォームにまとめる** 「確認画面へ」を押すと、Springは氏名などを `EmployeeForm` に入れ、`@Valid` で検査する。
+2. **入力チェックを通過する** 初回は破棄する控えがない。再確認時は前の控えを破棄する。`hasErrors()` が `false` なら確認画面の準備に進む。
+3. **部署名を取得する** `deptNo=100` を使い、`findById(deptNo).orElse(null)` で `Department` を取得する。確認画面には人事部と表示できる。
+4. **修正用の控えを作る** `prepareDraft` がパスワードを除いたコピーを `HttpSession` に保存する。`draftId` は次のリクエストでこの控えを探すためのIDである。
+5. **保存前に内容を見せる** 氏名と部署名を表示し、パスワードは伏せ字にする。社員テーブルに追加するのは「登録確定」を押したときである。
+
+<a id="section-11-4-2-check"></a>
+
+#### 登録 2　入力内容を検査し、確認画面を作る（confirmRegistration）【エラーチェックあり】
+
+「確認画面へ」を押したとき、入力チェックの結果によって返す画面が変わる。氏を空欄にした場合を例に、処理がどこで止まるかを追う。　[前の図へ](#section-11-4-2)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3295,11 +3006,46 @@ sequenceDiagram
 3. **選択肢を用意し直す** 部署が未選択ならV012も表示する。登録画面で選び直せるように、部署一覧を `departments` に入れる。
 4. **登録画面へ戻す** `input` を返し、指摘した欄のそばにメッセージを表示する。パスワード以外の入力値を残し、再入力を促す。新しい控えの作成にも社員の保存にも進まない。
 
-<a id="section-11-7-5"></a>
+<a id="section-11-4-3"></a>
 
-#### UC004　登録 3　「修正する」で入力内容を復元する（showInputPage）
+#### 登録 3　「修正する」で入力内容を復元する（showInputPage）【正常系のみ】
 
-**完成版**　「修正する」で送られたIDに対応する新規登録の控えがないとき、何を入力欄に表示するかを確認する。　[正常系を見る](#section-11-4-3)
+確認画面で「修正する」を選んだときの操作。登録 2 で作った控えから選択済みの人事部を復元し、入力を続ける。　[次の図へ](#section-11-4-3-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Session as HttpSession
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Model as Model
+
+    View ->> Ctrl: ① GET /input<br/>（draftId）
+    Ctrl ->> Ctrl: ② findDraft(draftId, null, model)
+    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
+    Session -->> Ctrl: 新規登録の控え
+    Ctrl ->> Model: ③ draftId を設定
+    Ctrl ->> Model: 控えを employeeForm に設定
+    Ctrl ->> DSvc: ④ findAll()
+    DSvc ->> DRep: findAll()
+    DRep -->> DSvc: 部署一覧
+    DSvc -->> Ctrl: 部署一覧
+    Ctrl ->> Model: departments に部署一覧を設定
+    Ctrl -->> View: return "input"
+    Note over View,Ctrl: 人事部を選択して表示
+```
+
+1. **控えのIDだけを送る** 「修正する」を押すと、`/input` の後の `?` に続けて `draftId` だけを送る。氏名などの入力内容はサーバー上の控えから復元する。
+2. **同じセッションから取り出す** `findDraft` の第2引数 `null` は、社員番号がまだ付いていない新規登録の控えを探すという意味である。
+3. **同じ控えのIDを引き継ぐ** 氏名などをフォームに復元し、`draftId` を非表示欄（`hidden`）に入れる。次の「確認画面へ」でこのIDを送り、古い控えを破棄できるようにする。
+4. **再入力して確認し直す** 部署一覧を取得すると、控えの部署番号に対応する人事部が選ばれる。パスワードを再入力し、登録 2 に戻る。
+
+<a id="section-11-4-3-check"></a>
+
+#### 登録 3　「修正する」で入力内容を復元する（showInputPage）【エラーチェックあり】
+
+「修正する」で送られたIDに対応する新規登録の控えがないとき、何を入力欄に表示するかを確認する。　[前の図へ](#section-11-4-3)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3332,11 +3078,125 @@ sequenceDiagram
 2. **空のフォームを用意する** `findDraft` が `null` を返したら、登録 1 と同じ新しい `EmployeeForm` を使う。ほかの確認画面の値は流用しない。
 3. **もう一度入力できるようにする** 部署の候補を取り直して `input` を返す。初回と同じ空の画面なので、氏名などを入力し直す。控えがないこと自体に入力エラーは表示しない。
 
-<a id="section-11-7-6"></a>
+<a id="section-11-4-4"></a>
 
-#### UC005　変更 2　入力を検査し、変更後の部署名を表示する（changeConfirm）
+#### 登録 4　「登録確定」で新しい社員を保存する（saveEmployee）
 
-**完成版**　「確認画面へ」を押したとき、入力チェックの結果によって返す画面が変わる。人事部に変更してパスワード欄を空にした場合を例に、処理がどこで止まるかを追う。　[正常系を見る](#section-11-5-2)
+確認画面の「登録確定」を押したときに、初めて社員テーブルに行を追加する。修正用の控えと、確定時に送るフォームの役割を区別して読む。　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Session as HttpSession
+    participant Model as Model
+
+    View ->> Ctrl: ① POST /saveEmployee<br/>（EmployeeForm、draftId）
+    Ctrl ->> Svc: ② save(employeeForm)
+    Svc ->> Svc: Employee に入力値を転記
+    Svc ->> Rep: ③ save(employee)
+    Rep -->> Svc: 社員番号が付いた Employee
+    Svc -->> Ctrl: 登録済みの社員
+    Ctrl ->> Ctrl: ④ discardDraft(draftId)
+    Ctrl ->> Session: removeAttribute("employeeDraft:" + draftId)
+    Ctrl ->> Model: ⑤ addAttribute("employee", 登録済みの社員)
+    Ctrl -->> View: return "input_complete"
+    Note over View,Ctrl: 「登録が完了しました」を表示
+```
+
+1. **保存する値を送る** 確認画面には「修正する」と「登録確定」の2つのフォームがある。確定用フォームは非表示欄（`hidden`）にある入力値を、パスワードも含めてPOSTの本文で送る。
+2. **保存する形に変換する** Serviceは `EmployeeForm` の各項目を、社員テーブルの1行に対応する `Employee` にコピーする。この時点ではJavaのオブジェクトを作っただけである。
+3. **新しい社員番号を受け取る** 新規登録の `empNo` は `null` である。Repositoryの `save` で行を追加すると、データベースが社員番号を採番する。戻り値にはその番号が入る。
+4. **使い終えた控えを消す** 保存が終わったら `discardDraft` が今回のIDの控えだけをセッションから取り除く。
+5. **完了を知らせる** 保存後の社員をModelに入れ、`input_complete.html` を表示する。「続けて登録する」を押すと、登録 1 の空の画面を開く。
+
+<a id="section-11-5"></a>
+
+### 11.5 UC005: 社員情報を変更する
+
+<a id="section-11-5-1"></a>
+
+#### 変更 1　現在の社員情報を入力欄に表示する（changeInput）
+
+社員番号 `10002` の中田 結衣を総務部から人事部へ異動させる。変更画面では、本人の現在の登録内容と、異動先として選べる全部署の情報が必要になる。　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Model as Model
+
+    View ->> Ctrl: ① GET /changeInput/10002
+    Ctrl ->> Ctrl: findDraft(null, 10002, model)
+    Ctrl ->> Svc: ② findById(10002)
+    Svc ->> Rep: findById(10002)
+    Rep -->> Svc: 社員の検索結果
+    Svc ->> Svc: orElse(null) で値を取り出す
+    Svc -->> Ctrl: 中田 結衣の Employee（部署番号400）
+    Ctrl ->> Ctrl: ③ EmployeeForm に現在の値を転記
+    Ctrl ->> Model: employeeForm を設定
+    Ctrl ->> DSvc: ④ findAll()
+    DSvc ->> DRep: findAll()
+    DRep -->> DSvc: List<Department>
+    DSvc -->> Ctrl: 部署一覧
+    Ctrl ->> Model: departments を設定
+    Ctrl -->> View: ⑤ return "change"
+    Note over View,Ctrl: 現在の総務部を選択して表示
+```
+
+1. **誰を変更するか決める** 社員詳細の「情報を変更する」を押すと、URLの一部として社員番号が届く。初回は `draftId` を送らず、この番号を使って登録済みの社員情報を読み出す。
+2. **現在の情報を読み出す** 社員を扱うServiceに `10002` を渡す。取得した社員情報には、氏名のほかに現在の部署番号 `400` が入っている。
+3. **編集用のフォームを作る** 社員番号、氏名、カナ、性別、部署番号を `EmployeeForm` に写す。登録済みのパスワードは画面に戻さないため、フォームに写さない。
+4. **変更先を選べるようにする** 部署を扱うServiceから全部署を取得する。社員情報だけでは、その社員が現在所属している部署しか分からないためである。
+5. **現在値を選択して表示する** `change.html` は、フォームの `deptNo` と同じ値の「総務部」を選択する。社員番号は画面に表示し、次の処理にも渡せるように非表示欄に保持する。
+
+<a id="section-11-5-2"></a>
+
+#### 変更 2　入力を検査し、変更後の部署名を表示する（changeConfirm）【正常系のみ】
+
+「確認画面へ」を押し、異動先に人事部を選んだ内容を確認する。そのまま確定する場合は「変更 4」へ、入力し直す場合は「変更 3」へ進む。　[次の図へ](#section-11-5-2-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Model as Model
+    participant Session as HttpSession
+
+    View ->> Ctrl: ① POST /changeConfirm<br/>（EmployeeForm、再確認時は draftId）
+    Ctrl ->> Ctrl: discardDraft(draftId)
+    Ctrl ->> Ctrl: ② bindingResult.hasErrors() は false
+    Ctrl ->> DSvc: ③ findById(100)
+    DSvc ->> DRep: findById(100)
+    DRep -->> DSvc: 部署の検索結果
+    DSvc ->> DSvc: orElse(null) で値を取り出す
+    DSvc -->> Ctrl: 人事部の Department
+    Ctrl ->> Model: department に人事部を設定
+    Ctrl ->> Ctrl: ④ prepareDraft(employeeForm, model)
+    Ctrl ->> Session: 社員番号を含み、パスワードを除いた控えを保存
+    Ctrl ->> Model: draftId を設定
+    Ctrl -->> View: ⑤ return "change_confirm"
+```
+
+1. **社員番号と変更後の値を送る** `empNo` は `10002` のまま、`deptNo` は `100` になる。パスワードも入力してフォームをPOSTする。
+2. **入力チェックを通過する** Springが `@Valid` で入力を検査する。Controllerは前の控えを破棄してから検査結果を確認し、次に進む。初回は控えがないため、破棄するものはない。
+3. **変更先の名前を調べる** 部署番号 `100` で `Department` を取得する。変更画面で選んだ人事部の名前を表示するためである。
+4. **本人の修正用データを残す** `prepareDraft` は社員番号と変更途中の値を控えに残し、パスワードを除く。`draftId` が控えを識別する。
+5. **更新前に内容を確認する** 確認画面の部署は人事部。社員情報を保存するのは「変更確定」のときなので、データベースの部署番号はまだ `400` である。
+
+<a id="section-11-5-2-check"></a>
+
+#### 変更 2　入力を検査し、変更後の部署名を表示する（changeConfirm）【エラーチェックあり】
+
+「確認画面へ」を押したとき、入力チェックの結果によって返す画面が変わる。人事部に変更してパスワード欄を空にした場合を例に、処理がどこで止まるかを追う。　[前の図へ](#section-11-5-2)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3378,11 +3238,46 @@ sequenceDiagram
 3. **選び直した部署を残す** 部署一覧を取り直し、送信されたフォームの部署番号 `100` を使う。ここで社員を読み直すと部署が総務部に戻ってしまう。
 4. **変更画面で入力し直す** `change` を返し、該当項目にエラーを表示する。社員番号は `10002` のまま、パスワード欄は空にする。`update` は呼ばない。
 
-<a id="section-11-7-7"></a>
+<a id="section-11-5-3"></a>
 
-#### UC005　変更 3　「修正する」で変更途中の値に戻る（changeInput）
+#### 変更 3　「修正する」で変更途中の値に戻る（changeInput）【正常系のみ】
 
-**完成版**　修正用のIDが届いても、その控えが見つからない場合や、社員番号が一致しない場合の表示を確認する。　[正常系を見る](#section-11-5-3)
+確認画面で「修正する」を選んだときの操作。変更 2 で作った控えから変更先の人事部を復元し、入力を続ける。　[次の図へ](#section-11-5-3-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Session as HttpSession
+    participant DSvc as DepartmentServiceImpl
+    participant DRep as DepartmentRepository
+    participant Model as Model
+
+    View ->> Ctrl: ① GET /changeInput/10002<br/>（draftId）
+    Ctrl ->> Ctrl: ② findDraft(draftId, 10002, model)
+    Ctrl ->> Session: getAttribute("employeeDraft:" + draftId)
+    Session -->> Ctrl: 社員番号10002の控え
+    Ctrl ->> Model: ③ draftId を設定
+    Ctrl ->> Model: 控えを employeeForm に設定
+    Ctrl ->> DSvc: ④ findAll()
+    DSvc ->> DRep: findAll()
+    DRep -->> DSvc: 部署一覧
+    DSvc -->> Ctrl: 部署一覧
+    Ctrl ->> Model: departments に部署一覧を設定
+    Ctrl -->> View: return "change"
+    Note over View,Ctrl: 人事部を選択して表示
+```
+
+1. **社員番号と控えのIDを渡す** `/changeInput/10002` の `10002` は変更する社員の番号。`?` の後の `draftId` は今回の控えのIDである。
+2. **同じ社員の控えを探す** `findDraft` がセッションから控えを取り出す。URLと控えの社員番号はいずれも `10002` である。
+3. **控えのIDと変更途中の情報を戻す** `draftId` を非表示欄（`hidden`）に入れ、次の確認に引き継ぐ。控えを `employeeForm` として使うので、変更先の部署番号 `100` が残る。
+4. **入力を続ける** 部署一覧を取得し、人事部を選択して表示する。パスワードを再入力して「確認画面へ」を押し、変更 2 で再確認する。
+
+<a id="section-11-5-3-check"></a>
+
+#### 変更 3　「修正する」で変更途中の値に戻る（changeInput）【エラーチェックあり】
+
+修正用のIDが届いても、その控えが見つからない場合や、社員番号が一致しない場合の表示を確認する。　[前の図へ](#section-11-5-3)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3419,11 +3314,79 @@ sequenceDiagram
 2. **本人の保存済みの情報を使う** 変更 1 と同じ手順で社員を読み直す。まだ変更を確定していなければ、この例では部署番号が `400` の総務部に戻る。
 3. **変更画面を作り直す** 部署一覧を再取得し、保存済みの部署を選んで表示する。パスワード欄は空にする。別の社員のIDを次の確認に引き継がない。
 
-<a id="section-11-7-8"></a>
+<a id="section-11-5-4"></a>
 
-#### UC006　削除 1　「削除する」で対象の社員を確認する（deleteConfirm）
+#### 変更 4　「変更確定」で対象の社員を更新する（changeEmployee）
 
-**完成版**　社員の詳細を表示してから「削除する」を押すまでに、別の担当者が削除を済ませた場合を追う。　[正常系を見る](#section-11-6-1)
+登録と変更は、どちらも最後に `EmployeeRepository.save` を呼び出す。ここでは既存の社員番号がフォームから保存先まで引き継がれることに注目する。　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Session as HttpSession
+    participant Model as Model
+
+    View ->> Ctrl: ① POST /changeEmployee<br/>（EmployeeForm、draftId）
+    Ctrl ->> Svc: ② update(employeeForm)
+    Svc ->> Svc: 社員番号と入力値を Employee に転記
+    Svc ->> Rep: ③ save(employee)
+    Rep -->> Svc: 更新後の Employee
+    Svc -->> Ctrl: 社員番号10002・部署番号100
+    Ctrl ->> Ctrl: ④ discardDraft(draftId)
+    Ctrl ->> Session: removeAttribute("employeeDraft:" + draftId)
+    Ctrl ->> Model: ⑤ addAttribute("employee", 更新後の社員)
+    Ctrl -->> View: return "change_complete"
+    Note over View,Ctrl: 「変更が完了しました」を表示
+```
+
+1. **確定した値を送る** 「変更確定」を押すと、確認画面の非表示欄から社員番号と入力値がPOSTで送られる。`draftId` は保存後に消す控えを特定するために使う。
+2. **更新対象を引き継ぐ** Serviceの `update` は、フォームから `Employee` にすべての入力項目を写す。社員番号 `10002` も写すので、誰の情報を変更するかが分かる。
+3. **既存の社員を更新する** この例では `10002` の行が存在するため、`save` で同じ行の部署番号が `400` から `100` に変わる。入力したパスワードも保存される。社員番号は変わらない。
+4. **確定した控えを消す** 保存が終わったら、`discardDraft` が今回の `draftId` を使って、修正用の控えをセッションから取り除く。
+5. **結果を確認する** 完了画面を表示する。社員番号 `10002` で再検索すると、同じ社員の所属部署が「人事部」に変わったことを確認できる。
+
+<a id="section-11-6"></a>
+
+### 11.6 UC006: 社員情報を削除する
+
+<a id="section-11-6-1"></a>
+
+#### 削除 1　「削除する」で対象の社員を確認する（deleteConfirm）【正常系のみ】
+
+詳細画面から削除確認画面を開く。削除する社員の情報を読み出し、本人の氏名と社員番号を確認する。　[次の図へ](#section-11-6-1-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+    participant Model as Model
+
+    View ->> Ctrl: ① GET /deleteConfirm/{empNo}
+    Ctrl ->> Svc: ② findById(empNo)
+    Svc ->> Rep: findById(empNo)
+    Rep -->> Svc: 社員の検索結果
+    Svc ->> Svc: orElse(null) で値を取り出す
+    Svc -->> Ctrl: 対象の Employee
+    Ctrl ->> Model: ③ employee に対象社員を設定
+    Ctrl -->> View: ④ return "delete_confirm"
+    Note over View,Ctrl: 社員番号と氏名を表示
+```
+
+1. **社員番号を受け取る** 詳細画面の「削除する」を押すと、URLの `{empNo}` の位置に対象の番号が入る。`deleteConfirm` はこの番号を受け取る。
+2. **対象を読み出す** 社員番号で `findById` を呼ぶ。Serviceは対象の `Employee` を返す。ここでは社員情報を読み出すだけである。
+3. **確認用の情報を渡す** 社員1人分の情報を `employee` として `Model` に入れる。確認画面では社員番号、氏名、所属部署などを表示する。
+4. **次の操作に番号を引き継ぐ** `delete_confirm.html` は社員番号を表示し、同じ番号を `hidden` にも入れる。これで「削除確定」を押したときに同じ番号を送れる。
+
+<a id="section-11-6-1-check"></a>
+
+#### 削除 1　「削除する」で対象の社員を確認する（deleteConfirm）【エラーチェックあり】
+
+社員の詳細を表示してから「削除する」を押すまでに、別の担当者が削除を済ませた場合を追う。　[前の図へ](#section-11-6-1)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
@@ -3455,11 +3418,43 @@ sequenceDiagram
 2. **結果画面に空のリストを渡す** `search_result.html` は `employees` の件数を調べる。表示する社員がいないため、空のリストを渡す。
 3. **検索の0件と区別する** `message` に「指定された社員情報は存在しないため、削除できません。」（E002）を設定する。画面では通常の0件メッセージ（E001）よりこちらを優先する。
 
-<a id="section-11-7-9"></a>
+<a id="section-11-6-2"></a>
 
-#### UC006　削除 2　「削除確定」で存在を再確認して削除する（deleteEmployee）
+#### 削除 2　「削除確定」で存在を再確認して削除する（deleteEmployee）【正常系のみ】
 
-**完成版**　確認画面を開いてから確定するまでに、対象社員が削除された場合を追う。社員番号自体が届かない場合も、検索結果画面に削除できない理由を表示する。　[正常系を見る](#section-11-6-2)
+削除確認画面で「削除確定」を押す。確認した社員の番号を使って、対象が現在も存在することを確かめ、削除する。　[次の図へ](#section-11-6-2-check)　[早見表に戻る](#section-11)
+
+```mermaid
+sequenceDiagram
+    participant View as 画面
+    participant Ctrl as EmployeeController
+    participant Svc as EmployeeServiceImpl
+    participant Rep as EmployeeRepository
+
+    View ->> Ctrl: ① POST /deleteEmployee<br/>（empNo）
+    Ctrl ->> Svc: ② findById(empNo)
+    Svc ->> Rep: findById(empNo)
+    Rep -->> Svc: 社員の検索結果
+    Svc ->> Svc: orElse(null) で値を取り出す
+    Svc -->> Ctrl: 対象の Employee
+    Ctrl ->> Svc: ③ deleteById(empNo)
+    Svc ->> Rep: deleteById(empNo)
+    Rep -->> Svc: 削除処理が終了
+    Svc -->> Ctrl: 処理が終了
+    Ctrl -->> View: ④ return "delete_complete"
+    Note over View,Ctrl: 「削除が完了しました」を表示
+```
+
+1. **確定した番号を送る** 「削除確定」を押すと、確認画面の `hidden` にある社員番号 `empNo` がPOSTの本文で届く。
+2. **同じ社員を再確認する** 確認と確定は別のリクエストである。確定時も `findById` で今の状態を調べ、対象の `Employee` を取得する。
+3. **1人分の行を削除する** ServiceからRepositoryの `deleteById(empNo)` を呼ぶ。共通機能では指定した社員の行を社員テーブルから削除する。
+4. **完了画面を返す** 削除処理を終えてから `delete_complete.html` を表示する。画面には「削除が完了しました」と表示される。
+
+<a id="section-11-6-2-check"></a>
+
+#### 削除 2　「削除確定」で存在を再確認して削除する（deleteEmployee）【エラーチェックあり】
+
+確認画面を開いてから確定するまでに、対象社員が削除された場合を追う。社員番号自体が届かない場合も、検索結果画面に削除できない理由を表示する。　[前の図へ](#section-11-6-2)　[早見表に戻る](#section-11)
 
 ```mermaid
 sequenceDiagram
