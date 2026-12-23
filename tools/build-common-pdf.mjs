@@ -88,7 +88,8 @@ try {
         noteBkgColor: "#fff1ec", noteBorderColor: "#e94b22", noteTextColor: "#562313",
       },
       flowchart: { htmlLabels: true, wrappingWidth: 270 },
-      sequence: { useMaxWidth: true, width: 210, height: 78, actorMargin: 40, diagramMarginX: 24,
+      sequence: { useMaxWidth: true, width: 190, height: 66, actorMargin: 32, diagramMarginX: 24,
+        messageMargin: 23, messageFontSize: 17,
         labelBoxWidth: 40, wrapPadding: 6, boxMargin: 6, boxTextMargin: 10 } });
     await mermaid.run({ querySelector: ".mermaid" });
     await document.fonts.ready;
@@ -117,6 +118,11 @@ try {
         }
       }
       if (diagram.nextElementSibling?.matches("p")) diagram.append(diagram.nextElementSibling);
+      // シーケンス図の矢印に対応する番号付きの解説を図の隣に置く。
+      if (lifelines.length && diagram.nextElementSibling?.matches("ol")) {
+        diagram.classList.add("wide-diagram", "sequence-guide");
+        diagram.append(diagram.nextElementSibling);
+      }
     }
   });
   const failedImages = await page.locator("img").evaluateAll(images =>
