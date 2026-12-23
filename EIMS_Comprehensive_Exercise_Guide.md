@@ -59,6 +59,8 @@
   - [9.5 UC005: 社員情報を変更する](#section-9-5)
   - [9.6 UC006: 社員情報を削除する](#section-9-6)
   - [9.7 全体クラス図](#section-9-7)
+  - [9.8 未入力を判定する（isBlank）](#section-9-8)
+  - [9.9 画面に表示せずに値を渡す（hidden）](#section-9-9)
 - [10. URLマッピング一覧（インターフェース仕様）](#section-10)
 - [11. シーケンス図（設計レベル）](#section-11)
   - [11.1 UC001: 社員一覧を表示する](#section-11-1)
@@ -1183,38 +1185,41 @@ erDiagram
 
 ## 7. クラス図（分析レベル）
 
-システムに登場する概念を「バウンダリ（画面）」「コントロール（制御・管理）」「エンティティ（データ）」の役割（BCEモデル）で定義する。
+クラス図は、**どのクラスが何を受け持ち、ほかのクラスとどう関わるか**を表す。例として、社員一覧で中田 結衣の氏名を押すと、なぜ詳細画面に所属部署の「総務部」まで表示できるのかを考える。
 
 ```mermaid
 classDiagram
-    %% バウンダリ（境界）クラス
-    class UI {
+    class UI["① UI"] {
         <<バウンダリ>>
-        画面 (トップ・一覧・詳細・検索等)
+        社員一覧画面
+        社員詳細画面
     }
-  
-    %% コントロール（制御）クラス
-    class EmployeeController {
+    class EmployeeController["② EmployeeController"] {
         <<コントロール>>
-        社員情報管理機能
+        社員情報の取得と画面の選択
     }
-  
-    %% エンティティ（実体）クラス
-    class Employee {
+    class Employee["③ Employee"] {
         <<エンティティ>>
-        社員
+        社員番号
+        氏名
+        部署番号
     }
-    class Department {
+    class Department["④ Department"] {
         <<エンティティ>>
-        部署
+        部署番号
+        部署名
     }
-  
-    %% クラス間の関係（関連と依存）
+
     UI --> EmployeeController : 処理を依頼する
-    EmployeeController --> Employee : 社員情報を操作する
+    EmployeeController --> Employee : 社員情報を扱う
     EmployeeController --> Department : 部署情報を参照する
     Employee "*" --> "1" Department : 所属する
 ```
+
+1. **UI（画面）** 利用者の操作を受け付け、結果を表示する。社員一覧で「中田 結衣」を押すと、その人の社員番号 `10002` を渡す。利用者とシステムの接点をバウンダリと呼ぶ。
+2. **EmployeeController（処理の調整役）** 社員番号を受け取り、必要な社員情報を取得して詳細画面に渡す。どの処理を行い、どの画面を開くかを決める役割がコントロールである。
+3. **Employee（社員）** 社員1人分の情報を表す。中田 結衣の社員番号は `10002`、所属先を示す部署番号は `400` である。社員や部署のように、業務で扱うデータを表すものをエンティティと呼ぶ。
+4. **Department（部署）** 部署1件分の情報を表す。部署番号 `400` に対応する部署名は「総務部」である。図の `*` と `1` は、1つの部署に複数の社員が所属でき、社員1人の所属先は1部署であることを示す。
 
 <div style="page-break-before: always;"></div>
 
@@ -1534,32 +1539,32 @@ sequenceDiagram
 
 ## 9. クラス図（設計レベル）
 
-Spring Bootのアーキテクチャに基づき、各ユースケースの実装に必要なクラスとその依存関係を機能単位で定義する。
+図の丸数字は解説の番号を表す。クラスの枠は上から「名前」「持っているデータ（フィールド）」「呼び出せる処理（メソッド）」の順に読む。`+` は外部から使える `public`、`-` はクラスの内部で使う `private` を示す。Repository欄には自分で定義するメソッドだけを載せる。
 
 <a id="section-9-1"></a>
 
 ### 9.1 UC001: 社員一覧を表示する
 
-一覧表示機能におけるクラス構成を以下に定義する。
+「社員一覧」を押したとき、画面の名前を返すメソッドと、社員の一覧を返すメソッドを見分けよう。メソッド名の後のかっこには受け取る値の型、かっこの右には返す値の型が書かれている。
 
 ```mermaid
 classDiagram
-    class EmployeeController {
+    class EmployeeController["① EmployeeController"] {
         <<Controller>>
         +showEmployeeList(Model) String
     }
-    class EmployeeService {
+    class EmployeeService["② EmployeeService"] {
         <<Interface>>
         +findAll() List~Employee~
     }
-    class EmployeeServiceImpl {
+    class EmployeeServiceImpl["③ EmployeeServiceImpl"] {
         <<Service>>
         +findAll() List~Employee~
     }
-    class EmployeeRepository {
+    class EmployeeRepository["④ EmployeeRepository"] {
         <<Repository>>
     }
-    class Employee {
+    class Employee["⑤ Employee"] {
         <<Entity>>
         -Integer empNo
         -String lastName
@@ -1571,7 +1576,7 @@ classDiagram
         -Integer deptNo
         -Department department
     }
-    class Department {
+    class Department["⑥ Department"] {
         <<Entity>>
         -Integer deptNo
         -String deptName
@@ -1584,31 +1589,38 @@ classDiagram
     EmployeeRepository ..> Employee : 操作
     Employee --> Department : 関連(ManyToOne)
 ```
+
+1. **EmployeeController が画面を選ぶ** `showEmployeeList(Model)` は②の `findAll()` で取得したリストを、`Model` に `employees` という名前で入れる。戻り値の `String` は画面の名前 `"employee_list"` である。
+2. **EmployeeService が処理の呼び方を決める** インターフェースは、呼び出せるメソッドとその型を定める。`findAll()` の空のかっこは、検索条件を渡す必要がないことを表す。
+3. **EmployeeServiceImpl が処理を実装する** ②で定めた `findAll()` の中身を書くクラス。図の「実現」は、このクラスが②のメソッドを実装する関係を表す。
+4. **EmployeeRepository が全件を読み出す** `JpaRepository` を継承しているので、`findAll()` を自分で定義し直さずに使える。返す型は社員の集まりを表す `List<Employee>` である。
+5. **Employee が1人分の情報を持つ** 一覧の1行に対応する。`lastName` と `firstName` を並べて氏名を表示し、`empNo` で詳細画面のリンクを作る。
+6. **Department から部署名を取り出す** 社員の `department` をたどり、`deptName` を表示する。同じ部署に複数の社員が所属する関係が `ManyToOne` である。
 
 <a id="section-9-2"></a>
 
 ### 9.2 UC002: 社員詳細を表示する
 
-`showDetail` は社員番号を受け取り、`findById` で取得した社員を詳細画面に渡す。
+社員番号 `10002` で中田 結衣の詳細を開く。一覧で使った `findAll()` と、ここで使う `findById(Integer)` の引数と戻り値を比べよう。
 
 ```mermaid
 classDiagram
-    class EmployeeController {
+    class EmployeeController["① EmployeeController"] {
         <<Controller>>
         +showDetail(Integer, Model) String
     }
-    class EmployeeService {
+    class EmployeeService["② EmployeeService"] {
         <<Interface>>
         +findById(Integer) Employee
     }
-    class EmployeeServiceImpl {
+    class EmployeeServiceImpl["③ EmployeeServiceImpl"] {
         <<Service>>
         +findById(Integer) Employee
     }
-    class EmployeeRepository {
+    class EmployeeRepository["④ EmployeeRepository"] {
         <<Repository>>
     }
-    class Employee {
+    class Employee["⑤ Employee"] {
         <<Entity>>
         -Integer empNo
         -String lastName
@@ -1620,7 +1632,7 @@ classDiagram
         -Integer deptNo
         -Department department
     }
-    class Department {
+    class Department["⑥ Department"] {
         <<Entity>>
         -Integer deptNo
         -String deptName
@@ -1634,50 +1646,57 @@ classDiagram
     Employee --> Department : 関連(ManyToOne)
 ```
 
+1. **showDetail が社員番号を受け取る** `EmployeeController` は、URLの `/detail/10002` から得た社員番号を第1引数で受け取る。第2引数の `Model` に社員を `employee` として入れ、`"employee_detail"` を返す。
+2. **社員1人を取得する条件を定める** `EmployeeService` の `findById` は、社員番号を表す `Integer` を1つ受け取る。社員番号で対象が決まるため、戻り値は1人分の `Employee` である。
+3. **検索結果の有無を扱う** `EmployeeServiceImpl` の `findById` に次の1行を書く。`return employeeRepository.findById(empNo).orElse(null);` 対象がいれば `Employee`、いなければ `null` を返す。
+4. **主キーで社員を探す** `EmployeeRepository` は主キーの社員番号で1件を探す。`findById` は `JpaRepository` から継承するので、自分でメソッドを宣言する必要はない。
+5. **社員の番号と所属先の番号を区別する** `Employee` の `empNo` は本人を識別する `10002`、`deptNo` は所属部署を識別する `400` である。
+6. **所属先の情報を参照する** `Department` の部署番号 `400` に対応する部署名は総務部。逆に部署から所属社員をたどるためのフィールドが `employees` である。
+
 <a id="section-9-3"></a>
 
 ### 9.3 UC003: 社員情報を検索する
 
-検索画面を表示する処理と、社員番号・社員名・部署名の3つの検索処理を示す。
+検索画面を開くときは部署の選択肢を用意し、「検索」を押したときは該当する社員を探す。どのServiceに依頼するかは、**何を取得したいか**で決める。共通の役割を持つクラスには同じ番号を付けた。
 
 ```mermaid
 classDiagram
-    class EmployeeController {
+    class EmployeeController["① EmployeeController"] {
         <<Controller>>
         +showSearch(Model) String
         +searchByEmpNo(Integer, Model) String
         +searchByEmpName(String, Model) String
         +searchByDeptNo(Integer, Model) String
     }
-    class EmployeeService {
+    class EmployeeService["③ EmployeeService"] {
         <<Interface>>
         +findById(Integer) Employee
         +findByEmpName(String) List~Employee~
         +findByDeptNo(Integer) List~Employee~
     }
-    class EmployeeServiceImpl {
+    class EmployeeServiceImpl["③ EmployeeServiceImpl"] {
         <<Service>>
         +findById(Integer) Employee
         +findByEmpName(String) List~Employee~
         +findByDeptNo(Integer) List~Employee~
     }
-    class DepartmentService {
+    class DepartmentService["② DepartmentService"] {
         <<Interface>>
         +findAll() List~Department~
     }
-    class DepartmentServiceImpl {
+    class DepartmentServiceImpl["② DepartmentServiceImpl"] {
         <<Service>>
         +findAll() List~Department~
     }
-    class EmployeeRepository {
+    class EmployeeRepository["④ EmployeeRepository"] {
         <<Repository>>
         +findByLastNameContainingOrFirstNameContaining(String, String) List~Employee~
         +findByDeptNo(Integer) List~Employee~
     }
-    class DepartmentRepository {
+    class DepartmentRepository["② DepartmentRepository"] {
         <<Repository>>
     }
-    class Employee {
+    class Employee["⑤ Employee"] {
         <<Entity>>
         -Integer empNo
         -String lastName
@@ -1689,7 +1708,7 @@ classDiagram
         -Integer deptNo
         -Department department
     }
-    class Department {
+    class Department["⑤ Department"] {
         <<Entity>>
         -Integer deptNo
         -String deptName
@@ -1706,44 +1725,67 @@ classDiagram
     DepartmentRepository ..> Department : 操作
     Employee --> Department : 関連(ManyToOne)
 ```
+
+1. **EmployeeController が検索方法を選ぶ** 初回は `showSearch` が②から部署一覧を受け取り、`Model` に `departments` として入れ、`"search"` を返す。社員番号は `searchByEmpNo`、社員名は `searchByEmpName`、部署名は `searchByDeptNo` が受け取る。未入力なら部署一覧とメッセージを用意して検索画面に戻す（9.8節）。
+2. **部署の選択肢をそろえる** `DepartmentService` の `findAll()` を実装するのが `DepartmentServiceImpl` である。`DepartmentRepository` から取得した全部署を `List<Department>` として返す。
+3. **EmployeeService が社員を探す** `EmployeeServiceImpl` に3つの処理を書く。`findById` は社員番号から1人を、`findByEmpName` は氏か名に文字を含む社員を、`findByDeptNo` は同じ部署番号の社員を探す。
+4. **EmployeeRepository に検索条件を伝える** 社員番号には継承した `findById` を使い、③で `orElse(null)` を付ける。社員名には `findByLastNameContainingOrFirstNameContaining` を定義し、氏と名の両方の引数に同じ文字を渡す。部署名検索には部署番号を受ける `findByDeptNo` を定義する。
+5. **取得したデータから画面を決める** 社員番号で1人見つかれば `Employee` を詳細画面に渡す。社員名と部署名の検索では1件でも社員の一覧を返す。部署名「人事部」を選んだ場合も、検索結果はその部署の社員である。
 
 <a id="section-9-4"></a>
 
 ### 9.4 UC004: 社員情報を登録する
 
-初回表示と「修正する」は `showInputPage` で受ける。第1引数は修正用の `draftId` で、初回は指定しない。
+人事部に新入社員を1人登録する。入力中の `EmployeeForm` と、保存する `Employee` の使い分けに注目する。`showInputPage` の第1引数は控えのID `draftId` で、初回は指定しない。控えを扱う3つの補助メソッドは9.7節、確認画面から送る値は9.9節で確かめよう。
 
 ```mermaid
 classDiagram
-    class EmployeeController {
+    class EmployeeController["① EmployeeController"] {
         <<Controller>>
         -HttpSession session
         +showInputPage(String, Model) String
         +confirmRegistration(EmployeeForm, BindingResult, String, Model) String
         +saveEmployee(EmployeeForm, String, Model) String
+        -prepareDraft(EmployeeForm, Model) void
+        -findDraft(String, Integer, Model) EmployeeForm
+        -discardDraft(String) void
     }
-    class EmployeeForm { <<Form>> }
-    class EmployeeService {
+    class EmployeeForm["② EmployeeForm"] {
+        <<Form>>
+        -Integer empNo
+        -String lastName
+        -String firstName
+        -String lastKana
+        -String firstKana
+        -String password
+        -Integer gender
+        -Integer deptNo
+    }
+    class EmployeeService["④ EmployeeService"] {
         <<Interface>>
         +save(EmployeeForm) Employee
     }
-    class EmployeeServiceImpl {
+    class EmployeeServiceImpl["④ EmployeeServiceImpl"] {
         <<Service>>
         +save(EmployeeForm) Employee
     }
-    class DepartmentService {
+    class DepartmentService["③ DepartmentService"] {
         <<Interface>>
         +findAll() List~Department~
         +findById(Integer) Department
     }
-    class DepartmentServiceImpl {
+    class DepartmentServiceImpl["③ DepartmentServiceImpl"] {
         <<Service>>
         +findAll() List~Department~
         +findById(Integer) Department
     }
-    class EmployeeRepository { <<Repository>> }
-    class DepartmentRepository { <<Repository>> }
-    class Employee {
+    class EmployeeRepository["⑤ EmployeeRepository"] {
+        <<Repository>>
+    }
+    class DepartmentRepository["③ DepartmentRepository"] {
+        <<Repository>>
+    }
+    class Employee["⑥ Employee"] {
         <<Entity>>
         -Integer empNo
         -String lastName
@@ -1755,7 +1797,7 @@ classDiagram
         -Integer deptNo
         -Department department
     }
-    class Department {
+    class Department["⑥ Department"] {
         <<Entity>>
         -Integer deptNo
         -String deptName
@@ -1772,35 +1814,57 @@ classDiagram
     EmployeeRepository ..> Employee : 操作
     DepartmentRepository ..> Department : 操作
 ```
+
+1. **登録の3つの操作を受け取る** `showInputPage` は入力画面、`confirmRegistration` は確認画面、`saveEmployee` は完了画面の名前を返す。確認時に入力エラーがあれば、`BindingResult` に入った検査結果を使って入力画面に戻す。
+2. **EmployeeForm に入力値をまとめる** 氏・名・カナ・パスワード・性別・部署番号を受け取る。登録時の社員番号 `empNo` は未採番なので `null` のままにする。入力規則は5.8節、パスワードの判定は9.8節を参照する。
+3. **部署の一覧と1件を使い分ける** `DepartmentServiceImpl` が `DepartmentRepository` に問い合わせる。入力画面では `findAll()` で全部署を、確認画面では `findById(100)` で人事部1件を取得する。戻り値はそれぞれ `List<Department>` と `Department` である。
+4. **保存用の社員情報を作る** `EmployeeService` の `save(EmployeeForm)` を実装する。`EmployeeServiceImpl` でフォームの各項目を新しい `Employee` に写して⑤へ渡す。
+5. **社員を1人追加する** `EmployeeRepository` の `save` は `Employee` を受け取る。新しい行を追加すると、社員番号が付いた社員情報が戻る。④の戻り値もこの社員情報になる。
+6. **社員と部署を区別する** 追加するのは社員1件。既存の `Department` から選んだ部署番号を `Employee` の `deptNo` に入れるので、人事部の行が増えることはない。
 
 <a id="section-9-5"></a>
 
 ### 9.5 UC005: 社員情報を変更する
 
-初回表示と「修正する」は `changeInput` で受ける。第1引数は社員番号、第2引数は修正時にだけ指定する `draftId` である。
+社員番号 `10002` の中田 結衣を総務部から人事部に変更する。`changeInput` の第1引数は社員番号、第2引数は「修正する」で戻るときの `draftId` である。この2つの値で、どの社員のどの控えを使うかを判定する（9.7節）。
 
 ```mermaid
 classDiagram
-    class EmployeeController {
+    class EmployeeController["① EmployeeController"] {
         <<Controller>>
         -HttpSession session
         +changeInput(Integer, String, Model) String
         +changeConfirm(EmployeeForm, BindingResult, String, Model) String
         +changeEmployee(EmployeeForm, String, Model) String
+        -prepareDraft(EmployeeForm, Model) void
+        -findDraft(String, Integer, Model) EmployeeForm
+        -discardDraft(String) void
     }
-    class EmployeeForm { <<Form>> }
-    class EmployeeService {
+    class EmployeeForm["② EmployeeForm"] {
+        <<Form>>
+        -Integer empNo
+        -String lastName
+        -String firstName
+        -String lastKana
+        -String firstKana
+        -String password
+        -Integer gender
+        -Integer deptNo
+    }
+    class EmployeeService["④ EmployeeService"] {
         <<Interface>>
         +findById(Integer) Employee
         +update(EmployeeForm) Employee
     }
-    class EmployeeServiceImpl {
+    class EmployeeServiceImpl["④ EmployeeServiceImpl"] {
         <<Service>>
         +findById(Integer) Employee
         +update(EmployeeForm) Employee
     }
-    class EmployeeRepository { <<Repository>> }
-    class Employee {
+    class EmployeeRepository["⑤ EmployeeRepository"] {
+        <<Repository>>
+    }
+    class Employee["⑥ Employee"] {
         <<Entity>>
         -Integer empNo
         -String lastName
@@ -1812,18 +1876,20 @@ classDiagram
         -Integer deptNo
         -Department department
     }
-    class DepartmentService {
+    class DepartmentService["③ DepartmentService"] {
         <<Interface>>
         +findAll() List~Department~
         +findById(Integer) Department
     }
-    class DepartmentServiceImpl {
+    class DepartmentServiceImpl["③ DepartmentServiceImpl"] {
         <<Service>>
         +findAll() List~Department~
         +findById(Integer) Department
     }
-    class DepartmentRepository { <<Repository>> }
-    class Department {
+    class DepartmentRepository["③ DepartmentRepository"] {
+        <<Repository>>
+    }
+    class Department["⑥ Department"] {
         <<Entity>>
         -Integer deptNo
         -String deptName
@@ -1841,31 +1907,40 @@ classDiagram
     DepartmentRepository ..> Department : 操作
 ```
 
+1. **変更の3つの操作を受け取る** `changeInput` が変更画面を開く。`changeConfirm` は入力を検査し（9.8節）、エラーなら変更画面、問題がなければ確認画面を返す。`changeEmployee` が更新を依頼して完了画面を返す。
+2. **EmployeeForm に対象の番号を残す** 初回は現在の登録内容を写し、パスワード欄は空にする。修正時は本人の控えがあればそれを使う。どちらの場合も社員番号 `10002` を `hidden` で次の処理に渡す（9.9節）。
+3. **部署番号から異動先を表示する** `DepartmentService` の `findAll()` で候補を用意する。選び直した後は `findById(100)` を使い、`DepartmentServiceImpl` が `DepartmentRepository` から人事部を取得する。
+4. **同じ社員の情報を読み、更新する** `EmployeeService` の `findById(10002)` は現在の社員情報を返す。確定時の `update(EmployeeForm)` は、社員番号も含めてフォームの値を `Employee` に写し、更新後の社員情報を返す。
+5. **EmployeeRepository に保存する** `EmployeeServiceImpl` は登録時と同じ `save(Employee)` を呼ぶ。ここではすでに存在する社員番号を渡すため、その社員の行が更新される。
+6. **変わる値と変わらない値を確認する** `Employee` の部署番号は `400` から `100` に変わる。社員番号は同じで、`Department` の部署名自体は書き換えない。
+
 <a id="section-9-6"></a>
 
 ### 9.6 UC006: 社員情報を削除する
 
-削除機能におけるクラス構成を以下に定義する。
+詳細画面の「削除する」と確認画面の「削除確定」では、呼び出すメソッドが異なる。両方で対象の存在を確かめ、確定時にだけ削除する。
 
 ```mermaid
 classDiagram
-    class EmployeeController {
+    class EmployeeController["① EmployeeController"] {
         <<Controller>>
         +deleteConfirm(Integer, Model) String
         +deleteEmployee(Integer, Model) String
     }
-    class EmployeeService {
+    class EmployeeService["② EmployeeService"] {
         <<Interface>>
         +findById(Integer) Employee
         +deleteById(Integer) void
     }
-    class EmployeeServiceImpl {
+    class EmployeeServiceImpl["③ EmployeeServiceImpl"] {
         <<Service>>
         +findById(Integer) Employee
         +deleteById(Integer) void
     }
-    class EmployeeRepository { <<Repository>> }
-    class Employee {
+    class EmployeeRepository["④ EmployeeRepository"] {
+        <<Repository>>
+    }
+    class Employee["⑤ Employee"] {
         <<Entity>>
         -Integer empNo
         -String lastName
@@ -1877,7 +1952,7 @@ classDiagram
         -Integer deptNo
         -Department department
     }
-    class Department {
+    class Department["⑥ Department"] {
         <<Entity>>
         -Integer deptNo
         -String deptName
@@ -1890,6 +1965,13 @@ classDiagram
     EmployeeRepository ..> Employee : 操作
     Employee --> Department : 関連(ManyToOne)
 ```
+
+1. **削除確認と削除実行を分ける** `deleteConfirm` は社員番号で対象を探して `"delete_confirm"` を返す。`deleteEmployee` は確認画面の `hidden` で受け取った社員番号を使い、削除に成功すると `"delete_complete"` を返す。
+2. **EmployeeService の戻り値を比べる** `findById` は確認用の社員を返す。`deleteById` の `void` は、呼び出し元に値を返さないという意味である。どちらの引数も社員番号である。
+3. **確認後の変化に備える** `EmployeeServiceImpl` は `findById(empNo).orElse(null)` で対象の `Employee` を取り出す。該当者がいなければ `null` を返す。確定時に番号がない場合や、対象がすでにいない場合、Controllerは削除を依頼せず、`"search_result"` でE002を表示する。
+4. **EmployeeRepository から1人を削除する** `deleteById(empNo)` は、主キーが一致する社員の行を削除する。`findById` とともに `JpaRepository` から継承したメソッドを使う。
+5. **Employee で対象を確認する** 確認画面に社員番号や氏名を表示する。社員番号を使えば、同じ氏名の社員がいても削除する1人を特定できる。
+6. **Department は部署名の表示に使う** 確認画面で所属部署まで照合できるようにする。社員1人を削除しても、所属していた部署やほかの社員は残る。
 
 <div style="page-break-before: always;"></div>
 
@@ -1897,7 +1979,7 @@ classDiagram
 
 ### 9.7 全体クラス図
 
-システム全体の網羅的なクラス構成および依存関係を以下に定義する。
+9.1〜9.6節で使ったクラスを1枚にまとめた。`EmployeeController` の `index()` はトップページの名前 `"index"` を返す。ここから操作を1つ選び、対応するメソッドと依頼先を探そう。
 
 ```mermaid
 classDiagram
@@ -1924,6 +2006,9 @@ classDiagram
         +changeEmployee(EmployeeForm, String, Model) String
         +deleteConfirm(Integer, Model) String
         +deleteEmployee(Integer, Model) String
+        -prepareDraft(EmployeeForm, Model) void
+        -findDraft(String, Integer, Model) EmployeeForm
+        -discardDraft(String) void
     }
 
     %% =======================
@@ -2021,6 +2106,124 @@ classDiagram
 
     Employee "*" --> "1" Department : 関連(ManyToOne)
 ```
+
+<div style="page-break-before: always;"></div>
+
+#### 全体図の読み方　実装するクラスを探す
+
+図の線はクラス同士の関係を示す。部署名検索の実行順は11.3節で確認しよう。
+
+| 図の表記 | どこに何を書くか |
+| --- | --- |
+| **依存（DI）** | `EmployeeController` は `EmployeeService` を通して検索を依頼する。必要な実装をSpringがコンストラクターに渡す仕組みをDI（依存性の注入）と呼ぶ。 |
+| **実現** | `EmployeeService` に `findByDeptNo(Integer)` を宣言し、`EmployeeServiceImpl` にその処理を書く。全体図では、実装クラスのメソッドはインターフェース側にまとめて示している。 |
+| **操作** | `EmployeeRepository` が `Employee` を読み書きする。`findByDeptNo(100)` で人事部の社員を取り出す。部署を選ぶための一覧は `DepartmentRepository` から取得する。 |
+| **参照** | `EmployeeController` は、登録・変更のときに `EmployeeForm` から入力値を読み取る。画面入力用のクラスには部署番号を持たせる。 |
+| **関連** | `Employee` の `department` は所属先の `Department` を指す。社員から部署名をたどれるので、一覧に社員の氏名と所属部署名を並べられる。 |
+
+#### 1件検索の findById　見つからなければ null を返す
+
+| 実装クラス | 戻り値の型 | メソッド内に書く処理 |
+| --- | --- | --- |
+| `EmployeeServiceImpl` | `Employee` | `return employeeRepository.findById(empNo).orElse(null);` |
+| `DepartmentServiceImpl` | `Department` | `return departmentRepository.findById(deptNo).orElse(null);` |
+
+#### 登録・変更で共有する3つの補助メソッド
+
+次の3つは `EmployeeController` 内部で使うため、個別のURLは割り当てない。
+
+| メソッド | 呼び出す場面と役割 |
+| --- | --- |
+| `prepareDraft` | 入力チェックに通ったら、確認画面ごとに `draftId` を発行する。パスワードを除いた控えを `HttpSession` に保存し、IDを `Model` に入れる。 |
+| `findDraft` | 「修正する」で戻るときに、IDと社員番号（新規登録は `null`）が一致する控えを探す。一致すれば `EmployeeForm`、なければ `null` を返す。 |
+| `discardDraft` | 再確認時は入力エラーの有無を調べる前に、確定時は保存に成功した後に呼ぶ。指定されたIDの控えだけを消す。IDがなければ何もしない。 |
+
+> **控えをどこに置くか**　`Model` は今回の画面にデータを渡す。`HttpSession` は次のリクエストまで控えを保持する。確認画面を2つ開いても `draftId` で控えを区別できる。
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-9-8"></a>
+
+### 9.8 未入力を判定する（isBlank）
+
+#### 社員名検索　空白だけなら検索画面に戻す
+
+`EmployeeController` の `searchByEmpName` で、`findByEmpName` を呼ぶ前に次の判定を入れる。
+
+```
+if (keyword == null || keyword.isBlank()) {
+    model.addAttribute("message", "社員名を入力してください。");
+    model.addAttribute("departments", departmentService.findAll());
+    return "search";
+}
+```
+
+1. **値が届いたか調べる。** `||` は「または」を表す。左側が `true` なら右側は実行されない。`null` を先に調べると、値がないときに `isBlank()` を呼ばずに済む。
+2. **検索できる文字があるか調べる。** `isBlank()` は空文字や半角・全角の空白だけのときに `true` を返す。`isEmpty()` では空白だけの文字列を見逃す。
+3. **未入力ならその場で戻る。** メッセージ（V014）と、プルダウンを作り直すための部署一覧を渡す。`return` で処理が終わるため、社員の検索は実行されない。
+
+`Integer` 型の社員番号 `empNo`（V013）と部署番号 `deptNo`（V015）は `== null` で未入力を判定する。
+
+#### 登録・変更　パスワードのエラーを出し分ける
+
+`@Valid` で `EmployeeForm` の必須（`@NotBlank`）と文字数（`@Size`、4～16文字）を検査する。`confirmRegistration` と `changeConfirm` の `if (bindingResult.hasErrors())` 内に次の処理を入れる。
+
+```
+String password = employeeForm.getPassword();
+if (password == null || password.isBlank()) {
+    model.addAttribute("passwordBlank", true);
+}
+```
+
+`input.html` と `change.html` では、`th:if="${passwordBlank}"` で必須エラーだけを表示する。文字数エラーを含む通常の `th:errors` には `th:unless="${passwordBlank}"` を付け、メッセージが重なるのを防ぐ。
+
+| 試す入力 | 期待する動き |
+| --- | --- |
+| 社員名に全角空白だけ | V014が表示され、部署も選び直せる。 |
+| 社員名に「 中田 」 | 前後の空白も含めて検索する。`isBlank()` は文字を取り除かない。 |
+| パスワードが空欄、または空白だけ | 必須エラー（V009）だけを表示する。 |
+| パスワードが `abc` | 文字数エラー（V010）だけを表示する。 |
+
+<div style="page-break-before: always;"></div>
+
+<a id="section-9-9"></a>
+
+### 9.9 画面に表示せずに値を渡す（hidden）
+
+#### 変更する社員の番号を送る
+
+`change.html` で社員番号を `th:text` で表示しても、その文字はフォームの送信項目に含まれない。変更する社員を特定できるよう、`th:object="${employeeForm}"` を指定したフォームの中に次の1行を加える。
+
+```
+<input type="hidden" th:field="*{empNo}">
+```
+
+`th:field` はフォームの項目から送信名と値を作る。中田 結衣の例では、入力欄を画面に増やさずに `empNo=10002` を送り、`changeConfirm` が `EmployeeForm` で受け取れる。
+
+#### 「修正する」と「確定」のフォームを分ける
+
+ボタンを押すと、そのボタンがあるフォームの項目だけが送られる。次の表に従って配置する。
+
+| 画面とボタン | 送信先 | hidden にする項目 |
+| --- | --- | --- |
+| 登録「確認画面へ」 | `POST /inputConfirm` | 修正から戻ったときの `draftId` のみ。 |
+| 変更「確認画面へ」 | `POST /changeConfirm` | 常に `empNo`。修正から戻ったときは `draftId` も加える。 |
+| 登録確認「修正する」 | `GET /input` | `draftId` のみ。 |
+| 変更確認「修正する」 | `GET /changeInput/{empNo}` | `draftId` のみ。社員番号はURLのパスに入れる。 |
+| 登録確認「登録確定」 | `POST /saveEmployee` | `draftId` と下記の7項目。社員番号は保存時に決まる。 |
+| 変更確認「変更確定」 | `POST /changeEmployee` | `draftId` と下記の7項目に `empNo` を加える。 |
+| 削除確認「削除確定」 | `POST /deleteEmployee` | 対象の `empNo` のみ。 |
+
+確定用の7項目は `lastName`、`firstName`、`lastKana`、`firstKana`、`password`、`gender`、`deptNo`。`input_confirm.html` と `change_confirm.html` に、上の `th:field` の例と同じ形で1項目ずつ書く。
+
+| 確認画面 | name と th:value で送信名と値を指定する例 |
+| --- | --- |
+| 登録・変更の両フォーム | `<input type="hidden" name="draftId" th:value="${draftId}">` |
+| 削除（`delete_confirm.html`） | `<input type="hidden" name="empNo" th:value="${employee.empNo}">` |
+
+`draftId` は `Model` から受け取る。`input.html` と `change.html` では上の例に `th:if="${draftId != null}"` を付け、IDがあるときだけ送る。
+
+> **動作確認**　「修正する」でURLの `?` の後が `draftId` だけになり、パスワード欄が空になるか確かめる。`hidden` の値はブラウザで閲覧・変更できるため、演習専用のパスワードを使う。
 
 <div style="page-break-before: always;"></div>
 
@@ -2126,7 +2329,8 @@ sequenceDiagram
     activate Ctrl
     Ctrl ->> Svc: ② findById(10002)
     Svc ->> Rep: findById(10002)
-    Rep -->> Svc: Optional<Employee>
+    Rep -->> Svc: 社員の検索結果
+    Svc ->> Svc: orElse(null) で値を取り出す
     Svc -->> Ctrl: 社員番号10002の Employee
     Ctrl ->> Model: ③ addAttribute("employee", 対象社員)
     Ctrl -->> View: ④ return "employee_detail"
@@ -2135,7 +2339,7 @@ sequenceDiagram
 ```
 
 1. **URLから社員番号を受け取る** 第10章の `/detail/{empNo}` にある `{empNo}` の部分に `10002` が入る。`showDetail` は `@PathVariable` でこの番号を受け取る。
-2. **1人分を取得する** `findById` は社員番号で1人を探す。Repositoryの戻り値 `Optional<Employee>` は検索結果の有無を表す。ここでは該当者がいるので、Serviceが中の社員情報を返す。
+2. **1人分を取得する** `EmployeeServiceImpl` は `findById(empNo).orElse(null)` で社員を取り出す。戻り値の型は `Employee` である。ここでは社員番号 `10002` の中田 結衣が見つかる。
 3. **1人分のデータを渡す** 一覧では複数形の `employees` を使った。詳細では社員1人を単数形の `employee` という名前で渡す。
 4. **同じ社員の次の操作につなぐ** `employee_detail.html` は氏名や部署を表示する。「情報を変更する」と「削除する」のリンクにも、この社員の番号を使う。
 
@@ -2198,7 +2402,8 @@ sequenceDiagram
     else 社員番号を入力済み
         Ctrl ->> Svc: ③ findById(empNo)
         Svc ->> Rep: findById(empNo)
-        Rep -->> Svc: Optional<Employee>
+        Rep -->> Svc: 社員の検索結果
+        Svc ->> Svc: orElse(null) で値を取り出す
         Svc -->> Ctrl: Employee または null
         alt 該当者あり
             Ctrl ->> Model: ④ employee に対象社員を設定
@@ -2212,7 +2417,7 @@ sequenceDiagram
 
 1. **押したボタンが検索方法を決める** 社員番号欄に `10002` と入力して「検索」を押すと、`GET /selectByEmpNo?empNo=10002` を送る。社員名や部署の入力は使わない。
 2. **未入力なら入力を促す** 「社員番号を入力してください。」を設定する。検索画面全体を作り直すので、部署一覧も初回と同じ方法で取得する。社員の検索はここで行わない。
-3. **番号に対応する社員を探す** Serviceは `orElse(null)` を使う。該当者がいれば社員情報を、いなければ `null` を返す。
+3. **番号に対応する社員を探す** Serviceは `findById(empNo).orElse(null)` で、該当者がいれば `Employee`、いなければ `null` を返す。
 4. **見つかったら詳細を開く** `10002` なら取得済みの中田 結衣をそのまま詳細画面に渡す。11.2節の `GET /detail/10002` をもう一度送る必要はない。
 5. **見つからなければ0件と伝える** 空のリストを受け取った検索結果画面が、該当する社員がいないことを知らせる（E001）。
 
@@ -2358,8 +2563,9 @@ sequenceDiagram
     else 入力エラーなし
         Ctrl ->> DSvc: ③ findById(100)
         DSvc ->> DRep: findById(100)
-        DRep -->> DSvc: Optional<Department>
-        DSvc -->> Ctrl: 人事部の情報
+        DRep -->> DSvc: 部署の検索結果
+        DSvc ->> DSvc: orElse(null) で値を取り出す
+        DSvc -->> Ctrl: 人事部の Department
         Ctrl ->> Model: department に人事部を設定
         Ctrl ->> Ctrl: ④ prepareDraft(form, model)
         Ctrl ->> Session: パスワードを除いた控えを保存
@@ -2370,7 +2576,7 @@ sequenceDiagram
 
 1. **入力チェックの結果を受け取る** Springが送信値を `EmployeeForm` にまとめ、`@Valid` で必須項目や文字数を検査する。再確認なら前の控えを破棄し、`BindingResult` にエラーがあるか調べる。
 2. **誤りを直せるようにする** たとえば氏が空なら「氏は必須項目です」を表示する。部署を選び直せるように一覧を再取得する。入力済みの値は残し、パスワード欄は空にする。
-3. **部署番号を部署名に置き換えて表示する** フォームに入っているのは `deptNo=100` である。確認画面には「人事部」と表示したいので、選択した1部署を `findById` で取得する。
+3. **部署番号を部署名に置き換えて表示する** フォームで受け取った `deptNo=100` を使い、`findById(deptNo).orElse(null)` で `Department` を取得する。その部署名を確認画面に「人事部」と表示する。
 4. **修正に備えて控えを作る** `prepareDraft` はパスワードを除いたコピーを作る。サーバーが次のリクエストまで値を保持できる `HttpSession` に保存し、この控え専用のIDをModelに入れる。
 5. **登録前に内容を見せる** 確認画面には氏名や部署名を表示し、パスワードは伏せ字にする。社員テーブルへの書き込みは「登録確定」まで行わない。
 
@@ -2463,8 +2669,9 @@ sequenceDiagram
     Ctrl ->> Ctrl: findDraft(null, 10002, model)
     Ctrl ->> Svc: ② findById(10002)
     Svc ->> Rep: findById(10002)
-    Rep -->> Svc: Optional<Employee>
-    Svc -->> Ctrl: 中田 結衣（部署番号400）
+    Rep -->> Svc: 社員の検索結果
+    Svc ->> Svc: orElse(null) で値を取り出す
+    Svc -->> Ctrl: 中田 結衣の Employee（部署番号400）
     Ctrl ->> Ctrl: ③ EmployeeForm に現在の値を転記
     Ctrl ->> Model: employeeForm を設定
     Ctrl ->> DSvc: ④ findAll()
@@ -2509,8 +2716,9 @@ sequenceDiagram
     else 入力エラーなし
         Ctrl ->> DSvc: ③ findById(100)
         DSvc ->> DRep: findById(100)
-        DRep -->> DSvc: Optional<Department>
-        DSvc -->> Ctrl: 人事部の情報
+        DRep -->> DSvc: 部署の検索結果
+        DSvc ->> DSvc: orElse(null) で値を取り出す
+        DSvc -->> Ctrl: 人事部の Department
         Ctrl ->> Model: department に人事部を設定
         Ctrl ->> Ctrl: ④ prepareDraft(form, model)
         Ctrl ->> Session: 社員番号を含み、パスワードを除いた控えを保存
@@ -2614,7 +2822,8 @@ sequenceDiagram
     View ->> Ctrl: ① GET /deleteConfirm/{empNo}
     Ctrl ->> Svc: ② findById(empNo)
     Svc ->> Rep: findById(empNo)
-    Rep -->> Svc: Optional<Employee>
+    Rep -->> Svc: 社員の検索結果
+    Svc ->> Svc: orElse(null) で値を取り出す
     Svc -->> Ctrl: Employee または null
     alt 対象社員が存在する
         Ctrl ->> Model: ③ employee に対象社員を設定
@@ -2647,7 +2856,8 @@ sequenceDiagram
     opt 社員番号あり
         Ctrl ->> Svc: ② findById(empNo)
         Svc ->> Rep: findById(empNo)
-        Rep -->> Svc: Optional<Employee>
+        Rep -->> Svc: 社員の検索結果
+        Svc ->> Svc: orElse(null) で値を取り出す
         Svc -->> Ctrl: Employee または null
     end
     alt 社員番号がない、または社員が存在しない

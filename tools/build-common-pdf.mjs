@@ -118,9 +118,9 @@ try {
         }
       }
       if (diagram.nextElementSibling?.matches("p")) diagram.append(diagram.nextElementSibling);
-      // シーケンス図の矢印に対応する番号付きの解説を図の隣に置く。
-      if (lifelines.length && diagram.nextElementSibling?.matches("ol")) {
-        diagram.classList.add("wide-diagram", "sequence-guide");
+      // クラス図とシーケンス図に続く番号付きの解説を図の隣に置く。
+      if (diagram.nextElementSibling?.matches("ol")) {
+        diagram.classList.add("wide-diagram", "diagram-guide");
         diagram.append(diagram.nextElementSibling);
       }
     }
