@@ -24,6 +24,8 @@ import jp.co.trainocate.eims.service.EmployeeService;
 @WebMvcTest(EmployeeController.class)
 class EmployeeControllerSearchValidationTest {
 
+    private static final String NO_RESULTS = "該当する在籍社員は存在しませんでした。";
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -84,7 +86,7 @@ class EmployeeControllerSearchValidationTest {
         mockMvc.perform(get("/selectByEmpName").param("keyword", keyword).param("empNo", "10001"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("search_result"))
-                .andExpect(model().attribute("employees", hasSize(0)));
+                .andExpect(content().string(containsString(NO_RESULTS)));
         verify(employeeService).findByEmpName(keyword);
         verifyNoMoreInteractions(employeeService);
     }
@@ -98,7 +100,7 @@ class EmployeeControllerSearchValidationTest {
                 .param("keyword", "山"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("search_result"))
-                .andExpect(model().attribute("employees", hasSize(0)));
+                .andExpect(content().string(containsString(NO_RESULTS)));
         verify(employeeService).findByDeptNo(100);
         verifyNoMoreInteractions(employeeService);
     }

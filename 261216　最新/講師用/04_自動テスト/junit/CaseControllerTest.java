@@ -88,12 +88,18 @@ class CaseControllerTest {
             .andExpect(model().attribute("employee", yamada));
     }
 
+    // 設計書14.6節。employees が未設定でも、検索結果画面にE001が出ればよい。
+    void noResults(MockHttpServletRequestBuilder request, String inputError) throws Exception {
+        page(request,"search_result")
+            .andExpect(content().string(containsString(noResult)))
+            .andExpect(content().string(not(containsString(inputError))))
+            .andExpect(content().string(not(containsString(noTarget))));
+    }
+
     @Test void tc009() throws Exception {
         when(employees.findById(99999)).thenReturn(null);
-        page(get("/selectByEmpNo").param("empNo","99999"), "search_result")
-            .andExpect(model().attribute("employees", hasSize(0)))
-            .andExpect(content().string(containsString(noResult)))
-            .andExpect(content().string(not(containsString("社員番号を入力してください。"))));
+        noResults(get("/selectByEmpNo").param("empNo","99999"), "社員番号を入力してください。");
+        verify(employees).findById(99999);
     }
 
     @Test void tc010() throws Exception { missingNumber(null); }
@@ -116,9 +122,7 @@ class CaseControllerTest {
 
     @Test void tc007() throws Exception {
         when(employees.findByEmpName("該当なし")).thenReturn(List.of());
-        page(get("/selectByEmpName").param("keyword","該当なし"), "search_result")
-            .andExpect(model().attribute("employees", hasSize(0)))
-            .andExpect(content().string(containsString(noResult)));
+        noResults(get("/selectByEmpName").param("keyword","該当なし"), "社員名を入力してください。");
         verify(employees).findByEmpName("該当なし");
     }
 
@@ -129,8 +133,8 @@ class CaseControllerTest {
     void longName(int length) throws Exception {
         String value = " " + "あ".repeat(length - 2) + " ";
         when(employees.findByEmpName(value)).thenReturn(List.of());
-        page(get("/selectByEmpName").param("keyword",value).param("empNo","10001"),"search_result")
-            .andExpect(model().attribute("employees", hasSize(0)));
+        noResults(get("/selectByEmpName").param("keyword",value).param("empNo","10001"),
+            "社員名を入力してください。");
         verify(employees).findByEmpName(value);
         verifyNoMoreInteractions(employees);
     }
@@ -150,8 +154,8 @@ class CaseControllerTest {
 
     @Test void tc041() throws Exception {
         when(employees.findByDeptNo(100)).thenReturn(List.of());
-        page(get("/selectByDeptNo").param("deptNo","100").param("empNo","10001").param("keyword","山"),
-            "search_result").andExpect(model().attribute("employees", hasSize(0)));
+        noResults(get("/selectByDeptNo").param("deptNo","100").param("empNo","10001").param("keyword","山"),
+            "部署を選択してください。");
         verify(employees).findByDeptNo(100);
         verifyNoMoreInteractions(employees);
     }

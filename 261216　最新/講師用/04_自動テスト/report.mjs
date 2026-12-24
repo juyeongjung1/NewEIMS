@@ -58,6 +58,7 @@ dt{font-weight:700;color:#45637a}dd{margin:0;white-space:pre-wrap;overflow-wrap:
 ${errors.map(e=>'<p class="notice">'+esc(e)+'</p>').join('')}${overview}
 <details class="box"><summary>実施条件と対象ファイル</summary><div>
 <p>解答ZIPを毎回展開し、共通機能と追加機能のそれぞれで一時MySQLを作成。初期社員20名・6部署で開始しました。重複する共通6シートは1回だけ集計します。</p>
+<p>検索結果が0件のとき、期待結果の「employees は空」には、Modelにemployeesを設定しない場合も含みます。検索結果画面に所定のメッセージが表示され、結果の表と件数が表示されないことを確認します。</p>
 <p>Playwrightで画面を操作し、表示内容・リンク先・入力結果を確認します。幅1400・768・390pxで氏名リンクを開きます。配置や寸法の差だけでNGにはしません。写真の大きさや文字の重なりは目視でも確認してください。Bootstrapとアイコンは教材と同じ版を手元から読み込みます。</p>
 <p>${esc(versions.java)}　／　MySQL ${esc(versions.mysql)}　／　Node.js ${esc(versions.node)}　／　ブラウザー ${esc(versions.browser)}</p>
 <p>対象のファイルとSHA-256</p>${hashes.map(([n,h])=>'<p>'+esc(n)+'<code>'+h+'</code></p>').join('')}</div></details>

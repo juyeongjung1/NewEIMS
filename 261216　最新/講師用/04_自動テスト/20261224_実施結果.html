@@ -1,0 +1,1355 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EIMS 総合演習　テスト実施結果</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#183349;font:15px/1.65 "Yu Gothic UI",Meiryo,sans-serif}
+main{width:min(1100px,94%);margin:28px auto 56px}header{background:#11385a;color:white;padding:27px 30px;border-radius:13px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.5;margin:4px 0}header small{color:#cfdfef}
+.stats{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin-top:19px}
+.stats div{padding:10px 14px;background:#ffffff14;border-radius:7px;font-weight:600}.stats strong{display:block;font-size:27px}
+.stats .good{background:#b4efdc;color:#114c43}.stats .bad,.fail{color:#941d2e;background:#ffe3e5}
+header p{margin:15px 0 0}aside,.notice{margin:16px 0;background:#fff5dc;color:#724400;padding:15px 20px;border-left:4px solid #d08a10}
+aside p{margin:4px 0}section,.box{background:white;border:1px solid #d5e0ea;border-radius:9px;margin-top:15px;overflow:hidden}
+h2,.box>summary{background:#e8eff6;margin:0;font-size:17px;font-weight:700;padding:12px 18px}
+h2 small{float:right;font-size:14px;color:#496176;font-weight:500;padding-top:2px}
+.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;position:sticky;top:0;background:#f4f7fa;z-index:1;padding:13px 0}
+input,button,select{background:white;border:1px solid #b6c7d6;border-radius:6px;padding:8px 11px;color:#183349;font:inherit}
+input{flex:1;min-width:150px}button,summary{cursor:pointer}button.active{color:white;background:#1b547d}
+#shown{padding-left:4px;color:#425c74}.case>summary{display:grid;grid-template-columns:155px 1fr auto;align-items:center;gap:8px;padding:11px 18px;border-top:1px solid #e2ebf1}
+summary:hover,.case[open]>summary{background:#edf6fc}.case[open]>summary{font-weight:700}code{font-size:14px;color:#31577c}
+.pill{display:inline-block;font-size:13px;border-radius:4px;padding:2px 9px}.pass{color:#11604d;background:#d8f3ea}.warn{color:#815000;background:#ffedc0}
+.detail,.box>div{padding:5px 18px 14px}.detail{border-left:4px solid #79a6c9}dl{display:grid;grid-template-columns:130px 1fr;gap:8px}
+dt{font-weight:700;color:#45637a}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}.capture img{display:block;max-width:100%;margin:12px auto;border:1px solid #ccc}
+.capture summary{color:#195987}.box code{overflow-wrap:anywhere;display:block}.box p{margin:8px 0}small{font-size:14px}footer{color:#47647a;margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:720px){.stats{grid-template-columns:1fr 1fr}header{padding:18px}h2 small{float:none;display:block}.case>summary{grid-template-columns:1fr auto;padding:10px}.case>summary>span:first-of-type{grid-row:2;grid-column:1/3}.toolbar{position:static}dl{display:block}dd{margin-bottom:9px}}
+@media print{.toolbar,button{display:none}body{background:white}header{background:white;color:#123}header small{color:#123}.case{break-inside:avoid}}
+</style></head><body><main>
+<header><small>Spring Boot 総合演習　／　講師用　　2026/12/24 11:09:10 ～ 2026/12/24 11:14:25（日本時間）</small>
+<h1>全251件の自動テストに合格しました</h1>
+<div class="stats"><div class="good">仕様書の合格数<strong>251 / 251</strong></div><div>NG<strong>0 件</strong></div><div>未実施<strong>0 件</strong></div><div>OKのうち要確認<strong>0 件</strong></div></div>
+<p>共通画面 130件　／　コンポーネント 45件　／　追加画面 76件<br>解答に付属する既存JUnitは別集計で 101 / 101 件 OK</p></header>
+
+<details class="box"><summary>実施条件と対象ファイル</summary><div>
+<p>解答ZIPを毎回展開し、共通機能と追加機能のそれぞれで一時MySQLを作成。初期社員20名・6部署で開始しました。重複する共通6シートは1回だけ集計します。</p>
+<p>検索結果が0件のとき、期待結果の「employees は空」には、Modelにemployeesを設定しない場合も含みます。検索結果画面に所定のメッセージが表示され、結果の表と件数が表示されないことを確認します。</p>
+<p>Playwrightで画面を操作し、表示内容・リンク先・入力結果を確認します。幅1400・768・390pxで氏名リンクを開きます。配置や寸法の差だけでNGにはしません。写真の大きさや文字の重なりは目視でも確認してください。Bootstrapとアイコンは教材と同じ版を手元から読み込みます。</p>
+<p>openjdk version &quot;17.0.21.1&quot; 2026-11-17 LTS　／　MySQL 8.0.32　／　Node.js v24.7.0　／　ブラウザー 149.0.7827.55</p>
+<p>対象のファイルとSHA-256</p><p>EIMS_SpringBoot_Basic(解答).zip<code>83f84d5e46066293a6b27e5a01d790e3b44a748f333c3473e5485247dfb6dfa0</code></p><p>EIMS_SpringBoot_Additional(追加機能解答).zip<code>73fbbc17bb0f6c61861668228f7f825f82e66b49946777b8f64d4b20e079da1f</code></p><p>DBSET.zip<code>43941f9e683014f5716162b9606bf548e4a11e3a862bfa03adde46fe8f8c882f</code></p><p>テストケース仕様書兼結果報告書(EIMS)_20260722.xlsx<code>70973800cc1774fd97d8cb3f247ca850d6494a90f3f2370841bf50cc785c3f92</code></p><p>テストケース仕様書兼結果報告書(EIMS)_追加機能_解答.xlsx<code>e71ab103d81dee2f0d1aa6d1f76fabfe3eaa8d36ce7d7697a296d8971d2be9fa</code></p></div></details>
+<details class="box"><summary>既存のJUnitテスト　101 / 101 件 OK</summary><div>
+<p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testDeleteEmployee</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testDeleteConfirmNoData</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testBackToChangeInput</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testDeleteConfirm</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testChangeEmployee</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testChangeConfirmRequiredError</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testChangeConfirmSizeError</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testChangeConfirm</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerMaintenanceTest.testChangeInput</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerPageTest.testIndex</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerPageTest.testShowSearchPage</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerPageTest.testShowEmployeeList</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerRegistrationTest.testSaveEmployee</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerRegistrationTest.testShowInputPage</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerRegistrationTest.testInputConfirm</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerRegistrationTest.testBackToInputPage</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerRegistrationTest.testInputConfirmSizeError</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerRegistrationTest.testInputConfirmRequiredError</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.invalidNumberReturnsBadRequest(String, String, String)[1]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.invalidNumberReturnsBadRequest(String, String, String)[2]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.invalidNumberReturnsBadRequest(String, String, String)[3]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.invalidNumberReturnsBadRequest(String, String, String)[4]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.nameSearchAcceptsLongKeywordsWithoutTrimming(int)[1]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.nameSearchAcceptsLongKeywordsWithoutTrimming(int)[2]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.testSelectByEmpNameEmpty</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.testSelectByEmpNo</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.testSelectByEmpName</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.testShowDetail</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.testSelectByEmpNoNoData</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.testSelectByEmpNoNoCondition</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.testSelectByDeptNo</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[1]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[2]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[3]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[4]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[5]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[6]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[7]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[8]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[9]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[10]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[11]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.missingConditionShowsMessage(String, String, String, String)[12]</p><p><b class="pill pass">OK</b>　共通　EmployeeControllerSearchTest.departmentSearchIgnoresOtherConditions</p><p><b class="pill pass">OK</b>　共通　EimsSpringBootApplicationTests.contextLoads</p><p><b class="pill pass">OK</b>　共通　EmployeeRepositoryTest.testFindByDeptNo</p><p><b class="pill pass">OK</b>　共通　EmployeeRepositoryTest.testFindById</p><p><b class="pill pass">OK</b>　共通　EmployeeRepositoryTest.testFindByLastNameContainingOrFirstNameContaining</p><p><b class="pill pass">OK</b>　追加　AdditionalNavigationTest.retirementConfirmationShowsKanaAndGender</p><p><b class="pill pass">OK</b>　追加　AdditionalNavigationTest.loginHasNoRegistrationLink</p><p><b class="pill pass">OK</b>　追加　AdditionalNavigationTest.failedLoginHasNoRegistrationLink</p><p><b class="pill pass">OK</b>　追加　AdditionalNavigationTest.activeEmployeeDetailReturnsToSearch</p><p><b class="pill pass">OK</b>　追加　AdditionalNavigationTest.retireeCanBeViewedFromListAndReturnToList</p><p><b class="pill pass">OK</b>　追加　AdditionalNavigationTest.missingDeleteTargetShowsDeletionMessage</p><p><b class="pill pass">OK</b>　追加　AdditionalNavigationTest.noSearchResultsShowsSearchMessage</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.invalidNumberReturnsBadRequest(String, String, String)[1]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.invalidNumberReturnsBadRequest(String, String, String)[2]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.invalidNumberReturnsBadRequest(String, String, String)[3]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.invalidNumberReturnsBadRequest(String, String, String)[4]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.nameSearchAcceptsLongKeywordsWithoutTrimming(int)[1]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.nameSearchAcceptsLongKeywordsWithoutTrimming(int)[2]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[1]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[2]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[3]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[4]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[5]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[6]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[7]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[8]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[9]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[10]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[11]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.missingConditionShowsMessage(String, String, String, String)[12]</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerSearchValidationTest.departmentSearchIgnoresOtherConditions</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.retireeListShowsRetirees</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.empNoSearchRetireeGoesToSearchResult</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.empNoSearchHitGoesDirectlyToDetail</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.changeInputRedirectsToSearchWhenEmployeeMissing</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.physicalDeleteRedirectsToRetireeList</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.detailRedirectsToSearchWhenEmployeeMissing</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.detailShowsEmployeeWhenFound</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.restoreRedirectsToRetireeList</p><p><b class="pill pass">OK</b>　追加　EmployeeControllerTest.empNoSearchMissGoesToSearchResult</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.loginRejectsMismatchedPassword</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.logoutInvalidatesSession</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.loginRejectsSeventeenCharacterPassword</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.loginRejectsEmptyInput</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.loginRejectsThreeCharacterPassword</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.loginAcceptsFourCharacterPassword</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.loginRejectsUnknownEmployee</p><p><b class="pill pass">OK</b>　追加　LoginControllerTest.loginRejectsRetiredEmployee</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.retireeListTargetsRetireesOnly</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.nameSearchExcludesRetirees</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.restoreOnMissingEmployeeDoesNothing</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.newEmployeeIsAlwaysSavedAsGeneralAndActive</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.physicalDeleteRemovesRecord</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.updateKeepsRoleAndDeleteFlagStoredInDatabase</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.deptSearchExcludesRetirees</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.restoreSetsDeleteFlagToZero</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.logicalDeleteSetsDeleteFlagToOne</p><p><b class="pill pass">OK</b>　追加　EmployeeServiceImplTest.logicalDeleteOnMissingEmployeeDoesNothing</p></div></details>
+<div class="toolbar">
+<button data-filter="all" class="active">全件</button><button data-filter="error">NG・未実施</button>
+<button data-filter="review">要確認</button>
+<select id="section" aria-label="対象シート"><option value="">全シート</option><option value="T1">T0001(一覧・詳細表示)</option><option value="T2">T0002(検索機能)</option><option value="T3">T0003(登録機能)</option><option value="T4">T0004(変更機能)</option><option value="T5">T0005(削除機能)</option><option value="T6">T0006(コンポーネント任意)</option><option value="T7">T0007(ログイン・ログアウト)</option><option value="T8">T0008(デザイン改良)</option><option value="T9">T0009(権限・詳細画面)</option><option value="T10">T0010(退職者管理・結合)</option></select>
+<input id="keyword" placeholder="ID・テスト項目・メッセージを検索" aria-label="キーワード検索"><span id="shown"></span></div>
+<small>項目をクリックすると、Excelの行番号、入力値、期待結果、実際の確認記録が開きます。</small>
+<section class="sheet" id="T1">
+      <h2>T0001(一覧・詳細表示)<small>ブラウザー　17 / 17 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC001</code><span>トップの表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>共通機能を起動済み。</dd><dt>操作・入力値</dt><dd>「/」と「/index」を順に開く。</dd><dt>期待結果</dt><dd>どちらにも「社員一覧」「社員検索」「新規登録」があり、同じメニューを使える。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム / メインメニュー</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>10章 共通</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC002</code><span>一覧を開く</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>トップを表示中。</dd><dt>操作・入力値</dt><dd>「社員一覧」を押す。</dd><dt>期待結果</dt><dd>「社員一覧」が開き、全社員の表と「新規登録」「検索画面へ」「メニューに戻る」がある。</dd><dt>確認記録</dt><dd>社員一覧</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>UC001・5.2</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC003</code><span>全社員の件数</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期社員20名。</dd><dt>操作・入力値</dt><dd>一覧のデータ行を数え、社員番号を照合する。</dd><dt>期待結果</dt><dd>10001～10020が各1行。重複・欠落がなく、見出しを除いて20行ある。</dd><dt>確認記録</dt><dd>社員番号10001～10020が各1行、計20件</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>1.1.1・6.4</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC004</code><span>一覧の列</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員一覧を表示中。</dd><dt>操作・入力値</dt><dd>左から順に見出しと先頭のデータ行を読む。</dd><dt>期待結果</dt><dd>社員番号、氏名（カナ）、性別、部署名の4列。パスワードを表示しない。</dd><dt>確認記録</dt><dd>社員一覧</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>1.1.1</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC005</code><span>氏名とカナの区切り</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号10001の行。</dd><dt>操作・入力値</dt><dd>氏名リンクの文字列を見る。</dd><dt>期待結果</dt><dd>「長嶋 陽翔 (ナガシマ ヒナタ)」と表示し、氏と名、氏カナと名カナの間は半角スペース。</dd><dt>確認記録</dt><dd>長嶋 陽翔 (ナガシマ ヒナタ)</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>1.1.1</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC006</code><span>性別の表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001は性別1、10002は性別2。</dd><dt>操作・入力値</dt><dd>2人の性別欄を見比べる。</dd><dt>期待結果</dt><dd>10001は「男性」、10002は「女性」と表示する。</dd><dt>確認記録</dt><dd>10001 男性、10002 女性</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>1.1.1・6.3</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC007</code><span>所属部署の表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001は部署100、10002は部署400。</dd><dt>操作・入力値</dt><dd>2人の部署名欄を見比べる。</dd><dt>期待結果</dt><dd>10001は「人事部」、10002は「総務部」と表示する。</dd><dt>確認記録</dt><dd>10001 人事部、10002 総務部</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>1.1.1・6.4</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC012</code><span>一覧からメニューへ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員一覧を表示中。</dd><dt>操作・入力値</dt><dd>「メニューに戻る」を押す。</dd><dt>期待結果</dt><dd>トップに戻り、3つのメニューを選べる。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム / メインメニュー</dd><dt>確認した画面</dt><dd>/</dd><dt>仕様・関連ケース</dt><dd>UC001・1.1.1</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC013</code><span>一覧から検索へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員一覧を表示中。</dd><dt>操作・入力値</dt><dd>「検索画面へ」を押す。</dd><dt>期待結果</dt><dd>社員検索画面が開き、社員番号・氏名・部署の3通りで検索できる。</dd><dt>確認記録</dt><dd>社員検索</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>UC001・1.1.1</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC017</code><span>一覧から登録へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員一覧を表示中。</dd><dt>操作・入力値</dt><dd>「新規登録」を押す。</dd><dt>期待結果</dt><dd>社員情報登録画面が開く。直前の一覧の社員情報は入力されていない。</dd><dt>確認記録</dt><dd>社員情報登録</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>5.2・10章</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC008</code><span>一覧から詳細へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員一覧を表示中。</dd><dt>操作・入力値</dt><dd>10002の氏名「中田 結衣」を押す。</dd><dt>期待結果</dt><dd>/detail/10002 が開く。詳細の社員番号と氏名が選んだ行に一致する。</dd><dt>確認記録</dt><dd>社員詳細情報</dd><dt>確認した画面</dt><dd>/detail/10002</dd><dt>仕様・関連ケース</dt><dd>UC001・UC002・10章</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC009</code><span>詳細の7項目</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002の詳細を表示中。</dd><dt>操作・入力値</dt><dd>社員番号、氏、名、氏カナ、名カナ、性別、所属部署を読む。</dd><dt>期待結果</dt><dd>10002、中田、結衣、ナカタ、ユイ、女性、総務部。パスワードは表示しない。</dd><dt>確認記録</dt><dd>10002 / 中田 / 結衣 / ナカタ / ユイ / 女性 / 総務部</dd><dt>確認した画面</dt><dd>/detail/10002</dd><dt>仕様・関連ケース</dt><dd>1.1.2・5.3</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC010</code><span>詳細から変更へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002の詳細を表示中。</dd><dt>操作・入力値</dt><dd>「情報を変更する」を押す。</dd><dt>期待結果</dt><dd>10002の変更画面が開く。対象者は中田 結衣で、パスワード欄は空。</dd><dt>確認記録</dt><dd>社員情報変更</dd><dt>確認した画面</dt><dd>/changeInput/10002</dd><dt>仕様・関連ケース</dt><dd>UC005・1.3.1</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC011</code><span>詳細から削除確認へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002の詳細を表示中。</dd><dt>操作・入力値</dt><dd>「削除する」を押し、確認後に「詳細に戻る」を押す。</dd><dt>期待結果</dt><dd>10002の削除確認画面を経て同じ社員の詳細へ戻る。社員は残っている。</dd><dt>確認記録</dt><dd>社員詳細情報</dd><dt>確認した画面</dt><dd>/detail/10002</dd><dt>仕様・関連ケース</dt><dd>UC006・1.4.2</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC014</code><span>詳細から全件一覧へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「中村」で検索し、2件のうち10014の詳細を開く。</dd><dt>操作・入力値</dt><dd>「一覧に戻る」を押す。</dd><dt>期待結果</dt><dd>検索条件が解除され、10001～10020の20名が社員一覧に並ぶ。</dd><dt>確認記録</dt><dd>検索結果2件 → 10014の詳細 → 全20名</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>UC002 alt4-2・1.1.2</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC015</code><span>詳細から検索へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002の詳細を表示中。</dd><dt>操作・入力値</dt><dd>「検索画面に戻る」を押す。</dd><dt>期待結果</dt><dd>社員検索画面に戻り、新しい検索条件を指定できる。</dd><dt>確認記録</dt><dd>社員検索</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>UC002 alt4-2・1.1.2</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　21行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0001-TC016</code><span>詳細からメニューへ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002の詳細を表示中。</dd><dt>操作・入力値</dt><dd>「メニューに戻る」を押す。</dd><dt>期待結果</dt><dd>トップに戻り、社員一覧・社員検索・新規登録を選べる。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム / メインメニュー</dd><dt>確認した画面</dt><dd>/</dd><dt>仕様・関連ケース</dt><dd>UC002 alt4-2・1.1.2</dd><dt>Excelの位置</dt><dd>T0001(一覧・詳細表示)　22行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T2">
+      <h2>T0002(検索機能)<small>ブラウザー　31 / 31 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC001</code><span>検索画面を開く</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>トップを表示中。</dd><dt>操作・入力値</dt><dd>「社員検索」を押し、上から順に検索条件と送信先を確認する。</dd><dt>期待結果</dt><dd>社員番号、社員名（氏名）、部署名の順に専用のGETフォームがある。初回はエラーなし。</dd><dt>確認記録</dt><dd>社員検索</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>UC003・5.4</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC002</code><span>部署の選択肢</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員検索画面を開いた直後。</dd><dt>操作・入力値</dt><dd>部署プルダウンを開く。</dd><dt>期待結果</dt><dd>初期表示は「部署を選択してください」。人事部・経理部・営業部・総務部・開発部・企画部を各1回選べる。</dd><dt>確認記録</dt><dd>社員検索</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>1.1.3・6.4</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC003</code><span>社員番号で特定</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期社員10001がいる。</dd><dt>操作・入力値</dt><dd>社員番号に10001を入力して検索する。</dd><dt>期待結果</dt><dd>一覧を経由せず、10001 長嶋 陽翔の社員詳細を表示する。所属部署は人事部。</dd><dt>確認記録</dt><dd>10001 長嶋 陽翔 人事部の詳細</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>UC003 alt4-2</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC004</code><span>社員番号が該当なし</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>99999の社員がいない。</dd><dt>操作・入力値</dt><dd>社員番号に99999を入力して検索する。</dd><dt>期待結果</dt><dd>検索結果一覧に「検索条件に一致する社員は見つかりませんでした。」と表示。表は出ない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 検索条件に一致する社員は見つかりませんでした。</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>UC003 alt4-1・E001</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC005</code><span>社員番号が空欄</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号を空にする。</dd><dt>操作・入力値</dt><dd>社員番号欄の「検索」を押し、再表示後に部署欄を開く。</dd><dt>期待結果</dt><dd>社員検索画面に「社員番号を入力してください。」と表示。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 社員番号を入力してください。</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>5.8.1・V013</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC006</code><span>氏の一部で1件</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏が「長嶋」の社員は1名。</dd><dt>操作・入力値</dt><dd>氏名に「嶋」を入力して検索する。</dd><dt>期待結果</dt><dd>検索結果一覧に10001 長嶋 陽翔の1行だけを表示。1件でも一覧が開く。</dd><dt>確認記録</dt><dd>1件　10001</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.1.3</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC007</code><span>名の一部で検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>「翔」は名に含まれる。</dd><dt>操作・入力値</dt><dd>氏名に「翔」を入力して検索する。</dd><dt>期待結果</dt><dd>10001 長嶋 陽翔と10003 松井 大翔の2行だけを表示する。</dd><dt>確認記録</dt><dd>2件　10001、10003</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.1.3</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC008</code><span>氏の前後で部分一致</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期社員20名。</dd><dt>操作・入力値</dt><dd>氏名に「田」を入力して検索する。</dd><dt>期待結果</dt><dd>10002 中田、10010 田中、10017 吉田、10018 山田の4行だけを表示する。</dd><dt>確認記録</dt><dd>4件　10002、10010、10017、10018</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.1.3・例1</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC009</code><span>氏名が該当なし</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>「該当なし」を含む氏・名はない。</dd><dt>操作・入力値</dt><dd>氏名に「該当なし」を入力して検索する。</dd><dt>期待結果</dt><dd>検索結果一覧に「検索条件に一致する社員は見つかりませんでした。」と表示。表は出ない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 検索条件に一致する社員は見つかりませんでした。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>5.8.1・E001</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC010</code><span>氏名が空欄</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名を空にする。</dd><dt>操作・入力値</dt><dd>氏名欄の「検索」を押し、再表示後に部署欄を開く。</dd><dt>期待結果</dt><dd>社員検索画面に「社員名を入力してください。」と表示。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 社員名を入力してください。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>5.8.1・V014</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC011</code><span>前後の空白を保持</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>「中村」だけで検索すると2件。</dd><dt>操作・入力値</dt><dd>氏名に「 中村 」を入力して検索する。前後に半角空白を1つずつ入れる。</dd><dt>期待結果</dt><dd>前後の空白も検索条件に含めるため0件。検索結果一覧にE001が出て、表は出ない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 検索条件に一致する社員は見つかりませんでした。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>5.8.1・E001</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC024</code><span>氏名が半角空白のみ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名欄に半角スペースを2つ入力。</dd><dt>操作・入力値</dt><dd>氏名欄で検索する。</dd><dt>期待結果</dt><dd>社員検索画面に「社員名を入力してください。」と表示。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 社員名を入力してください。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>5.8.1・V014</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC025</code><span>氏名が全角空白のみ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名欄に全角スペースを1つ入力。</dd><dt>操作・入力値</dt><dd>氏名欄で検索する。</dd><dt>期待結果</dt><dd>社員検索画面に「社員名を入力してください。」と表示。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 社員名を入力してください。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>5.8.1・V014</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC026</code><span>氏名を11文字で検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名の文字数に上限はない。</dd><dt>操作・入力値</dt><dd>「あいうえおかきくけこさ」を入力し、末尾の「さ」まで入ることを確認して検索する。</dd><dt>期待結果</dt><dd>入力を拒否せず11文字のまま検索。検索結果一覧で0件のE001を表示する。</dd><dt>確認記録</dt><dd>11文字で検索、0件の案内あり、表なし</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>5.8.1・12.2 CT-C-021</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC027</code><span>氏名を256文字で検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>「ああああああああああああああああ」（16文字）を16回貼り付ける。</dd><dt>操作・入力値</dt><dd>氏名欄から検索する。送信時の文字数はT0006のTC040と併せて確認できる。</dd><dt>期待結果</dt><dd>256文字のまま検索できる。文字数エラーは出ず、検索結果一覧で0件のE001を表示する。</dd><dt>確認記録</dt><dd>256文字で検索、0件の案内あり、表なし</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>5.8.1・12.2 CT-C-021</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC028</code><span>氏と名をつなげる</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001の氏は長嶋、名は陽翔。</dd><dt>操作・入力値</dt><dd>氏名に「長嶋陽翔」を入力して検索する。</dd><dt>期待結果</dt><dd>氏・名のどちらの列にも「長嶋陽翔」はなく、0件のE001を表示する。</dd><dt>確認記録</dt><dd>4文字で検索、0件の案内あり、表なし</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.1.3・E001</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　21行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC029</code><span>カナだけが一致</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001の氏カナはナガシマ。</dd><dt>操作・入力値</dt><dd>氏名に「ナガシマ」を入力して検索する。</dd><dt>期待結果</dt><dd>カナ列は検索対象に含まず、0件のE001を表示する。</dd><dt>確認記録</dt><dd>4文字で検索、0件の案内あり、表なし</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.1.3・E001</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　22行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC012</code><span>部署検索・人事部</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期社員20名。</dd><dt>操作・入力値</dt><dd>部署で「人事部」を選んで検索する。</dd><dt>期待結果</dt><dd>上記の人事部6名だけが一覧に並び、全行の部署名が人事部になる。</dd><dt>確認記録</dt><dd>6件　10001、10003、10004、10006、10013、10019</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>1.1.3・6.4</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　23行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC013</code><span>部署検索・企画部</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>人事部の検索後に検索画面へ戻る。</dd><dt>操作・入力値</dt><dd>部署で「企画部」を選んで検索する。</dd><dt>期待結果</dt><dd>10012 渡辺 六郎と10018 山田 十二郎の2名だけを表示。前回の人事部の行は残らない。</dd><dt>確認記録</dt><dd>2件　10012、10018</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>1.1.3・6.4</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　24行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC014</code><span>部署が未選択</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期の案内文のままにする。</dd><dt>操作・入力値</dt><dd>部署欄の「検索」を押し、再表示後に部署欄を開く。</dd><dt>期待結果</dt><dd>社員検索画面に「部署を選択してください。」と警告が出る。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 部署を選択してください。</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>5.8.1・V015</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　25行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC015</code><span>検索結果の4列</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「中村」で検索済み。</dd><dt>操作・入力値</dt><dd>見出しと10014の行を左から読む。</dd><dt>期待結果</dt><dd>社員番号、氏名（カナ）、性別、部署名の順に「10014」「中村 八郎 (ナカムラ ハチロウ)」「男性」「経理部」。</dd><dt>確認記録</dt><dd>10014 / 中村 八郎 (ナカムラ ハチロウ) / 男性 / 経理部</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.1.3</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　26行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC016</code><span>同姓の別人を選ぶ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「中村」の結果2件を表示中。</dd><dt>操作・入力値</dt><dd>10014の氏名リンクを押す。</dd><dt>期待結果</dt><dd>10014 中村 八郎の詳細を表示。10006 中村 一郎の情報は混ざらない。</dd><dt>確認記録</dt><dd>社員詳細情報</dd><dt>確認した画面</dt><dd>/detail/10014</dd><dt>仕様・関連ケース</dt><dd>UC003 alt5-3・UC002</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　27行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC017</code><span>再検索で結果を更新</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「田」の結果4件を表示中。</dd><dt>操作・入力値</dt><dd>「検索画面に戻る」を押し、社員番号10001で検索する。</dd><dt>期待結果</dt><dd>長嶋 陽翔の詳細を表示。前回の結果4件は表示しない。</dd><dt>確認記録</dt><dd>社員詳細情報</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>UC003・1.1.3</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　28行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC018</code><span>結果からメニューへ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>結果が1件以上ある。</dd><dt>操作・入力値</dt><dd>「メニューに戻る」を押す。</dd><dt>期待結果</dt><dd>トップに戻り、社員一覧・社員検索・新規登録を選べる。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム / メインメニュー</dd><dt>確認した画面</dt><dd>/</dd><dt>仕様・関連ケース</dt><dd>1.1.3</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　29行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC019</code><span>0件後の再検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC009で0件の結果を表示中。</dd><dt>操作・入力値</dt><dd>表がないことを確認し、「検索画面に戻る」から氏名「中村」で再検索する。</dd><dt>期待結果</dt><dd>10006と10014の2行が現れ、0件のメッセージが消える。</dd><dt>確認記録</dt><dd>2件　10006、10014</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.1.3・E001</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　30行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC020</code><span>3欄入力時の番号検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>番号10001、氏名「中村」、部署「企画部」をすべて入力する。</dd><dt>操作・入力値</dt><dd>社員番号欄で検索する。</dd><dt>期待結果</dt><dd>10001の詳細を表示。氏名・部署の条件は適用しない。</dd><dt>確認記録</dt><dd>社員詳細情報</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>10章・searchByEmpNo</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　31行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC022</code><span>3欄入力時の氏名検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>番号10001、氏名「中村」、部署「企画部」をすべて入力する。</dd><dt>操作・入力値</dt><dd>氏名欄で検索する。</dd><dt>期待結果</dt><dd>10006と10014の2件。番号・部署の条件は適用しない。</dd><dt>確認記録</dt><dd>2件　10006、10014</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>10章・searchByEmpName</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　32行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC023</code><span>3欄入力時の部署検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>番号10001、氏名「中村」、部署「企画部」をすべて入力する。</dd><dt>操作・入力値</dt><dd>部署欄で検索する。</dd><dt>期待結果</dt><dd>10012と10018の2件。番号・氏名の条件は適用しない。</dd><dt>確認記録</dt><dd>2件　10012、10018</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>10章・searchByDeptNo</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　33行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC030</code><span>未入力後に条件を訂正</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号欄を空にして検索し、V013が表示された状態。</dd><dt>操作・入力値</dt><dd>表示された部署欄で「企画部」を選び、部署欄から検索する。</dd><dt>期待結果</dt><dd>企画部の2名を表示。前の社員番号のエラーは残らない。</dd><dt>確認記録</dt><dd>2件　10012、10018</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>UC003 alt4-3</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　34行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC031</code><span>空欄を別の欄で補わない</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号を空にし、氏名「中村」、部署「企画部」を入力。</dd><dt>操作・入力値</dt><dd>社員番号欄の「検索」を押す。</dd><dt>期待結果</dt><dd>検索画面のまま「社員番号を入力してください。」と表示し、ほかの2条件の結果を出さない。</dd><dt>確認記録</dt><dd>社員検索 / 社員番号を入力してください。</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>5.8.1・V013</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　35行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0002-TC032</code><span>検索をやめる</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員検索画面で氏名を入力済み。</dd><dt>操作・入力値</dt><dd>「メニューに戻る」を押す。</dd><dt>期待結果</dt><dd>検索を行わず、トップのメニューが表示される。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム / メインメニュー</dd><dt>確認した画面</dt><dd>/</dd><dt>仕様・関連ケース</dt><dd>5.4・UC003</dd><dt>Excelの位置</dt><dd>T0002(検索機能)　36行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T3">
+      <h2>T0003(登録機能)<small>ブラウザー　37 / 37 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC001</code><span>登録画面を開く</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>トップを表示中。</dd><dt>操作・入力値</dt><dd>「新規登録」を押す。</dd><dt>期待結果</dt><dd>「社員情報登録」が開き、氏名、カナ、パスワードの各欄が空で、エラーは表示されない。</dd><dt>確認記録</dt><dd>社員情報登録</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>UC004・10章</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC002</code><span>入力できる7項目</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>登録画面を表示中。</dd><dt>操作・入力値</dt><dd>文字入力欄と選択欄を数え、パスワードを入力してみる。</dd><dt>期待結果</dt><dd>氏、名、氏カナ、名カナ、パスワード、性別、所属部署がある。パスワードは伏せ字。社員番号の入力欄はない。</dd><dt>確認記録</dt><dd>社員情報登録</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>1.2.1・5.5</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC003</code><span>部署の初期状態</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>登録画面を開いた直後。</dd><dt>操作・入力値</dt><dd>所属部署の選択肢を開く。</dd><dt>期待結果</dt><dd>未選択。人事部・経理部・営業部・総務部・開発部・企画部の6部署が選べる。</dd><dt>確認記録</dt><dd>社員情報登録</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>1.2.1・6.4</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC004</code><span>性別の初期状態</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>登録画面を開いた直後。</dd><dt>操作・入力値</dt><dd>性別の初期状態を見て、男性、女性の順に選ぶ。</dd><dt>期待結果</dt><dd>最初は両方とも未選択。女性を選択すると男性の選択が外れる。</dd><dt>確認記録</dt><dd>社員情報登録</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>1.2.1</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC005</code><span>確認時は未登録</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>星野 初音が未登録。</dd><dt>操作・入力値</dt><dd>基本値を入力し「確認画面へ」を押す。別タブで氏名「星野」を検索する。</dd><dt>期待結果</dt><dd>「以下の内容で登録します。よろしいですか？」と表示。確定前なので別タブの検索は0件。</dd><dt>確認記録</dt><dd>社員情報登録の確認 / 以下の内容で登録します。よろしいですか？</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>1.2.2・C001</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC006</code><span>確認画面の入力値</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で登録確認画面を表示中。</dd><dt>操作・入力値</dt><dd>入力値と表示された氏名、カナ、性別、部署を照合する。</dd><dt>期待結果</dt><dd>星野、初音、ホシノ、ハツネ、女性、企画部が表示され、確認画面の各値は直接編集できない。</dd><dt>確認記録</dt><dd>星野 / 初音 / ホシノ / ハツネ / ********（非表示） / 女性 / 企画部</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>1.2.2・5.5</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC007</code><span>確認時のパスワード</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で登録確認画面を表示中。</dd><dt>操作・入力値</dt><dd>パスワードの表示を読む。</dd><dt>期待結果</dt><dd>伏せ字で表示され、入力した「test1234」は画面に見えない。記号の数は問わない。</dd><dt>確認記録</dt><dd>********（非表示）</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>1.2.2・5.8.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC008</code><span>登録を確定する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値に一致することを確認済み。</dd><dt>操作・入力値</dt><dd>「登録確定」を1回押す。完了画面を残す。</dd><dt>期待結果</dt><dd>「登録が完了しました」「新しい社員情報が正常にデータベースに保存されました。」と表示。</dd><dt>確認記録</dt><dd>登録が完了しました</dd><dt>確認した画面</dt><dd>/saveEmployee</dd><dt>仕様・関連ケース</dt><dd>UC004・M001/M002</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC009</code><span>採番と保存を確認</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC008の完了画面を残す。</dd><dt>操作・入力値</dt><dd>別タブで「星野」を検索して番号を控え、詳細を確認。DBのemployeeでも同じ番号の行を照合する。</dd><dt>期待結果</dt><dd>新しい社員番号の行が1件だけあり、基本値に一致する。gender=2、dept_no=600。初期社員20名も残る。</dd><dt>確認記録</dt><dd>採番 10021、DB 21件、gender=2、dept_no=600</dd><dt>確認した画面</dt><dd>/detail/10021</dd><dt>仕様・関連ケース</dt><dd>1.2.1・6.3・TC008</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC010</code><span>登録を中止する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>新たに登録画面を開く。</dd><dt>操作・入力値</dt><dd>氏を「中止用」とし、他は基本値を入力。「メニューに戻る」を押し、氏名「中止用」を検索する。</dd><dt>期待結果</dt><dd>トップに戻り、「中止用」の検索は0件。未確定の社員は登録されていない。</dd><dt>確認記録</dt><dd>中止用で0件、社員総数21件のまま</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>UC004 alt3-1</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC011</code><span>修正時の値保持</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で改めて登録確認画面を開く。</dd><dt>操作・入力値</dt><dd>2つのタブで別々の社員を入力して確認し、それぞれ「修正する」を押す。</dd><dt>期待結果</dt><dd>各タブで氏名・カナ・性別・部署が入力どおりに戻る。パスワード欄は空。全6部署を選べる。</dd><dt>確認記録</dt><dd>各タブで6項目を保持し、パスワード欄は空</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>1.2.2・POST /input</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC012</code><span>続けて登録する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC008の登録完了画面。</dd><dt>操作・入力値</dt><dd>「続けて登録する」のリンク先を別タブで開く。</dd><dt>期待結果</dt><dd>新しい登録画面で氏名、カナ、パスワードが空欄。性別と部署は未選択。</dd><dt>確認記録</dt><dd>次の登録は初期状態</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>1.2.2・TC008</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC013</code><span>完了後のメニュー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC008の登録完了画面。</dd><dt>操作・入力値</dt><dd>「メニューに戻る」を押す。</dd><dt>期待結果</dt><dd>トップが開く。「星野」を再検索しても登録件数は1件のまま。</dd><dt>確認記録</dt><dd>検索結果一覧</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.2.2・TC008</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC014</code><span>すべて未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>登録画面を開いた直後。</dd><dt>操作・入力値</dt><dd>何も入力・選択せず「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>氏・名・両カナ・パスワード・性別・部署に必須エラー。登録されない。パスワードは必須の1件だけで、文字数エラーは出ない。</dd><dt>確認記録</dt><dd>社員情報登録 / 氏は必須項目です / 名は必須項目です / 氏（カナ）は必須項目です / 名（カナ）は必須項目です / パスワードは必須項目です / 性別は必須項目です / 部署は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V001/003/005/007/009/011/012</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC015</code><span>氏が11文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏に「山」を11文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「氏は10文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 氏は10文字以内で入力してください</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V002</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC016</code><span>名が11文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名に「花」を11文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「名は10文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 名は10文字以内で入力してください</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V004</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　21行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC017</code><span>氏（カナ）が21文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏（カナ）に「ヤ」を21文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「氏（カナ）は20文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 氏（カナ）は20文字以内で入力してください</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V006</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　22行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC018</code><span>名（カナ）が21文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名（カナ）に「ハ」を21文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「名（カナ）は20文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 名（カナ）は20文字以内で入力してください</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V008</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　23行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC019</code><span>パスワード3文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「abc」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>「パスワードは4文字以上16文字以内で入力してください」だけを表示。必須エラーは出ず、入力画面でパスワード欄が空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / パスワードは4文字以上16文字以内で入力してください</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V010</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　24行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC020</code><span>パスワード17文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「12345678901234567」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>「パスワードは4文字以上16文字以内で入力してください」だけを表示。必須エラーは出ず、入力画面でパスワード欄が空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / パスワードは4文字以上16文字以内で入力してください</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V010</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　25行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC021</code><span>性別を未選択</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>新しく登録画面を開く。</dd><dt>操作・入力値</dt><dd>性別だけ選択せず、他の6項目は基本値を入力して確認する。</dd><dt>期待結果</dt><dd>登録画面に「性別は必須項目です」と表示。性別は未選択、パスワードは空欄。</dd><dt>確認記録</dt><dd>社員情報登録 / 性別は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V011</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　26行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC022</code><span>部署を未選択</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>部署を「部署を選択してください」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「部署は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 部署は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V012</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　27行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC023</code><span>エラー後の値保持</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、部署も選択済み。</dd><dt>操作・入力値</dt><dd>名だけを空欄にして確認し、再表示された入力欄と部署の候補を確認する。</dd><dt>期待結果</dt><dd>名に必須エラー。氏、両カナ、性別、部署は入力値を保持。名とパスワードは空欄で6部署を選べる。</dd><dt>確認記録</dt><dd>社員情報登録 / 名は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>1.2.1・V003</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　28行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC025</code><span>氏が上限の10文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏に「山」を10文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録確認画面に進む。氏の「山」が10文字すべて表示される。</dd><dt>確認記録</dt><dd>氏が10文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.2.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　29行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC026</code><span>名が上限の10文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名に「花」を10文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録確認画面に進む。名の「花」が10文字すべて表示される。</dd><dt>確認記録</dt><dd>名が10文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.2.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　30行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC027</code><span>氏（カナ）が上限の20文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏（カナ）に「ヤ」を20文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録確認画面に進む。氏（カナ）の「ヤ」が20文字すべて表示される。</dd><dt>確認記録</dt><dd>氏（カナ）が20文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.2.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　31行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC028</code><span>名（カナ）が上限の20文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名（カナ）に「ハ」を20文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録確認画面に進む。名（カナ）の「ハ」が20文字すべて表示される。</dd><dt>確認記録</dt><dd>名（カナ）が20文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.2.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　32行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC029</code><span>パスワード4文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「abcd」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録確認画面に進む。長さのエラーは出ず、パスワードは伏せ字になる。</dd><dt>確認記録</dt><dd>4文字を受け付け、確認欄は伏せ字</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.2.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　33行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC030</code><span>パスワード16文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「1234567890123456」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録確認画面に進む。長さのエラーは出ず、パスワードは伏せ字になる。</dd><dt>確認記録</dt><dd>16文字を受け付け、確認欄は伏せ字</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.2.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　34行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC031</code><span>氏だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「氏は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 氏は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V001</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　35行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC032</code><span>名だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「名は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 名は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V003</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　36行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC033</code><span>氏（カナ）だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏（カナ）だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「氏（カナ）は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 氏（カナ）は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V005</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　37行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC034</code><span>名（カナ）だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名（カナ）だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>登録画面に「名（カナ）は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報登録 / 名（カナ）は必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V007</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　38行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC035</code><span>パスワードが空欄・空白のみ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを空欄、半角空白1個、全角空白4個にして、それぞれ「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>毎回「パスワードは必須項目です」を1件だけ表示。文字数エラーは出ず、入力画面でパスワード欄が空になる。</dd><dt>確認記録</dt><dd>空欄・半角空白1個・全角空白4個とも「パスワードは必須項目です」の1件のみ</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V009/010</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　39行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC036</code><span>修正後に再入力しない</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で確認画面まで進む。</dd><dt>操作・入力値</dt><dd>「修正する」で戻り、パスワードを空にしたまま再び確認する。</dd><dt>期待結果</dt><dd>以前のパスワードは再利用されず、入力画面に「パスワードは必須項目です」だけを表示。文字数エラーは出ない。</dd><dt>確認記録</dt><dd>社員情報登録 / パスワードは必須項目です</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>10章・V009</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　40行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC037</code><span>エラーを訂正して再確認</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>名を空にしたエラー画面。</dd><dt>操作・入力値</dt><dd>基本値の名とパスワードを再入力して「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>前のエラーが消え、確認画面に進む。訂正した名と選んだ部署名を表示し、パスワードは伏せ字。</dd><dt>確認記録</dt><dd>社員情報登録の確認 / 以下の内容で登録します。よろしいですか？</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>UC004・5.8.2</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　41行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0003-TC038</code><span>修正した値で再確認</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で確認画面まで進む。</dd><dt>操作・入力値</dt><dd>「修正する」で戻り、名を「泉」、名カナを「イズミ」に変更。パスワードを再入力して確認する。</dd><dt>期待結果</dt><dd>確認画面の名とカナが泉・イズミに変わる。その他の値を保持し、パスワードは伏せ字で表示する。</dd><dt>確認記録</dt><dd>社員情報登録の確認 / 以下の内容で登録します。よろしいですか？</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>1.2.2・10章</dd><dt>Excelの位置</dt><dd>T0003(登録機能)　42行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T4">
+      <h2>T0004(変更機能)<small>ブラウザー　35 / 35 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC001</code><span>変更画面を開く</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「星野」で検索し本人の詳細を開く。</dd><dt>操作・入力値</dt><dd>「情報を変更する」を押す。</dd><dt>期待結果</dt><dd>社員情報変更画面が開く。対象の番号が控えた社員番号に一致する。</dd><dt>確認記録</dt><dd>社員情報変更</dd><dt>確認した画面</dt><dd>/changeInput/10021</dd><dt>仕様・関連ケース</dt><dd>UC005・10章</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC002</code><span>初期値と空のパスワード</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>変更画面を初めて開いた状態。</dd><dt>操作・入力値</dt><dd>氏名、カナ、性別、所属部署、パスワードの各欄を確認する。</dd><dt>期待結果</dt><dd>星野、初音、ホシノ、ハツネ、女性、企画部が入力済み。パスワードは空欄で入力を求める。</dd><dt>確認記録</dt><dd>星野 初音、女性、企画部、パスワード空欄</dd><dt>確認した画面</dt><dd>/changeInput/10021</dd><dt>仕様・関連ケース</dt><dd>1.3.1・10章</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC003</code><span>番号は変更不可</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>星野 初音の変更画面。</dd><dt>操作・入力値</dt><dd>社員番号の表示部分と、文字を入力できる欄を確認する。</dd><dt>期待結果</dt><dd>対象の社員番号は表示されるが、編集用の入力欄がなく、画面では変更できない。</dd><dt>確認記録</dt><dd>社員情報変更</dd><dt>確認した画面</dt><dd>/changeInput/10021</dd><dt>仕様・関連ケース</dt><dd>1.3.1・5.6</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC004</code><span>所属部署を選び直す</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>星野 初音の変更画面。</dd><dt>操作・入力値</dt><dd>部署の先頭の項目と初期値を確認し、開発部を選ぶ。</dd><dt>期待結果</dt><dd>先頭に「部署を選択してください」があり、続いて6部署が並ぶ。初期選択は企画部で、開発部に切り替えられる。</dd><dt>確認記録</dt><dd>社員情報変更</dd><dt>確認した画面</dt><dd>/changeInput/10021</dd><dt>仕様・関連ケース</dt><dd>1.3.1・6.4</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC005</code><span>変更内容と確定前の値</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>星野 初音の変更画面。</dd><dt>操作・入力値</dt><dd>変更の基本値を入力し「確認画面へ」を押す。別タブで元の番号を検索する。</dd><dt>期待結果</dt><dd>「以下の内容に変更します。よろしいですか？」と、同じ番号、青木、直人、アオキ、ナオト、男性、開発部を表示。別タブではまだ星野 初音。</dd><dt>確認記録</dt><dd>社員情報変更の確認 / 以下の内容に変更します。よろしいですか？</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>1.3.2・C002</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC006</code><span>確認時のパスワード</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で変更確認画面を表示中。</dd><dt>操作・入力値</dt><dd>パスワードの表示を読む。</dd><dt>期待結果</dt><dd>伏せ字で表示し、変更前と変更後のパスワードはどちらも見えない。記号の数は問わない。</dd><dt>確認記録</dt><dd>********（非表示）</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>1.3.2・5.8.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC009</code><span>変更を中止する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>星野 初音の変更画面。</dd><dt>操作・入力値</dt><dd>基本値を入力して「詳細に戻る」を押す。元の社員番号で再検索する。</dd><dt>期待結果</dt><dd>同じ社員の詳細に戻る。再検索でも星野 初音、女性、企画部のまま。</dd><dt>確認記録</dt><dd>社員詳細情報</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>UC005 alt3-1</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC010</code><span>修正時の値保持</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で変更確認画面を開く。</dd><dt>操作・入力値</dt><dd>同じ社員を2つのタブで開く。別々の値で確認し、それぞれ「修正する」を押す。</dd><dt>期待結果</dt><dd>どちらも同じ社員番号で、各タブの入力内容が戻る。パスワード欄は空。全6部署を選べる。</dd><dt>確認記録</dt><dd>同じ社員番号で、一方は青木 直人・開発部、もう一方は星野 初音・企画部を保持。どちらもパスワード欄は空</dd><dt>確認した画面</dt><dd>/changeInput/10021</dd><dt>仕様・関連ケース</dt><dd>1.3.2・POST /changeInput/{empNo}</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC013</code><span>入力をまとめて消す</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>変更画面で女性が選択済み。</dd><dt>操作・入力値</dt><dd>氏名とカナの4欄を消す。パスワードを空にし、部署を未選択に戻して確認する。</dd><dt>期待結果</dt><dd>氏・名・両カナ・パスワード・部署に必須エラー。女性の選択を保持し、更新されない。パスワードは必須の1件だけで、文字数エラーは出ない。</dd><dt>確認記録</dt><dd>社員情報変更 / 氏は必須項目です / 名は必須項目です / 氏（カナ）は必須項目です / 名（カナ）は必須項目です / パスワードは必須項目です / 部署は必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V001/003/005/007/009/012</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC014</code><span>氏が11文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏に「山」を11文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「氏は10文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 氏は10文字以内で入力してください</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V002</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC015</code><span>名が11文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名に「花」を11文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「名は10文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 名は10文字以内で入力してください</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V004</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC016</code><span>氏（カナ）が21文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏（カナ）に「ヤ」を21文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「氏（カナ）は20文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 氏（カナ）は20文字以内で入力してください</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V006</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC017</code><span>名（カナ）が21文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名（カナ）に「ハ」を21文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「名（カナ）は20文字以内で入力してください」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 名（カナ）は20文字以内で入力してください</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V008</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC018</code><span>パスワード3文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「abc」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>「パスワードは4文字以上16文字以内で入力してください」だけを表示。必須エラーは出ず、入力画面でパスワード欄が空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / パスワードは4文字以上16文字以内で入力してください</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V010</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC019</code><span>パスワード17文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「12345678901234567」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>「パスワードは4文字以上16文字以内で入力してください」だけを表示。必須エラーは出ず、入力画面でパスワード欄が空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / パスワードは4文字以上16文字以内で入力してください</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V010</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC021</code><span>部署を未選択</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>部署を「部署を選択してください」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>「部署は必須項目です」を表示。変更画面に留まり、部署は未選択、パスワード欄は空で、社員情報は更新されない。</dd><dt>確認記録</dt><dd>社員情報変更 / 部署は必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V012</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　21行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC022</code><span>エラー後の値保持</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、部署も選択済み。</dd><dt>操作・入力値</dt><dd>名だけを空欄にして確認し、再表示された入力欄と部署の候補を確認する。</dd><dt>期待結果</dt><dd>名に必須エラー。氏、両カナ、性別、部署は入力値を保持。名とパスワードは空欄で6部署を選べる。</dd><dt>確認記録</dt><dd>社員情報変更 / 名は必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>1.3.1・V003</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　22行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC025</code><span>氏が上限の10文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏に「山」を10文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更確認画面に進む。氏の「山」が10文字すべて表示される。</dd><dt>確認記録</dt><dd>氏が10文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.3.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　23行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC026</code><span>名が上限の10文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名に「花」を10文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更確認画面に進む。名の「花」が10文字すべて表示される。</dd><dt>確認記録</dt><dd>名が10文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.3.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　24行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC027</code><span>氏（カナ）が上限の20文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏（カナ）に「ヤ」を20文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更確認画面に進む。氏（カナ）の「ヤ」が20文字すべて表示される。</dd><dt>確認記録</dt><dd>氏（カナ）が20文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.3.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　25行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC028</code><span>名（カナ）が上限の20文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名（カナ）に「ハ」を20文字入力。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更確認画面に進む。名（カナ）の「ハ」が20文字すべて表示される。</dd><dt>確認記録</dt><dd>名（カナ）が20文字すべて確認画面に表示</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.3.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　26行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC029</code><span>パスワード4文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「abcd」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更確認画面に進む。長さのエラーは出ず、パスワードは伏せ字になる。</dd><dt>確認記録</dt><dd>4文字を受け付け、確認欄は伏せ字</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.3.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　27行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC030</code><span>パスワード16文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを「1234567890123456」にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更確認画面に進む。長さのエラーは出ず、パスワードは伏せ字になる。</dd><dt>確認記録</dt><dd>16文字を受け付け、確認欄は伏せ字</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・1.3.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　28行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC031</code><span>氏だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「氏は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 氏は必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V001</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　29行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC032</code><span>名だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「名は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 名は必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V003</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　30行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC033</code><span>氏（カナ）だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>氏（カナ）だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「氏（カナ）は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 氏（カナ）は必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V005</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　31行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC034</code><span>名（カナ）だけ未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>名（カナ）だけを空にする。「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>変更画面に「名（カナ）は必須項目です」と表示。確定へ進まず、パスワード欄は空になる。</dd><dt>確認記録</dt><dd>社員情報変更 / 名（カナ）は必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V007</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　32行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC035</code><span>パスワードが空欄・空白のみ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値を入力し、指定欄だけ変える。</dd><dt>操作・入力値</dt><dd>パスワードを空欄、半角空白1個、全角空白4個にして、それぞれ「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>毎回「パスワードは必須項目です」を1件だけ表示。文字数エラーは出ず、入力画面でパスワード欄が空になる。</dd><dt>確認記録</dt><dd>空欄・半角空白1個・全角空白4個とも「パスワードは必須項目です」の1件のみ</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>5.8.2・V009/010</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　33行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC036</code><span>修正後に再入力しない</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で確認画面まで進む。</dd><dt>操作・入力値</dt><dd>「修正する」で戻り、パスワードを空にしたまま再び確認する。</dd><dt>期待結果</dt><dd>以前のパスワードは再利用されず、入力画面に「パスワードは必須項目です」だけを表示。文字数エラーは出ない。</dd><dt>確認記録</dt><dd>社員情報変更 / パスワードは必須項目です</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>10章・V009</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　34行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC037</code><span>エラーを訂正して再確認</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>名を空にしたエラー画面。</dd><dt>操作・入力値</dt><dd>基本値の名とパスワードを再入力して「確認画面へ」を押す。</dd><dt>期待結果</dt><dd>前のエラーが消え、確認画面に進む。訂正した名と選んだ部署名を表示し、パスワードは伏せ字。</dd><dt>確認記録</dt><dd>社員情報変更の確認 / 以下の内容に変更します。よろしいですか？</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>UC005・5.8.2</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　35行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC038</code><span>修正した値で再確認</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>基本値で確認画面まで進む。</dd><dt>操作・入力値</dt><dd>「修正する」で戻り、名を「泉」、名カナを「イズミ」に変更。パスワードを再入力して確認する。</dd><dt>期待結果</dt><dd>確認画面の名とカナが泉・イズミに変わる。その他の値を保持し、パスワードは伏せ字で表示する。</dd><dt>確認記録</dt><dd>社員情報変更の確認 / 以下の内容に変更します。よろしいですか？</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>1.3.2・10章</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　36行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC007</code><span>変更を確定する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>中止・修正と入力チェックを完了。</dd><dt>操作・入力値</dt><dd>星野 初音の変更画面で基本値を入力。「確認画面へ」から「変更確定」を1回押す。</dd><dt>期待結果</dt><dd>「変更が完了しました」「社員情報が正常に変更されました。」と表示。</dd><dt>確認記録</dt><dd>変更が完了しました</dd><dt>確認した画面</dt><dd>/changeEmployee</dd><dt>仕様・関連ケース</dt><dd>UC005・M003/M004</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　37行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC008</code><span>同じ番号で更新</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC007の完了画面を残す。</dd><dt>操作・入力値</dt><dd>別タブから元の番号で検索。DBのemployeeで当該行、社員総数と「星野」の残存を調べる。</dd><dt>期待結果</dt><dd>同じ番号の1行が基本値に更新され、gender=1、dept_no=500。旧姓「星野」は0件。社員総数は変わらない。</dd><dt>確認記録</dt><dd>同一番号 10021、21件、gender=1、dept_no=500、旧姓0件</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>1.3.1・6.3・TC007</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　38行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC011</code><span>完了後のメニュー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC007の変更完了画面。</dd><dt>操作・入力値</dt><dd>「メニューに戻る」のリンクを別タブで開く。</dd><dt>期待結果</dt><dd>トップに戻り、3つのメニューを選べる。</dd><dt>確認記録</dt><dd>別タブでメインメニューを表示</dd><dt>確認した画面</dt><dd>/</dd><dt>仕様・関連ケース</dt><dd>1.3.2・TC007</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　39行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0004-TC012</code><span>完了後の再検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC007の変更完了画面。</dd><dt>操作・入力値</dt><dd>「検索画面に戻る」を押し、氏名「青木」で検索する。</dd><dt>期待結果</dt><dd>検索画面が開き、変更後の青木 直人が元の社員番号で1件表示される。</dd><dt>確認記録</dt><dd>検索結果一覧</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>1.3.2・TC007</dd><dt>Excelの位置</dt><dd>T0004(変更機能)　40行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T5">
+      <h2>T0005(削除機能)<small>ブラウザー　10 / 10 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC001</code><span>削除確認画面を開く</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>タブAで青木 直人の詳細を表示。</dd><dt>操作・入力値</dt><dd>「削除する」を押す。</dd><dt>期待結果</dt><dd>「社員情報の削除確認」が開く。対象は控えた番号の社員で、まだ削除されていない。</dd><dt>確認記録</dt><dd>社員情報の削除確認 / この社員情報を削除します。この操作は取り消せません。よろしいですか？</dd><dt>確認した画面</dt><dd>/deleteConfirm/10021</dd><dt>仕様・関連ケース</dt><dd>UC006・1.4.1</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC002</code><span>対象と表示項目</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>タブAの削除確認画面。</dd><dt>操作・入力値</dt><dd>社員番号、氏、名、氏カナ、名カナ、性別、所属部署を照合する。</dd><dt>期待結果</dt><dd>対象番号、青木、直人、アオキ、ナオト、男性、開発部を読み取り専用で表示。パスワードは表示しない。</dd><dt>確認記録</dt><dd>10021 / 青木 / 直人 / アオキ / ナオト / 男性 / 開発部</dd><dt>確認した画面</dt><dd>/deleteConfirm/10021</dd><dt>仕様・関連ケース</dt><dd>1.4.2・5.7</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC003</code><span>取り消せない旨の警告</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>タブAの削除確認画面。</dd><dt>操作・入力値</dt><dd>確認文と選択できるボタンを読む。</dd><dt>期待結果</dt><dd>「この社員情報を削除します。この操作は取り消せません。よろしいですか？」と表示。「削除確定」「詳細に戻る」がある。</dd><dt>確認記録</dt><dd>社員情報の削除確認 / この社員情報を削除します。この操作は取り消せません。よろしいですか？</dd><dt>確認した画面</dt><dd>/deleteConfirm/10021</dd><dt>仕様・関連ケース</dt><dd>1.4.2・C003</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC004</code><span>中止後の再検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>タブAの削除確認画面。</dd><dt>操作・入力値</dt><dd>「詳細に戻る」を押す。対象番号で再検索する。</dd><dt>期待結果</dt><dd>青木 直人の詳細に戻り、再検索でも本人の情報が残っている。</dd><dt>確認記録</dt><dd>社員詳細情報</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>UC006 alt3-1</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC005</code><span>削除を確定する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>タブBは詳細のまま。先にタブCで「削除する」を押して確認画面を残す。</dd><dt>操作・入力値</dt><dd>タブAでも「削除する」を押し、対象の番号を照合してから「削除確定」を1回押す。</dd><dt>期待結果</dt><dd>「削除が完了しました」「社員情報がシステムから正常に削除されました。」と表示。</dd><dt>確認記録</dt><dd>削除が完了しました</dd><dt>確認した画面</dt><dd>/deleteEmployee</dd><dt>仕様・関連ケース</dt><dd>UC006・M005/M006</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC006</code><span>物理削除と影響範囲</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC005後。タブA～Cをそのまま残す。</dd><dt>操作・入力値</dt><dd>別タブで社員一覧を開き、DBのemployeeでも対象番号と総件数を確認する。</dd><dt>期待結果</dt><dd>一覧にもDBにも対象番号がなく、総件数は1件減る。初期社員10001～10020は全員残る。</dd><dt>確認記録</dt><dd>DB・一覧とも初期20名のみ。削除した番号 10021 は0件</dd><dt>確認した画面</dt><dd>/deleteEmployee</dd><dt>仕様・関連ケース</dt><dd>1.4.1・6.3</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC007</code><span>完了後のメニュー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>タブAの削除完了画面。</dd><dt>操作・入力値</dt><dd>「メニューに戻る」のリンク先を別タブで開く。</dd><dt>期待結果</dt><dd>トップに戻り、3つのメニューを選べる。</dd><dt>確認記録</dt><dd>別タブでメインメニューを表示</dd><dt>確認した画面</dt><dd>/deleteEmployee</dd><dt>仕様・関連ケース</dt><dd>1.4.2</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC008</code><span>削除後の番号検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>タブAの削除完了画面。</dd><dt>操作・入力値</dt><dd>「検索画面に戻る」を押し、削除した番号で検索する。</dd><dt>期待結果</dt><dd>検索結果一覧に「検索条件に一致する社員は見つかりませんでした。」と表示。表は出ない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 検索条件に一致する社員は見つかりませんでした。</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>1.4.2・E001</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC009</code><span>確認前に対象が消えた</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC005後。タブBには削除前の詳細が残っている。</dd><dt>操作・入力値</dt><dd>タブBの「削除する」を押す。</dd><dt>期待結果</dt><dd>検索結果一覧に「指定された社員情報は存在しないため、削除できません。」と表示。削除確認には進まない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 指定された社員情報は存在しないため、削除できません。</dd><dt>確認した画面</dt><dd>/deleteConfirm/10021</dd><dt>仕様・関連ケース</dt><dd>13章 E002・CT-C-012-2</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0005-TC010</code><span>確定前に対象が消えた</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>TC005後。タブCには削除前の確認画面が残っている。</dd><dt>操作・入力値</dt><dd>タブCで「削除確定」を押し、社員総数を再確認する。</dd><dt>期待結果</dt><dd>検索結果一覧に「指定された社員情報は存在しないため、削除できません。」と表示。TC006の件数から変わらない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 指定された社員情報は存在しないため、削除できません。</dd><dt>確認した画面</dt><dd>/deleteEmployee</dd><dt>仕様・関連ケース</dt><dd>13章 E002・POST /deleteEmployee</dd><dt>Excelの位置</dt><dd>T0005(削除機能)　15行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T6">
+      <h2>T0006(コンポーネント任意)<small>JUnit　45 / 45 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC001</code><span>社員番号で1人取得</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>EmployeeRepositoryTest の準備処理で3名を保存。</dd><dt>操作・入力値</dt><dd>山田 陽翔の採番値を使い、findById を実行する。</dd><dt>期待結果</dt><dd>該当する1件を取得。氏は山田、名は陽翔、部署番号は110。</dd><dt>確認記録</dt><dd>CaseRepositoryTest.tc001</dd><dt>仕様・関連ケース</dt><dd>12.1 CT-R-001</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC002</code><span>氏名で部分一致</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>山田 陽翔・中田 結衣・鈴木 大翔を保存済み。</dd><dt>操作・入力値</dt><dd>findByLastNameContainingOrFirstNameContaining の両引数に「田」を渡す。</dd><dt>期待結果</dt><dd>山田 陽翔（110）と中田 結衣（120）だけを取得。順序は問わない。</dd><dt>確認記録</dt><dd>CaseRepositoryTest.tc002</dd><dt>仕様・関連ケース</dt><dd>12.1 CT-R-002</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC003</code><span>部署で抽出</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>部署110に2名、120に1名。</dd><dt>操作・入力値</dt><dd>findByDeptNo に110を渡す。</dd><dt>期待結果</dt><dd>山田 陽翔と鈴木 大翔の2件だけを取得。両方の部署番号が110。</dd><dt>確認記録</dt><dd>CaseRepositoryTest.tc003</dd><dt>仕様・関連ケース</dt><dd>12.1 CT-R-003</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC024</code><span>社員番号の自動採番</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>EmployeeRepositoryTest で番号を指定せずに保存。</dd><dt>操作・入力値</dt><dd>保存した3人の社員番号を登録順に比較する。</dd><dt>期待結果</dt><dd>1人目の番号があり、2人目、3人目の順に大きくなる。開始値や連番は前提にしない。</dd><dt>確認記録</dt><dd>CaseRepositoryTest.tc024</dd><dt>仕様・関連ケース</dt><dd>6.3・testEmpNoIsAutoGenerated</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC004</code><span>トップの2つのURL</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Page を実行。</dd><dt>操作・入力値</dt><dd>GET /index と GET / をそれぞれ送る。</dd><dt>期待結果</dt><dd>どちらも成功し、ビュー名が index になる。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc004</dd><dt>仕様・関連ケース</dt><dd>CT-C-001・10章</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC025</code><span>全社員一覧</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Page で社員2名を返す設定。</dd><dt>操作・入力値</dt><dd>GET /employeeList を送る。</dd><dt>期待結果</dt><dd>employee_list を返し、Model の employees に2名が入る。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc025</dd><dt>仕様・関連ケース</dt><dd>CT-C-001-2</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC026</code><span>氏名リンクの詳細</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で10001の社員を返す。</dd><dt>操作・入力値</dt><dd>GET /detail/10001 を送る。</dd><dt>期待結果</dt><dd>employee_detail を返し、employee に10001の情報が入る。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc026</dd><dt>仕様・関連ケース</dt><dd>CT-C-005-2</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC005</code><span>部署付きの検索画面</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Page で3部署を返す設定。</dd><dt>操作・入力値</dt><dd>GET /search を送る。</dd><dt>期待結果</dt><dd>search を返し、departments に人事部・経理部・営業部の3件が入る。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc005</dd><dt>仕様・関連ケース</dt><dd>CT-C-002</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC008</code><span>社員番号で詳細</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で10001に山田 陽翔を返す。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpNo に empNo=10001 を指定。</dd><dt>期待結果</dt><dd>employee_detail を返し、employee の社員番号が10001になる。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc008</dd><dt>仕様・関連ケース</dt><dd>CT-C-005</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC009</code><span>社員番号が該当なし</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で99999の取得結果を空にする。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpNo に empNo=99999 を指定。</dd><dt>期待結果</dt><dd>search_result の employees は空。画面にE001を表示する。未入力のV013は表示しない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc009</dd><dt>仕様・関連ケース</dt><dd>CT-C-006・E001</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC010</code><span>番号検索・未送信</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で keyword=山 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpNo で empNoを送らない。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員番号を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc010</dd><dt>仕様・関連ケース</dt><dd>CT-C-006-2・V013・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC028</code><span>番号検索・空文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で keyword=山 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpNo で empNoに空文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員番号を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc028</dd><dt>仕様・関連ケース</dt><dd>CT-C-006-2・V013・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC029</code><span>番号検索・半角空白</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で keyword=山 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpNo で empNoに半角空白1文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員番号を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc029</dd><dt>仕様・関連ケース</dt><dd>CT-C-006-2・V013・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC030</code><span>番号検索・全角空白</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で keyword=山 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpNo で empNoに全角空白1文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員番号を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc030</dd><dt>仕様・関連ケース</dt><dd>CT-C-006-2・V013・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC042</code><span>番号検索だけを実行</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>補足。Search と同じく10001の社員を返す。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpNo に empNo=10001、keyword=山、deptNo=100を指定。</dd><dt>期待結果</dt><dd>findById(10001) だけを呼び、employee_detail に10001を表示。氏名・部署の検索へ切り替わらない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc042</dd><dt>仕様・関連ケース</dt><dd>CT-C-022・補足</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC006</code><span>氏名検索で2件</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で「田」に2人を返す。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName に keyword=田 を指定。</dd><dt>期待結果</dt><dd>search_result を返し、employees に山田 陽翔と中田 結衣が入る。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc006</dd><dt>仕様・関連ケース</dt><dd>CT-C-003</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　21行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC007</code><span>氏名検索で0件</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で空のリストを返す。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName に keyword=該当なし を指定。</dd><dt>期待結果</dt><dd>search_result を返し、employees は空。画面には「検索条件に一致する社員は見つかりませんでした。」と表示。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc007</dd><dt>仕様・関連ケース</dt><dd>CT-C-004・E001</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　22行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC031</code><span>氏名検索・未送信</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName で keywordを送らない。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員名を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc031</dd><dt>仕様・関連ケース</dt><dd>CT-C-019・V014・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　23行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC032</code><span>氏名検索・空文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName で keywordに空文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員名を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc032</dd><dt>仕様・関連ケース</dt><dd>CT-C-019・V014・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　24行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC033</code><span>氏名検索・半角空白</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName で keywordに半角空白1文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員名を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc033</dd><dt>仕様・関連ケース</dt><dd>CT-C-019・V014・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　25行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC034</code><span>氏名検索・全角空白</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と deptNo=100 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName で keywordに全角空白1文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「社員名を入力してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc034</dd><dt>仕様・関連ケース</dt><dd>CT-C-019・V014・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　26行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC039</code><span>11文字をそのまま渡す</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で氏名検索の結果は空。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName に半角空白＋「あ」9文字＋半角空白を指定。empNo=10001 も送る。</dd><dt>期待結果</dt><dd>findByEmpName に前後の空白を含む11文字を渡す。番号検索を呼ばず、search_result の employees は空。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc039</dd><dt>仕様・関連ケース</dt><dd>CT-C-021・CT-C-022・CT-C-023</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　27行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC040</code><span>256文字をそのまま渡す</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で氏名検索の結果は空。</dd><dt>操作・入力値</dt><dd>GET /selectByEmpName に半角空白＋「あ」254文字＋半角空白を指定。empNo=10001 も送る。</dd><dt>期待結果</dt><dd>findByEmpName に前後の空白を含む256文字を渡す。番号検索を呼ばず、search_result の employees は空。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc040</dd><dt>仕様・関連ケース</dt><dd>CT-C-021・CT-C-022・CT-C-023</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　28行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC023</code><span>部署検索で2件</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で人事部に2人を返す。</dd><dt>操作・入力値</dt><dd>GET /selectByDeptNo に deptNo=100 を指定。</dd><dt>期待結果</dt><dd>search_result を返し、employees が人事部の社員2件になる。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc023</dd><dt>仕様・関連ケース</dt><dd>CT-C-018</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　29行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC035</code><span>部署検索・未送信</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と keyword=山 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByDeptNo で deptNoを送らない。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「部署を選択してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc035</dd><dt>仕様・関連ケース</dt><dd>CT-C-020・V015・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　30行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC036</code><span>部署検索・空文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と keyword=山 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByDeptNo で deptNoに空文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「部署を選択してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc036</dd><dt>仕様・関連ケース</dt><dd>CT-C-020・V015・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　31行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC037</code><span>部署検索・半角空白</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と keyword=山 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByDeptNo で deptNoに半角空白1文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「部署を選択してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc037</dd><dt>仕様・関連ケース</dt><dd>CT-C-020・V015・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　32行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC038</code><span>部署検索・全角空白</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で empNo=10001 と keyword=山 も送る。</dd><dt>操作・入力値</dt><dd>GET /selectByDeptNo で deptNoに全角空白1文字を指定。</dd><dt>期待結果</dt><dd>search に戻る。message と画面に「部署を選択してください。」を表示。departments は1件。社員検索は呼ばない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc038</dd><dt>仕様・関連ケース</dt><dd>CT-C-020・V015・CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　33行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC041</code><span>部署検索だけを実行</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Search で部署100の結果を空にする。</dd><dt>操作・入力値</dt><dd>GET /selectByDeptNo に deptNo=100、empNo=10001、keyword=山を指定。</dd><dt>期待結果</dt><dd>findByDeptNo(100) だけを呼び、search_result を返す。番号・氏名の検索へ切り替わらない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc041</dd><dt>仕様・関連ケース</dt><dd>CT-C-022</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　34行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC011</code><span>登録の初回表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Registration で3部署を用意。</dd><dt>操作・入力値</dt><dd>GET /input を送る。</dd><dt>期待結果</dt><dd>input を返し、登録用フォームと departments の3件を用意する。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc011</dd><dt>仕様・関連ケース</dt><dd>CT-C-007</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　35行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC012</code><span>登録確認に進む</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Registration で部署100に人事部を返す。</dd><dt>操作・入力値</dt><dd>POST /inputConfirm に山田 太郎、ヤマダ タロウ、passwords、性別1、部署100を送る。</dd><dt>期待結果</dt><dd>input_confirm を返す。入力した employeeForm と人事部の department がある。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc012</dd><dt>仕様・関連ケース</dt><dd>CT-C-008</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　36行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC013</code><span>登録の必須エラー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Registration で7項目を空にする。</dd><dt>操作・入力値</dt><dd>POST /inputConfirm を送る。</dd><dt>期待結果</dt><dd>input に戻り、departments がある。全7項目に必須エラー。パスワードの文字数エラーは表示しない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc013</dd><dt>仕様・関連ケース</dt><dd>CT-C-009</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　37行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC014</code><span>登録の文字数エラー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Registration で性別1、部署100。</dd><dt>操作・入力値</dt><dd>POST /inputConfirm に氏・名各11文字、両カナ各21文字、パスワード17文字を送る。</dd><dt>期待結果</dt><dd>input に戻り、departments がある。指定した5項目に文字数エラー。パスワードの必須エラーは表示しない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc014</dd><dt>仕様・関連ケース</dt><dd>CT-C-010</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　38行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC043</code><span>登録確認から修正</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Registration で山田 太郎、部署100を入力済み。</dd><dt>操作・入力値</dt><dd>氏名・カナ・性別・部署番号の6項目を POST /input に送る。パスワードは送らない。</dd><dt>期待結果</dt><dd>山田 太郎、部署100が表示され、候補は3件。パスワード欄は空でエラーは出ない。保存しない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc043</dd><dt>仕様・関連ケース</dt><dd>CT-C-007-2・T0003 TC011</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　39行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC015</code><span>登録を保存する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Registration で保存した社員の番号を20001とする。</dd><dt>操作・入力値</dt><dd>TC012の入力値を POST /saveEmployee に送る。その後、GET /input で新規登録を開く。</dd><dt>期待結果</dt><dd>input_complete に採番された社員番号20001を返す。次の新規登録では氏が空欄になる。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc015</dd><dt>仕様・関連ケース</dt><dd>CT-C-011</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　40行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC019</code><span>変更の初回表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で10001と3部署を用意。</dd><dt>操作・入力値</dt><dd>GET /changeInput/10001 を送る。</dd><dt>期待結果</dt><dd>change を返す。社員番号は10001、部署は3件。パスワード欄は空。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc019</dd><dt>仕様・関連ケース</dt><dd>CT-C-014</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　41行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC020</code><span>変更確認に進む</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で部署100に人事部を返す。</dd><dt>操作・入力値</dt><dd>POST /changeConfirm に10001とTC012の7項目を送る。</dd><dt>期待結果</dt><dd>change_confirm を返す。対象社員の入力値が保持され、department の部署名が人事部。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc020</dd><dt>仕様・関連ケース</dt><dd>CT-C-015</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　42行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC021</code><span>変更の必須エラー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で7項目をすべて空にする。</dd><dt>操作・入力値</dt><dd>POST /changeConfirm を送る。画面で解除できない性別も未選択として送る。</dd><dt>期待結果</dt><dd>change に戻り、departments がある。全7項目に必須エラー。パスワードの文字数エラーは表示しない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc021</dd><dt>仕様・関連ケース</dt><dd>CT-C-016・V011</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　43行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC027</code><span>変更の文字数エラー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で性別1、部署100。</dd><dt>操作・入力値</dt><dd>POST /changeConfirm に氏・名各11文字、両カナ各21文字、パスワード17文字を送る。</dd><dt>期待結果</dt><dd>change に戻り、departments がある。指定した5項目に文字数エラー。パスワードの必須エラーは表示しない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc027</dd><dt>仕様・関連ケース</dt><dd>CT-C-016-2</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　44行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC044</code><span>変更確認から修正</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で10001、山田 陽翔を入力済み。</dd><dt>操作・入力値</dt><dd>氏名・カナ・性別・部署番号の6項目を POST /changeInput/10001 に送る。</dd><dt>期待結果</dt><dd>社員番号10001、名は陽翔、部署100で候補は3件。パスワードは空。社員の再取得も更新もしない。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc044</dd><dt>仕様・関連ケース</dt><dd>CT-C-014-2・T0004 TC010</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　45行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC022</code><span>変更を保存する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で10001、山田 陽翔、ヤマダ ヒナタ、password、性別1、部署100を入力。</dd><dt>操作・入力値</dt><dd>入力値を POST /changeEmployee に送り、GET /changeInput/10001 で再び開く。</dd><dt>期待結果</dt><dd>change_complete を返す。再び開くと、保存した社員番号10001、名は陽翔と表示される。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc022</dd><dt>仕様・関連ケース</dt><dd>CT-C-017</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　46行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC016</code><span>削除確認に進む</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で10001を返す。</dd><dt>操作・入力値</dt><dd>GET /deleteConfirm/10001 を送る。</dd><dt>期待結果</dt><dd>delete_confirm を返し、employee に対象の10001が入る。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc016</dd><dt>仕様・関連ケース</dt><dd>CT-C-012</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　47行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC017</code><span>削除確認時に対象なし</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で99999の社員が見つからない設定。</dd><dt>操作・入力値</dt><dd>GET /deleteConfirm/99999 を送る。</dd><dt>期待結果</dt><dd>search_result を返す。employees は空、message は「指定された社員情報は存在しないため、削除できません。」</dd><dt>確認記録</dt><dd>CaseControllerTest.tc017</dd><dt>仕様・関連ケース</dt><dd>CT-C-012-2・E002</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　48行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC018</code><span>削除を実行する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で10001の社員が存在する設定。</dd><dt>操作・入力値</dt><dd>POST /deleteEmployee に empNo=10001 を含める。</dd><dt>期待結果</dt><dd>対象社員の削除処理を経て delete_complete を返す。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc018</dd><dt>仕様・関連ケース</dt><dd>CT-C-013</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　49行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0006-TC045</code><span>削除実行時に対象なし</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>Maintenance で99999の社員が見つからない設定。</dd><dt>操作・入力値</dt><dd>POST /deleteEmployee に empNo=99999 を指定。</dd><dt>期待結果</dt><dd>削除完了へ進まず search_result を返す。employees は空で、message にE002の文言が入る。</dd><dt>確認記録</dt><dd>CaseControllerTest.tc045</dd><dt>仕様・関連ケース</dt><dd>13章 E002・T0005 TC010</dd><dt>Excelの位置</dt><dd>T0006(コンポーネント任意)　50行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T7">
+      <h2>T0007(ログイン・ログアウト)<small>ブラウザー　16 / 16 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT001</code><span>ログイン画面の構成</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログインでトップを開く。</dd><dt>操作・入力値</dt><dd>右上の「ログイン」を押し、画面の項目とボタンを確認する。</dd><dt>期待結果</dt><dd>社員番号欄、パスワード欄、「ログイン」がある。パスワード欄の入力例は「password」。会員登録ボタンや社員登録へのリンクはない。</dd><dt>確認記録</dt><dd>EIMS ログイン</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・4.4</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT002</code><span>両欄が空</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>ログイン画面を開いた直後。</dd><dt>操作・入力値</dt><dd>社員番号・パスワードをどちらも空のまま送信する。</dd><dt>期待結果</dt><dd>「社員番号を入力してください」「パスワードを入力してください」を各1件だけ表示。文字数エラーは出ず、ログイン画面に留まる。</dd><dt>確認記録</dt><dd>社員番号を入力してください / パスワードを入力してください</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・1.9</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT048</code><span>社員番号だけ空</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>ログイン画面で番号を空にする。</dd><dt>操作・入力値</dt><dd>パスワードに「password」を入力し、ログインする。</dd><dt>期待結果</dt><dd>「社員番号を入力してください」と表示。パスワードの必須エラーは出ない。</dd><dt>確認記録</dt><dd>社員番号を入力してください</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・1.9</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT049</code><span>パスワードが空欄・空白のみ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号に10002を入力。</dd><dt>操作・入力値</dt><dd>パスワードを空欄、半角空白1個、全角空白4個にして、それぞれログインする。</dd><dt>期待結果</dt><dd>「パスワードを入力してください」を1件だけ表示。文字数エラー、社員番号の必須エラー、認証エラーは出ない。</dd><dt>確認記録</dt><dd>空欄・半角空白1個・全角空白4個とも「パスワードを入力してください」の1件のみ</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・1.9</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT003</code><span>パスワード3文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号に10002を入力。</dd><dt>操作・入力値</dt><dd>「abc」でログインする。</dd><dt>期待結果</dt><dd>「パスワードは4文字以上16文字以内で入力してください」だけを表示。必須エラーは出ず、認証へ進まない。</dd><dt>確認記録</dt><dd>パスワードは4文字以上16文字以内で入力してください</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・1.6</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT050</code><span>パスワード4文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号に10002を入力。</dd><dt>操作・入力値</dt><dd>「abcd」でログインする。</dd><dt>期待結果</dt><dd>長さのエラーは出ない。「社員番号またはパスワードが正しくありません。」と表示する。</dd><dt>確認記録</dt><dd>社員番号またはパスワードが正しくありません。</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・1.5</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT051</code><span>パスワード16文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号に10002を入力。</dd><dt>操作・入力値</dt><dd>「1234567890123456」でログインする。</dd><dt>期待結果</dt><dd>長さのエラーは出ない。「社員番号またはパスワードが正しくありません。」と表示する。</dd><dt>確認記録</dt><dd>社員番号またはパスワードが正しくありません。</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・1.5</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT004</code><span>パスワード17文字</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号に10002を入力。</dd><dt>操作・入力値</dt><dd>「12345678901234567」でログインする。</dd><dt>期待結果</dt><dd>「パスワードは4文字以上16文字以内で入力してください」だけを表示。必須エラーは出ず、認証へ進まない。</dd><dt>確認記録</dt><dd>パスワードは4文字以上16文字以内で入力してください</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.4・1.6</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT005</code><span>未登録の番号</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号99999が未登録。</dd><dt>操作・入力値</dt><dd>99999と「password」でログインする。</dd><dt>期待結果</dt><dd>「社員番号またはパスワードが正しくありません。」と表示。ログイン画面に留まる。</dd><dt>確認記録</dt><dd>社員番号またはパスワードが正しくありません。</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.5・1.9</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT006</code><span>パスワードが違う</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>社員番号10001が在籍中。</dd><dt>操作・入力値</dt><dd>10001と「wrongpass」でログインする。</dd><dt>期待結果</dt><dd>「社員番号またはパスワードが正しくありません。」と表示。ログイン画面に留まる。</dd><dt>確認記録</dt><dd>社員番号またはパスワードが正しくありません。</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.5・1.9</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT052</code><span>失敗後の再入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT006で認証エラーを表示中。</dd><dt>操作・入力値</dt><dd>10001と正しい「password」を入力して再送信する。</dd><dt>期待結果</dt><dd>トップが開き、長嶋 陽翔の氏名を表示する。前の認証エラーは残らない。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>1.5・1.9</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT007</code><span>管理者の認証成功</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログイン。</dd><dt>操作・入力値</dt><dd>10001と「password」でログインする。</dd><dt>期待結果</dt><dd>トップ右上に「ようこそ、長嶋 陽翔さん」と「ログアウト」を表示。「全社員一覧」「退職者管理」を選べる。</dd><dt>確認記録</dt><dd>トップページ、社員情報検索、社員情報登録、全社員一覧、退職者管理</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>1.4・4.4</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT008</code><span>一般ユーザーの認証成功</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログイン。</dd><dt>操作・入力値</dt><dd>10002と「password」でログインする。</dd><dt>期待結果</dt><dd>トップ右上に中田 結衣と「ログアウト」を表示。管理者用の2つのメニューはない。</dd><dt>確認記録</dt><dd>トップページ、社員情報検索、社員情報登録</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>1.4・4.4</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT009</code><span>ログイン状態の維持</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログイン中。</dd><dt>操作・入力値</dt><dd>社員検索から10001の詳細を開き、「戻る」で検索画面へ戻る。</dd><dt>期待結果</dt><dd>どの画面でもヘッダーは中田 結衣のまま。参照した社員の名前に切り替わらない。</dd><dt>確認記録</dt><dd>検索・他社員の詳細・検索へ戻った後も中田 結衣</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>1.5・5.5</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT010</code><span>ログアウトと再表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>管理者10001でログイン中。</dd><dt>操作・入力値</dt><dd>「ログアウト」を押す。ログイン画面に移った後、トップを新たに開く。</dd><dt>期待結果</dt><dd>/login に戻る。トップには「ログイン」が表示され、氏名・ログアウト・管理者用メニューは消える。</dd><dt>確認記録</dt><dd>トップページ、社員情報検索、社員情報登録</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>1.5・4.4</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0007-AT053</code><span>利用者を切り替える</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT010で管理者をログアウト済み。</dd><dt>操作・入力値</dt><dd>同じブラウザーで10002としてログインし、ヘッダーの氏名を押す。</dd><dt>期待結果</dt><dd>10002本人の詳細が開く。管理者メニューはなく、本人に「退職処理」は表示されない。</dd><dt>確認記録</dt><dd>変更、戻る</dd><dt>確認した画面</dt><dd>/detail/10002</dd><dt>仕様・関連ケース</dt><dd>1.5・4.4・5.4</dd><dt>Excelの位置</dt><dd>T0007(ログイン・ログアウト)　21行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T8">
+      <h2>T0008(デザイン改良)<small>ブラウザー　15 / 15 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT011</code><span>トップの構成</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログインでトップを開く。</dd><dt>操作・入力値</dt><dd>ヘッダー、サイドバー、本文を上から順に見る。</dd><dt>期待結果</dt><dd>上部にEIMSとログイン、サイドバーに一般メニュー、本文に社員検索と新規登録があり、重なりがない。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>2.4・4.4</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT012</code><span>共通レイアウトの継続</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>サイドバーから社員情報検索、社員情報登録、全社員一覧の順に開く。</dd><dt>期待結果</dt><dd>ヘッダーとサイドバーを引き続き利用でき、ログイン中の氏名は変わらない。本文が各画面に切り替わる。配置は目視で確認する。</dd><dt>確認記録</dt><dd>検索・登録・一覧に切り替えてもヘッダーとメニューを表示し、ログイン中の氏名が一致</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>2.4・2.5</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT013</code><span>検索画面と複数件の結果</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期社員20名。</dd><dt>操作・入力値</dt><dd>「社員情報検索」を開き、社員番号・社員名・部署名の順にGETフォームがあることを確認し、氏名「中村」で検索する。</dd><dt>期待結果</dt><dd>画面タイトルが「社員検索」から「検索結果一覧」に変わる。「検索件数：2件」と10006・10014の2行を表示。</dd><dt>確認記録</dt><dd>検索件数：2件　10006、10014</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>2.4・2.9</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT054</code><span>1件の検索結果</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001の氏に「嶋」がある。</dd><dt>操作・入力値</dt><dd>氏名「嶋」で検索し、結果の氏名を押す。</dd><dt>期待結果</dt><dd>一覧は「検索件数：1件」で10001の1行。氏名を押すと同じ社員の詳細が開く。</dd><dt>確認記録</dt><dd>社員詳細</dd><dt>確認した画面</dt><dd>/detail/10001</dd><dt>仕様・関連ケース</dt><dd>2.4・5.4</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT055</code><span>0件時の表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「該当なし」に一致する社員がいない。</dd><dt>操作・入力値</dt><dd>氏名「該当なし」で検索する。</dd><dt>期待結果</dt><dd>「該当する在籍社員は存在しませんでした。」と表示。件数と結果の表は出ず、検索画面へ戻れる。</dd><dt>確認記録</dt><dd>社員検索</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>2.4・search_result.html</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT014</code><span>検索結果の写真</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「中村」の結果を表示中。</dd><dt>操作・入力値</dt><dd>10006と10014の画像とファイル名を照合する。</dd><dt>期待結果</dt><dd>10006に10006.png、10014に10014.pngを表示。画像が欠けたり、同姓の別人と入れ替わったりしない。</dd><dt>確認記録</dt><dd>/images/10006.png / /images/10014.png</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>2.5・2.6</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT015</code><span>全社員一覧の写真</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>「全社員一覧」を開き、10001と10002の写真を照合する。</dd><dt>期待結果</dt><dd>社員番号に対応する10001.png、10002.pngがそれぞれの行に表示される。</dd><dt>確認記録</dt><dd>/images/10001.png / /images/10002.png</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>2.5・2.8</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT016</code><span>一覧の写真サイズ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>全社員一覧と人事部の検索結果を開く。</dd><dt>操作・入力値</dt><dd>両画面で写真が表示されることを確認し、写真の大きさと行の高さを見比べる。</dd><dt>期待結果</dt><dd>各行に写真を表示。幅60px、高さ70px程度が目安で、行の高さが大きくばらつかないかは目視で確認する。</dd><dt>確認記録</dt><dd>全社員20行・人事部6行に写真を表示。写真サイズと行高は目安として確認</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>2.5・2.9</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT017</code><span>詳細の写真</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「中村」の検索結果を表示中。</dd><dt>操作・入力値</dt><dd>10014の氏名を押し、顔写真を結果一覧と見比べる。</dd><dt>期待結果</dt><dd>10014 中村 八郎の詳細に同じ10014.pngを表示。写真と社員番号が一致する。</dd><dt>確認記録</dt><dd>/images/10014.png</dd><dt>確認した画面</dt><dd>/detail/10014</dd><dt>仕様・関連ケース</dt><dd>2.5・5.4</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT018</code><span>人事部の件数・社員番号と表示列</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期社員20名が全員在籍。10001でログイン中。</dd><dt>操作・入力値</dt><dd>部署に人事部を指定して検索する。件数と全員の番号、列見出し、権限、状態を確認する。</dd><dt>期待結果</dt><dd>6件（10001、10003、10004、10006、10013、10019）。顔写真・社員番号・氏名・部署・権限・状態の6列で操作列なし。人事部で全員在籍、管理者は10001のみ。</dd><dt>確認記録</dt><dd>人事部6件（10001、10003、10004、10006、10013、10019）。6列、操作列なし。全員在籍、管理者は10001のみ</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>2.4（16ページ）・4.4</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT019</code><span>画面幅を変える</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>全社員一覧と氏名検索結果を表示。</dd><dt>操作・入力値</dt><dd>ブラウザー幅を1400、768、390、1400pxの順に変え、各幅で氏名をクリックする。</dd><dt>期待結果</dt><dd>一覧と検索結果で該当社員の詳細が開く。写真・氏名・部署の重なりや折り返しは画面例を目視で確認する。</dd><dt>確認記録</dt><dd>表示幅→文書幅（px）　一覧 1400→1400、768→768、390→390、1400→1400 / 結果 1400→1400、768→768、390→390、1400→1400。各幅で詳細へ移動</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>2.8・2.9</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT020</code><span>退職者管理の構成</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>サイドバーの「退職者管理」を押す。</dd><dt>期待結果</dt><dd>共通のヘッダーとサイドバー、見出し「退職者管理」があり、下部の「戻る」は1つ。写真・検索件数は表示しない。</dd><dt>確認記録</dt><dd>退職者管理 / 現在、退職済みの社員はいません。</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>2.7・3.4</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT056</code><span>フッターの表記</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>トップ・全社員一覧・検索結果を開く。</dd><dt>操作・入力値</dt><dd>各ページの末尾を確認する。</dd><dt>期待結果</dt><dd>各画面に「© Trainocate EIMS」が1か所ずつあり、年号は表示されない。</dd><dt>確認記録</dt><dd>3画面とも © Trainocate EIMS を1か所表示</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>2.4・layout.html</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT057</code><span>全社員一覧の列と移動</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログインし「全社員一覧」を開く。</dd><dt>操作・入力値</dt><dd>表を確認し、10002の氏名を押す。</dd><dt>期待結果</dt><dd>写真、番号、氏名、部署、権限、状態を表示。行に変更・退職処理ボタンはなく、10002の詳細が開く。</dd><dt>確認記録</dt><dd>社員詳細</dd><dt>確認した画面</dt><dd>/detail/10002</dd><dt>仕様・関連ケース</dt><dd>2.4・5.4</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0008-AT058</code><span>結果画面の戻り先</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>氏名「中村」の結果を表示中。</dd><dt>操作・入力値</dt><dd>「検索画面に戻る」を押して再検索し、次は「トップに戻る」を押す。</dd><dt>期待結果</dt><dd>1回目は社員検索画面、2回目はトップページが開く。</dd><dt>確認記録</dt><dd>EIMS 社員情報管理システム</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>2.4・search_result.html</dd><dt>Excelの位置</dt><dd>T0008(デザイン改良)　20行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T9">
+      <h2>T0009(権限・詳細画面)<small>ブラウザー　21 / 21 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT021</code><span>管理者のメニュー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>サイドバーの全項目を確認し、管理者用の2項目を順に開く。</dd><dt>期待結果</dt><dd>トップページ・社員情報検索・社員情報登録に加え、全社員一覧と退職者管理が表示され、それぞれの一覧が開く。</dd><dt>確認記録</dt><dd>トップページ、社員情報検索、社員情報登録、全社員一覧、退職者管理</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>4.4・4.9</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT022</code><span>一般ユーザーのメニュー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログイン中。</dd><dt>操作・入力値</dt><dd>トップと社員検索の両方でサイドバーを見る。</dd><dt>期待結果</dt><dd>トップページ、社員情報検索、社員情報登録がある。全社員一覧と退職者管理はない。</dd><dt>確認記録</dt><dd>トップページ、社員情報検索、社員情報登録</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>4.4・4.9</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT023</code><span>未ログイン時の表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>ログアウト後にトップを開く。</dd><dt>操作・入力値</dt><dd>ヘッダーとサイドバーを確認する。</dd><dt>期待結果</dt><dd>ログインと一般メニュー3項目を表示。社員名、ログアウト、全社員一覧、退職者管理は表示しない。</dd><dt>確認記録</dt><dd>トップページ、社員情報検索、社員情報登録</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>1.4・4.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT059</code><span>未ログインで登録へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログインのトップを表示中。</dd><dt>操作・入力値</dt><dd>「社員情報登録」を押す。「戻る」でトップに戻り、今度は「登録画面へ」を押す。</dd><dt>期待結果</dt><dd>どちらからも社員登録画面が開く。ログインを要求されない。</dd><dt>確認記録</dt><dd>社員登録</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>1.4・4.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT024</code><span>自分の氏名リンク</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログインし、10001の詳細を開く。</dd><dt>操作・入力値</dt><dd>ヘッダーの「中田 結衣」を押す。</dd><dt>期待結果</dt><dd>/detail/10002 が開き、画面がログイン中の中田 結衣本人の詳細に変わる。</dd><dt>確認記録</dt><dd>社員詳細</dd><dt>確認した画面</dt><dd>/detail/10002</dd><dt>仕様・関連ケース</dt><dd>5.4・5.5</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT025</code><span>管理者の権限バッジ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログイン中。</dd><dt>操作・入力値</dt><dd>10001の社員詳細を表示する。</dd><dt>期待結果</dt><dd>社員詳細に「管理者」と表示。ヘッダーの氏名は中田 結衣のまま。権限バッジの右上への配置は目視で確認する。</dd><dt>確認記録</dt><dd>10001 人事部 / 管理者　ログイン中 中田 結衣</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>5.4・5.6</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT026</code><span>一般の権限バッジ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>10003 松井 大翔の詳細を開く。</dd><dt>期待結果</dt><dd>人事部に所属していても権限は「一般ユーザー」。ヘッダーの氏名は長嶋 陽翔のまま。権限バッジの右上への配置は目視で確認する。</dd><dt>確認記録</dt><dd>10003 人事部 / 一般ユーザー　ログイン中 長嶋 陽翔</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>4.6・5.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT027</code><span>在籍状態と戻り先</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログインし、全社員一覧を開く。</dd><dt>操作・入力値</dt><dd>10002の氏名を押して退職状態を確認し、「戻る」を押す。</dd><dt>期待結果</dt><dd>退職状態が「在籍」。戻り先は社員検索画面 /search になる。</dd><dt>確認記録</dt><dd>社員検索</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>5.4・5.9</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT028</code><span>管理者が自分を表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>ヘッダーの氏名から本人の詳細を開く。</dd><dt>期待結果</dt><dd>10001に「変更」と「戻る」があり、「退職処理」はない。</dd><dt>確認記録</dt><dd>変更、戻る</dd><dt>確認した画面</dt><dd>/detail/10001</dd><dt>仕様・関連ケース</dt><dd>4.4・5.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT029</code><span>管理者が他の社員を表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>10002の詳細を開いて「変更」を押す。入力画面から「戻る」を押す。</dd><dt>期待結果</dt><dd>「変更」「退職処理」「戻る」がある。変更画面は10002を対象とし、戻ると同じ人の詳細になる。</dd><dt>確認記録</dt><dd>変更、戻る、退職処理</dd><dt>確認した画面</dt><dd>/detail/10002</dd><dt>仕様・関連ケース</dt><dd>4.4・5.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT030</code><span>一般ユーザーが自分を表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログイン中。</dd><dt>操作・入力値</dt><dd>ヘッダーの氏名から詳細を開き「変更」を押す。</dd><dt>期待結果</dt><dd>「変更」「戻る」があり、「退職処理」はない。10002本人の変更画面が開く。</dd><dt>確認記録</dt><dd>変更、戻る</dd><dt>確認した画面</dt><dd>/changeInput/10002</dd><dt>仕様・関連ケース</dt><dd>4.4・5.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT031</code><span>一般ユーザーが他の社員を表示</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログイン中。</dd><dt>操作・入力値</dt><dd>番号検索で10001の詳細を開く。</dd><dt>期待結果</dt><dd>詳細には「戻る」があり、「変更」「退職処理」はない。</dd><dt>確認記録</dt><dd>戻る</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>4.4・5.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT032</code><span>未ログインで詳細を参照</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>ログアウトしてトップを開く。</dd><dt>操作・入力値</dt><dd>「社員情報検索」で10002を検索し、詳細を確認する。</dd><dt>期待結果</dt><dd>中田 結衣の詳細と「戻る」を表示。「変更」「退職処理」は表示しない。</dd><dt>確認記録</dt><dd>戻る</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>4.4・5.4</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT033</code><span>権限を入力させない</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10001でログイン中。</dd><dt>操作・入力値</dt><dd>社員登録画面と10002の変更画面を順に開き、入力項目を見る。</dd><dt>期待結果</dt><dd>どちらにも管理者・一般ユーザーの権限を入力したり、選び直したりする欄はない。</dd><dt>確認記録</dt><dd>登録・変更に権限入力欄なし</dd><dt>確認した画面</dt><dd>/changeInput/10002</dd><dt>仕様・関連ケース</dt><dd>4.4・4.6</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT060</code><span>追加版の登録確認</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログイン。社員登録画面を開く。</dd><dt>操作・入力値</dt><dd>星野 初音、ホシノ ハツネ、test1234、女性、企画部を入力。「登録確認」から「修正する」を押す。</dd><dt>期待結果</dt><dd>確認時のパスワードは伏せ字。戻るとパスワードだけ空欄で、他6項目は保持。登録はされない。</dd><dt>確認記録</dt><dd>社員登録</dd><dt>確認した画面</dt><dd>/input</dd><dt>仕様・関連ケース</dt><dd>1.4・共通1.2.2</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT061</code><span>追加版の変更確認</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログインし、本人の変更画面を開く。</dd><dt>操作・入力値</dt><dd>部署とパスワードの初期値を確認。名を「泉」にし、edit5678を入力。「変更確認」から「修正する」を押す。</dd><dt>期待結果</dt><dd>部署の先頭は「部署を選択してください」で、初期値は総務部。初回と戻り時のパスワード欄は空、確認時は伏せ字。戻ると名は「泉」、部署は総務部。DBは変わらない。</dd><dt>確認記録</dt><dd>修正時の名は泉、パスワードは空。DBは中田 結衣のまま</dd><dt>確認した画面</dt><dd>/changeInput/10002</dd><dt>仕様・関連ケース</dt><dd>4.4・5.4・共通1.3.1/1.3.2</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　21行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT062</code><span>追加版の番号未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログインで社員検索を開く。</dd><dt>操作・入力値</dt><dd>社員番号を空にして番号欄で検索する。</dd><dt>期待結果</dt><dd>社員検索に戻り「社員番号を入力してください。」を表示。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 社員番号を入力してください。</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>4.4・共通V013</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　22行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT074</code><span>追加版の氏名未入力</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログインで社員検索を開く。</dd><dt>操作・入力値</dt><dd>氏名に全角空白を1つ入れて氏名欄で検索する。</dd><dt>期待結果</dt><dd>社員検索に戻り「社員名を入力してください。」を表示。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 社員名を入力してください。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>4.4・共通V014</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　23行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT075</code><span>追加版の部署未選択</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>未ログインで社員検索を開く。</dd><dt>操作・入力値</dt><dd>部署を選ばず、部署欄で検索する。</dd><dt>期待結果</dt><dd>社員検索に戻り「部署を選択してください。」を表示。6部署を選べる。</dd><dt>確認記録</dt><dd>社員検索 / 部署を選択してください。</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>4.4・共通V015</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　24行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT076</code><span>追加版の登録エラー</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT060の入力値を使う。</dd><dt>操作・入力値</dt><dd>① 名だけを消して「登録確認」。
+② 名を戻し、パスワードだけを空欄、半角空白1個、全角空白4個にしてそれぞれ確認する。</dd><dt>期待結果</dt><dd>①「名は必須項目です」。名とパスワードは空。氏、両カナ、女性、企画部は保持。
+②「パスワードは必須項目です」だけを表示。文字数エラーは出ず、登録されない。</dd><dt>確認記録</dt><dd>名のエラーと入力値保持を確認。パスワード空欄・空白のみでは必須の1件だけ。DBは20名のまま</dd><dt>確認した画面</dt><dd>/inputConfirm</dd><dt>仕様・関連ケース</dt><dd>1.4・共通1.2.1/5.8.2</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　25行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0009-AT077</code><span>追加版の変更エラーと部署未選択</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>10002でログインし、本人の変更画面を開く。</dd><dt>操作・入力値</dt><dd>① 名を消し、企画部と「edit5678」で変更確認。
+② 名を「結衣」に戻し、パスワードを空欄・半角空白1個・全角空白4個で各確認。
+③「edit5678」で部署だけ未選択に戻し、変更確認。</dd><dt>期待結果</dt><dd>①「名は必須項目です」。名とパスワードは空。氏、両カナ、女性、企画部は保持。
+②「パスワードは必須項目です」だけを表示。
+③「部署は必須項目です」。部署は未選択。いずれも確定画面へ進まず、DBは未更新。</dd><dt>確認記録</dt><dd>名・パスワード・部署を順に確認。空欄・空白のパスワードは必須の1件だけ。部署未選択でV012、DBは未更新</dd><dt>確認した画面</dt><dd>/changeConfirm</dd><dt>仕様・関連ケース</dt><dd>4.4・5.4・共通1.3.1/5.8.2・V009/012</dd><dt>Excelの位置</dt><dd>T0009(権限・詳細画面)　26行目</dd></dl>
+
+  </div></details></section><section class="sheet" id="T10">
+      <h2>T0010(退職者管理・結合)<small>ブラウザー　24 / 24 件 OK</small></h2>
+      <details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT063</code><span>退職者がいない状態</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>初期20名が在籍中。管理者10001でログインする。</dd><dt>操作・入力値</dt><dd>「退職者管理」を開き、下部の「戻る」を押す。</dd><dt>期待結果</dt><dd>「現在、退職済みの社員はいません。」と表示。操作行はなく、1つだけある「戻る」でトップへ戻る。</dd><dt>確認記録</dt><dd>退職者0名、戻るとトップ</dd><dt>確認した画面</dt><dd>/index</dd><dt>仕様・関連ケース</dt><dd>3.4・3.6</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　6行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT034</code><span>テスト社員を準備</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>「検証」「花音」がともに検索0件。</dd><dt>操作・入力値</dt><dd>上記の社員を登録し、氏名「検証」で検索する。番号を控え、DBのemployeeで同じ行を調べる。</dd><dt>期待結果</dt><dd>1件だけ新規登録され、権限は一般ユーザー、状態は在籍。DBでは role=0、delete_flg=0。社員は合計21名。</dd><dt>確認記録</dt><dd>社員番号 10021、role=0、delete_flg=0、DB 21件</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>3.6・4.6</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　7行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT064</code><span>退職前の比較値</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT034の社員が在籍中。</dd><dt>操作・入力値</dt><dd>管理者で企画部を検索。別ブラウザーで控えた番号と「trial456」でログインし、ログアウトする。</dd><dt>期待結果</dt><dd>企画部は10012・10018・検証 花音の3件。テスト社員本人もログインできる。</dd><dt>確認記録</dt><dd>企画部は3名。新規社員でログイン・ログアウト成功</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>1.5・3.5</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　8行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT035</code><span>退職確認の本人照合</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>管理者で検証 花音の詳細を開く。</dd><dt>操作・入力値</dt><dd>「退職処理」を押す。氏名、カナ、性別などを照合する。</dd><dt>期待結果</dt><dd>控えた番号、検証 花音、ケンショウ カノン、女性、企画部を表示。退職後も参照・復元できる旨がある。</dd><dt>確認記録</dt><dd>10021 / 検証 花音 / ケンショウ カノン / 女性 / 企画部</dd><dt>確認した画面</dt><dd>/deleteConfirm/10021</dd><dt>仕様・関連ケース</dt><dd>3.4・3.5・5.4</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　9行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT065</code><span>退職を中止する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT035の退職確認画面。</dd><dt>操作・入力値</dt><dd>「キャンセル」を押す。同じ社員番号で再検索する。</dd><dt>期待結果</dt><dd>同じ社員の詳細へ戻る。再検索でも退職状態は「在籍」。退職者管理にこの社員は出ない。</dd><dt>確認記録</dt><dd>社員番号 10021、role=0、delete_flg=0、DB 21件</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>3.5・delete_confirm.html</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　10行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT036</code><span>退職を確定する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>管理者で検証 花音を再度選び「退職処理」を押す。</dd><dt>操作・入力値</dt><dd>番号を照合し「退職処理を実行」を1回押す。DBのemployeeで同じ番号を調べる。</dd><dt>期待結果</dt><dd>「社員情報の退職処理が完了しました」と表示。行は残り、delete_flg=1。DBの社員総数は21名のまま。</dd><dt>確認記録</dt><dd>社員番号 10021、role=0、delete_flg=1、DB 21件</dd><dt>確認した画面</dt><dd>/deleteEmployee</dd><dt>仕様・関連ケース</dt><dd>3.5・3.8</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　11行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT037</code><span>退職後の番号検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT036後の退職処理完了画面。</dd><dt>操作・入力値</dt><dd>「検索画面に戻る」を押し、控えた社員番号で検索する。</dd><dt>期待結果</dt><dd>詳細は開かない。「該当する在籍社員は存在しませんでした。」と表示し、表と件数は出ない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 該当する在籍社員は存在しませんでした。</dd><dt>確認した画面</dt><dd>/selectByEmpNo</dd><dt>仕様・関連ケース</dt><dd>3.5・3.9</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　12行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT066</code><span>退職後の氏の検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>テスト社員が退職中。</dd><dt>操作・入力値</dt><dd>氏名「検証」で検索する。</dd><dt>期待結果</dt><dd>0件の案内を表示。退職者の行、検索件数、結果表は出ない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 該当する在籍社員は存在しませんでした。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>3.5・氏の部分一致</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　13行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT067</code><span>退職後の名の検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>テスト社員が退職中。</dd><dt>操作・入力値</dt><dd>氏名「花音」で検索する。</dd><dt>期待結果</dt><dd>0件の案内を表示。名で検索しても退職者は含まれない。</dd><dt>確認記録</dt><dd>検索結果一覧 / 該当する在籍社員は存在しませんでした。</dd><dt>確認した画面</dt><dd>/selectByEmpName</dd><dt>仕様・関連ケース</dt><dd>3.5・名の部分一致</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　14行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT068</code><span>退職後の部署検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>退職前の企画部は3名。</dd><dt>操作・入力値</dt><dd>部署で「企画部」を選び検索する。</dd><dt>期待結果</dt><dd>「検索件数：2件」で10012・10018の2名だけが出る。検証 花音は件数にも行にも含まれない。</dd><dt>確認記録</dt><dd>企画部は10012、10018の計2名</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>2.4・3.5</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　15行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT038</code><span>在籍一覧から除外</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>管理者でログイン中。</dd><dt>操作・入力値</dt><dd>「全社員一覧」を開き、社員番号と行数を照合する。</dd><dt>期待結果</dt><dd>初期の20名だけを表示し、退職した検証 花音の番号はない。</dd><dt>確認記録</dt><dd>全社員一覧20名、退職社員の行なし</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>3.5・3.8</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　16行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT039</code><span>退職者管理に掲載</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>管理者で「退職者管理」を開く。</dd><dt>操作・入力値</dt><dd>一覧の全行と操作ボタン、画面下部を見る。</dd><dt>期待結果</dt><dd>控えた番号、検証 花音の氏名リンク、企画部、復元・完全削除が1行に並ぶ。顔写真・検索件数はなく、戻るボタンは1つ。</dd><dt>確認記録</dt><dd>退職者は検証 花音1名。氏名リンク・復元・完全削除あり、写真と件数なし</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>3.4・3.5</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　17行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT040</code><span>氏名から退職者詳細へ</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT039の一覧画面。</dd><dt>操作・入力値</dt><dd>「検証 花音」の氏名を押す。詳細の番号、権限、退職状態を見る。</dd><dt>期待結果</dt><dd>控えた番号の /detail/{empNo} が開く。権限は「一般ユーザー」、退職状態は「退職」と表示される。</dd><dt>確認記録</dt><dd>10021 検証 花音、一般ユーザー、退職状態「退職」</dd><dt>確認した画面</dt><dd>/detail/10021</dd><dt>仕様・関連ケース</dt><dd>3.5・5.4</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　18行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT069</code><span>退職者詳細から戻る</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT040で退職者の詳細を表示中。</dd><dt>操作・入力値</dt><dd>「戻る」を押す。</dd><dt>期待結果</dt><dd>退職者管理 /retireeList が開き、検証 花音の行で復元と完全削除を選べる。</dd><dt>確認記録</dt><dd>退職者管理</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>3.5・5.4</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　19行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT041</code><span>退職中の認証</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>認証用ブラウザーは未ログイン。</dd><dt>操作・入力値</dt><dd>退職前に成功した社員番号と「trial456」でログインを試す。</dd><dt>期待結果</dt><dd>「社員番号またはパスワードが正しくありません。」と表示。ログイン画面に留まる。</dd><dt>確認記録</dt><dd>EIMS ログイン / 社員番号またはパスワードが正しくありません。</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.5・3.7</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　20行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT046</code><span>一般ユーザーの表示範囲</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>退職者がいる状態で認証用ブラウザーから10002でログイン。</dd><dt>操作・入力値</dt><dd>サイドバーと他の在籍社員10003の詳細を確認し、ログアウトする。</dd><dt>期待結果</dt><dd>退職者管理のメニューと退職処理ボタンはない。通常の画面操作から復元・完全削除へ進めない。</dd><dt>確認記録</dt><dd>一般ユーザーには管理者の導線なし</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>3.7・4.4</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　21行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT042</code><span>退職者を復元する</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>管理者で退職者管理を開く。</dd><dt>操作・入力値</dt><dd>検証 花音の番号を照合して「復元」を押し、DBの同じ行を確認する。</dd><dt>期待結果</dt><dd>退職者管理へ戻って対象行が消える。DBは同じ番号のまま delete_flg=0、role=0、総数21名。</dd><dt>確認記録</dt><dd>社員番号 10021、role=0、delete_flg=0、DB 21件</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>3.5・3.8</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　22行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT043</code><span>復元後の番号検索</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT042後。</dd><dt>操作・入力値</dt><dd>控えた社員番号で検索し、退職状態を見て「戻る」を押す。</dd><dt>期待結果</dt><dd>検証 花音の詳細で「在籍」を確認できる。「戻る」で社員検索 /search が開く。</dd><dt>確認記録</dt><dd>在籍に戻り、詳細の戻り先は社員検索</dd><dt>確認した画面</dt><dd>/search</dd><dt>仕様・関連ケース</dt><dd>3.5・5.4</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　23行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT070</code><span>復元後の氏名と部署</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>検証 花音が復元済み。</dd><dt>操作・入力値</dt><dd>氏名「花音」で検索。検索画面へ戻り、企画部でも検索する。</dd><dt>期待結果</dt><dd>氏名は本人の1件。部署は10012・10018と本人の3件になり、表示件数と行数が一致する。</dd><dt>確認記録</dt><dd>花音1件、企画部3件</dd><dt>確認した画面</dt><dd>/selectByDeptNo</dd><dt>仕様・関連ケース</dt><dd>2.4・3.8</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　24行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT071</code><span>復元後の一覧</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>管理者でログイン中。</dd><dt>操作・入力値</dt><dd>「全社員一覧」を開いて控えた番号を探す。</dd><dt>期待結果</dt><dd>21名の中に同じ番号の検証 花音が1行だけあり、状態は在籍。</dd><dt>確認記録</dt><dd>在籍一覧21名。復元した番号は1行</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>3.5・3.8</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　25行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT044</code><span>復元後の認証</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>認証用ブラウザーは未ログイン。</dd><dt>操作・入力値</dt><dd>同じ社員番号と「trial456」でログインし、確認後にログアウトする。</dd><dt>期待結果</dt><dd>トップに検証 花音の氏名が出る。一般ユーザーのメニューを表示し、管理者用の2項目はない。</dd><dt>確認記録</dt><dd>復元した社員でログイン成功、一般メニューのみ</dd><dt>確認した画面</dt><dd>/login</dd><dt>仕様・関連ケース</dt><dd>1.5・3.7</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　26行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT072</code><span>完全削除の前に再退職</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT044後。管理者用ブラウザーで作業する。</dd><dt>操作・入力値</dt><dd>対象番号で検索し「退職処理」から「退職処理を実行」を押す。「トップに戻る」から退職者管理を開く。</dd><dt>期待結果</dt><dd>トップに戻れ、退職者管理には同じ番号の検証 花音だけがある。DBに行が残り delete_flg=1。</dd><dt>確認記録</dt><dd>社員番号 10021、role=0、delete_flg=1、DB 21件</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>3.5・AT036</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　27行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT045</code><span>テスト社員の完全削除</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT072後。番号と氏名を再照合し、初期社員を選んでいないことを確認。</dd><dt>操作・入力値</dt><dd>検証 花音の「完全削除」を押す。DBのemployeeで対象番号と総数を調べる。</dd><dt>期待結果</dt><dd>退職者管理に戻って対象行が消える。DBでも対象は0件。初期の10001～10020だけが残る。</dd><dt>確認記録</dt><dd>DBで対象番号は0件、10001～10020の20名のみ</dd><dt>確認した画面</dt><dd>/retireeList</dd><dt>仕様・関連ケース</dt><dd>3.5・3.9</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　28行目</dd></dl>
+
+  </div></details><details class="case" data-status="OK" data-review="no">
+  <summary><code>T0010-AT073</code><span>削除後の照合</span><span><b class="pill pass">OK</b></span></summary>
+  <div class="detail">
+  <dl><dt>前提条件</dt><dd>AT045後。</dd><dt>操作・入力値</dt><dd>控えた番号で検索し、「退職者管理」と「全社員一覧」も開く。</dd><dt>期待結果</dt><dd>番号検索は0件。退職者は0名で復元ボタンがない。全社員一覧は初期の20名。</dd><dt>確認記録</dt><dd>番号検索0件、退職者0名、全社員一覧20名</dd><dt>確認した画面</dt><dd>/employeeList</dd><dt>仕様・関連ケース</dt><dd>3.8・3.9</dd><dt>Excelの位置</dt><dd>T0010(退職者管理・結合)　29行目</dd></dl>
+
+  </div></details></section>
+<footer>「要確認」は自動判定に合格した項目のうち、表示を目視で確認したいものです。受講者の実装を採点する場合は、テストが想定する画面構造や文言の違いにもご注意ください。</footer>
+<script>
+let filter='all';
+const input=document.querySelector('#keyword'),sel=document.querySelector('#section');
+function update(){
+ let visible=0;
+ const key=input.value.toLowerCase().trim();
+ const byId=/^(t[0-9]{4}-)?(at|tc)[0-9]{3}$/.test(key);
+ for(const group of document.querySelectorAll('.sheet')){
+  let any=false;
+  for(const r of group.querySelectorAll('.case')){
+   const match=(!sel.value||sel.value===group.id) && (byId?r.querySelector('code').textContent:r.textContent).toLowerCase().includes(key) &&
+    (filter==='all'||(filter==='error'&&r.dataset.status!=='OK')||(filter==='review'&&r.dataset.review==='yes'));
+   r.hidden=!match;
+   if(match){visible++;any=true;}
+  }
+  group.hidden=!any;
+ }
+ document.querySelector('#shown').textContent=visible+' 件';
+ document.querySelectorAll('.toolbar button').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+}
+document.querySelectorAll('button[data-filter]').forEach(b=>b.onclick=()=>{
+ filter=b.dataset.filter;
+ if(b.closest('aside')||filter==='all'){input.value='';sel.value='';}
+ update(); document.querySelector('.toolbar').scrollIntoView();
+});
+input.oninput=sel.onchange=update;update();
+</script></main></body></html>

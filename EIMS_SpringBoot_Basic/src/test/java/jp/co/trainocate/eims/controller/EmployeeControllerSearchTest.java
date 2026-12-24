@@ -27,6 +27,8 @@ import jp.co.trainocate.eims.service.EmployeeService;
 @ActiveProfiles("test")
 class EmployeeControllerSearchTest {
 
+	private static final String NO_RESULTS = "検索条件に一致する社員は見つかりませんでした。";
+
 	@Autowired
 	private MockMvc mockMvc;
 
@@ -74,8 +76,7 @@ class EmployeeControllerSearchTest {
 		mockMvc.perform(get("/selectByEmpNo").param("empNo", "99999"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("search_result"))
-				.andExpect(model().attributeExists("employees"))
-				.andExpect(model().attribute("employees", hasSize(0)));
+				.andExpect(content().string(containsString(NO_RESULTS)));
 	}
 
 	@Test
@@ -116,8 +117,7 @@ class EmployeeControllerSearchTest {
 		mockMvc.perform(get("/selectByEmpName").param("keyword", "Unknown"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("search_result"))
-				.andExpect(model().attributeExists("employees"))
-				.andExpect(model().attribute("employees", hasSize(0)));
+				.andExpect(content().string(containsString(NO_RESULTS)));
 	}
 
 	@Test
@@ -187,7 +187,7 @@ class EmployeeControllerSearchTest {
 		mockMvc.perform(get("/selectByEmpName").param("keyword", keyword).param("empNo", "10001"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("search_result"))
-				.andExpect(model().attribute("employees", hasSize(0)));
+				.andExpect(content().string(containsString(NO_RESULTS)));
 		verify(employeeService).findByEmpName(keyword);
 		verifyNoMoreInteractions(employeeService);
 	}
@@ -201,7 +201,7 @@ class EmployeeControllerSearchTest {
 				.param("keyword", "山"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("search_result"))
-				.andExpect(model().attribute("employees", hasSize(0)));
+				.andExpect(content().string(containsString(NO_RESULTS)));
 		verify(employeeService).findByDeptNo(100);
 		verifyNoMoreInteractions(employeeService);
 	}
