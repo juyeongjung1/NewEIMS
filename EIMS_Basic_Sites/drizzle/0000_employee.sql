@@ -1,0 +1,9 @@
+CREATE TABLE employee (
+  empNo INTEGER PRIMARY KEY AUTOINCREMENT,
+  lastName TEXT NOT NULL,
+  firstName TEXT NOT NULL,
+  lastKana TEXT NOT NULL,
+  firstKana TEXT NOT NULL,
+  gender INTEGER NOT NULL CHECK (gender IN (1, 2)),
+  deptNo INTEGER NOT NULL
+);

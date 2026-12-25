@@ -1,0 +1,26 @@
+/* PCでは解答のBootstrapの配置を維持し、狭い画面だけ調整する。 */
+.text-danger:empty { display: none; }
+td { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+  .container.mt-5 { margin-top: 1.75rem !important; }
+  h1 { font-size: clamp(1.18rem, 6.5vw, 1.7rem); }
+  .container > .p-4, .container > .p-5 { padding: 1rem !important; }
+  .container.mt-5 .btn, .container .w-50 { width: 100% !important; }
+  .container.mt-5 p { font-size: .92rem; }
+  .container.mt-5 .mb-4:last-child, .container.mt-5 p:last-child { margin-bottom: 0 !important; }
+  .btn, .form-control, .form-select { min-height: 44px; padding-block: .55rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; }
+  .mb-5, .d-flex, div:has(> a.btn + button), .text-center .bg-white {
+    display: flex; flex-wrap: wrap; gap: .5rem;
+  }
+  .text-center .bg-white { justify-content: center; }
+  .container .btn.me-2 { margin-right: 0 !important; }
+  .form-check-inline { padding-block: .45rem; }
+  .container table th.w-25 { width: 6.6rem !important; }
+  .container > div:has(> .table-responsive) { padding: 0 !important; overflow: hidden; }
+  .table-responsive table { font-size: .875rem; vertical-align: middle; }
+  .table-responsive th, .table-responsive td { padding: .55rem .3rem; }
+  .table-responsive :is(th,td):not(:nth-child(2)) { white-space: nowrap; }
+  .table-responsive a { display: block; }
+  .table-responsive a span { display: block; color: #525f70; font-size: .8rem; }
+}
