@@ -1,5 +1,7 @@
 # EIMS 共通機能の動作確認用サイト
 
+[共通機能テスト版](https://eims-basic-demo.trainocate.chatgpt.site/)は、[受講者用QRコード](./eims-basic-qr.png)からも開けます。ChatGPTへのログインは不要です。
+
 `EIMS_SpringBoot_Basic` の実行用JARが生成する画面をChatGPT Sitesで使います。社員の検索・登録・変更・削除は `worker.mjs` が担当し、サイト専用のD1に保存します。演習用のMySQLや受講者のプロジェクトには接続しません。
 
 初回アクセス時に社員20人を登録します。操作には架空のデータを使ってください。ログイン機能を含まないため、仮パスワードは入力チェックだけに使い、確認画面のHTMLやD1には残しません。

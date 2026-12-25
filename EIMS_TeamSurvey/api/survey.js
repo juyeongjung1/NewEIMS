@@ -1,4 +1,4 @@
-const endpoint = 'https://trainocate-eims.juyeongjung.chatgpt.site/api/survey';
+const endpoint = 'https://trainocate-eims.trainocate.chatgpt.site/api/survey';
 const json = (body, status = 200) => Response.json(body, {
   status, headers: { 'Cache-Control': 'private, no-store' }
 });
