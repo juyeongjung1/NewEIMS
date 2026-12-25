@@ -1,0 +1,10 @@
+diff --git a/src/main/java/jp/co/trainocate/eims/service/EmployeeService.java b/src/main/java/jp/co/trainocate/eims/service/EmployeeService.java
+index 91ea077..9382720 100644
+--- a/src/main/java/jp/co/trainocate/eims/service/EmployeeService.java
++++ b/src/main/java/jp/co/trainocate/eims/service/EmployeeService.java
+@@ -20 +20,3 @@ public interface EmployeeService {
+-}
+\ No newline at end of file
++
++	public void deleteById(Integer empNo);
++}
